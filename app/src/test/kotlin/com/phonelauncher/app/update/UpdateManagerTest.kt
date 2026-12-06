@@ -104,6 +104,20 @@ class UpdateManagerTest {
     }
 
     @Test
+    fun anUnreadableListKeepsTheKnownUpdate() = runTest {
+        server.enqueue(releases(1310))
+        val m = manager()
+        m.check(manual = false)
+        val checkedAt = store.lastCheckMs
+        now += UpdateThrottle.INTERVAL_MS
+        server.enqueue(MockResponse.Builder().body("<html>GitHub is down</html>").build())
+        m.check(manual = false)
+        assertEquals(1310, (m.state.value as UpdateState.Available).update.versionCode)
+        assertEquals(1310, store.cachedUpdate?.versionCode)
+        assertEquals(checkedAt, store.lastCheckMs)
+    }
+
+    @Test
     fun startupChecksAtMostEverySixHours() {
         repeat(3) { server.enqueue(releases()) }
         val m = manager()

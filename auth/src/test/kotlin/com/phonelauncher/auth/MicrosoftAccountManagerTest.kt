@@ -262,6 +262,38 @@ class MicrosoftAccountManagerTest {
     }
 
     @Test
+    fun serverTroubleNearExpiryKeepsTheStillValidToken() = runTest {
+        ms.happyPath()
+        val manager = manager()
+        val account = manager.signInViaBrowser()
+        clock.nowMs = account.accessTokenExpiresAtEpochMs - 60_000L
+
+        ms.on(XBL, "/user/authenticate", json(503, "<html>down</html>"))
+        assertEquals("mc-token-1", manager.fresh(account.id).accessToken)
+
+        ms.on(XBL, "/user/authenticate", json(200, FakeMicrosoft.XBL_OK))
+        ms.on(MC, "/authentication/login_with_xbox", json(429, ""))
+        assertEquals("mc-token-1", manager.fresh(account.id).accessToken)
+
+        ms.on(MC, "/authentication/login_with_xbox", json(200, FakeMicrosoft.MC_LOGIN_OK.replace("mc-token-1", "mc-token-2")))
+        ms.on(MC, "/entitlements/mcstore", json(200, "<html>not json</html>"))
+        assertEquals("mc-token-1", manager.fresh(account.id).accessToken)
+
+        ms.on(LOGIN, TOKEN_PATH, oauthError("invalid_grant"))
+        expectError<AuthError.SignInNeeded> { manager.fresh(account.id) }
+    }
+
+    @Test
+    fun serverTroubleAfterExpiryStillFails() = runTest {
+        ms.happyPath()
+        val manager = manager()
+        val account = manager.signInViaBrowser()
+        clock.nowMs = account.accessTokenExpiresAtEpochMs + 1
+        ms.on(MC, "/authentication/login_with_xbox", json(500, ""))
+        expectError<AuthError.Other> { manager.fresh(account.id) }
+    }
+
+    @Test
     fun revokedRefreshTokenAsksToSignInAgain() = runTest {
         ms.happyPath()
         val manager = manager()

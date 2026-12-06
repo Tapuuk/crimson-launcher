@@ -65,7 +65,8 @@ sealed class AuthError(message: String) : Exception(message) {
     class TooManyRequests : AuthError("Too many requests. Try again in a minute.")
     /** Only signing in to the account again helps, unlike the other errors, which can pass on their own. */
     class SignInNeeded(message: String = "Your Microsoft sign-in has expired. Please sign in again.") : AuthError(message)
-    class Other(message: String) : AuthError(message)
+    /** [transient] marks a server hiccup (HTTP 429 or 5xx, or an unreadable answer) that can pass on its own. */
+    class Other(message: String, val transient: Boolean = false) : AuthError(message)
 }
 
 interface AccountManager {

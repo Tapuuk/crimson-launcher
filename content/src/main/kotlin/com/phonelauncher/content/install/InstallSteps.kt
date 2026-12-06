@@ -21,6 +21,7 @@ import com.phonelauncher.core.net.networkKind
 import com.phonelauncher.content.http.SiteBusyException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.serialization.SerializationException
 import java.io.IOException
 
 enum class InstallStep(val code: String, val text: String) {
@@ -76,13 +77,18 @@ internal fun Throwable.toFailure(sink: ProgressSink? = null): InstallProgress {
         is NoSpaceLeftException -> "ERROR_NO_SPACE" to "Your phone ran out of storage. Free some space and try again."
         is UnknownVersionException -> "ERROR_UNKNOWN_VERSION" to "This game version was not found."
         is BlockedHostException -> "ERROR_BLOCKED_HOST" to "The launcher blocked a download from an unknown website."
-        is HttpStatusException -> "ERROR_SERVER" to "A download server said no. Try again later."
+        is HttpStatusException -> if (root.code == 400 || root.code == 404 || root.code == 410) {
+            "ERROR_GONE" to "A file is no longer on its download site."
+        } else {
+            "ERROR_SERVER" to "A download server said no. Try again later."
+        }
         is DownloadStatusException -> if (root.code == 404 || root.code == 410) {
             "ERROR_GONE" to "A file is no longer on its download site."
         } else {
             "ERROR_SERVER" to "A download server said no. Try again later."
         }
         is IOException -> "ERROR_NETWORK" to "Could not download. Check your internet and try again."
+        is SerializationException -> "ERROR_SERVER" to "A download server sent a broken answer. Try again later."
         else -> "ERROR_UNKNOWN" to "Something went wrong while installing."
     }
     val where = sink?.where()

@@ -102,6 +102,7 @@ fun VersionRoute(vm: VersionViewModel, onBack: () -> Unit, onSignIn: () -> Unit)
             onReset = vm::reset,
             onDownloadAll = vm::downloadAll,
             onCancel = vm::cancel,
+            onRetryLoader = vm::retryLoaderVersions,
         ),
     )
 }
@@ -118,6 +119,7 @@ class VersionActions(
     val onReset: () -> Unit,
     val onDownloadAll: () -> Unit,
     val onCancel: () -> Unit,
+    val onRetryLoader: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -201,7 +203,14 @@ fun VersionScreen(state: VersionUiState, snackbar: SnackbarHostState, actions: V
             }
             if (state.loader != Loader.VANILLA) {
                 Spacer(Modifier.size(Space.s))
-                if (state.loaderVersions.isEmpty()) {
+                if (state.loaderError) {
+                    NoticeCard(
+                        Icons.Filled.Warning,
+                        stringResource(R.string.create_loader_error, loaderName(state.loader)),
+                        tone = Tone.Error,
+                        actions = { SecondaryButton(actions.onRetryLoader) { Text(stringResource(R.string.try_again)) } },
+                    )
+                } else if (state.loaderVersions.isEmpty()) {
                     if (!state.loadingVersions && !state.loadingLoaderVersions) ErrorLine(stringResource(R.string.version_no_loader_versions, loaderName(state.loader), state.minecraftVersion.orEmpty()))
                 } else {
                     val auto = stringResource(R.string.auto_value, state.autoLoaderVersion.orEmpty())

@@ -186,9 +186,15 @@ class MicrosoftAccountManager internal constructor(
             }
         }
         signedIn(msa, existing = account, oldRefreshToken = secrets.refreshToken)
-    } catch (e: AuthError.Network) {
+    } catch (e: AuthError) {
         if (force) throw e
-        // Signing in again needs the same internet, so the old token lets singleplayer start; servers refuse it.
+        when {
+            // Signing in again needs the same internet, so the old token lets singleplayer start; servers refuse it.
+            e is AuthError.Network -> Unit
+            e is AuthError.TooManyRequests || (e is AuthError.Other && e.transient) ->
+                if (secrets.minecraftTokenExpiresAtEpochMs <= clock.millis()) throw e
+            else -> throw e
+        }
         account.copy(
             accessToken = secrets.minecraftToken,
             accessTokenExpiresAtEpochMs = secrets.minecraftTokenExpiresAtEpochMs,

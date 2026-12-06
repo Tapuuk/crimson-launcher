@@ -45,6 +45,8 @@ data class VersionUiState(
     /** Always the list for [minecraftVersion] and [loader]; empty while it loads. */
     val loaderVersions: List<String> = emptyList(),
     val loadingLoaderVersions: Boolean = false,
+    /** The loader's version list couldn't be fetched and none is known. */
+    val loaderError: Boolean = false,
     /** null means the newest. */
     val loaderVersion: String? = null,
     val installing: Boolean = false,
@@ -207,9 +209,10 @@ class VersionViewModel @AssistedInject constructor(
         val mc = s.minecraftVersion ?: return
         val loader = s.loader
         loaderJob = viewModelScope.launch {
-            _state.update { it.copy(loadingLoaderVersions = true) }
+            _state.update { it.copy(loadingLoaderVersions = true, loaderError = false) }
             val cached = if (loader == Loader.VANILLA) emptyList() else versions.cachedLoaderVersions(loader, mc).orEmpty()
             if (cached.isNotEmpty()) _state.update { if (it.loader == loader && it.minecraftVersion == mc) it.copy(loaderVersions = cached) else it }
+            var failed = false
             val list = if (loader == Loader.VANILLA) {
                 emptyList()
             } else {
@@ -218,12 +221,17 @@ class VersionViewModel @AssistedInject constructor(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    failed = cached.isEmpty()
                     cached
                 }
             }
-            _state.update { if (it.loader == loader && it.minecraftVersion == mc) it.copy(loaderVersions = list, loadingLoaderVersions = false) else it }
+            _state.update {
+                if (it.loader == loader && it.minecraftVersion == mc) it.copy(loaderVersions = list, loadingLoaderVersions = false, loaderError = failed) else it
+            }
         }
     }
+
+    fun retryLoaderVersions() = refreshLoaderVersions()
 
     /** Installs the picked version and loader. The instance keeps its old ones until the install succeeds. */
     fun apply() {

@@ -138,6 +138,27 @@ class VersionRepositoryTest {
         assertTrue(LoaderVersionOrder.compare("1.2", "1.2.1") < 0)
     }
 
+    @Test
+    fun aMavenHiccupNeverReplacesAKnownLoaderList() = runTest {
+        val maven = "maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml"
+        h.apis.routeFixture(maven, "forge/maven-metadata.xml")
+        var clock = 1_000_000L
+        h.versions.now = { clock }
+        val good = h.versions.loaderVersions(Loader.FORGE, "1.21.1")
+        assertEquals(listOf("52.1.2", "52.1.1", "52.1.0"), good)
+
+        clock += MojangVersionRepository.MAX_AGE_MS
+        h.apis.unroute(maven)
+        assertEquals(good, h.versions.loaderVersions(Loader.FORGE, "1.21.1"))
+
+        clock += MojangVersionRepository.MAX_AGE_MS
+        h.apis.route(maven, "<html>Service Unavailable</html>")
+        assertEquals(good, h.versions.loaderVersions(Loader.FORGE, "1.21.1"))
+
+        val reopened = MojangVersionRepository(h.http, h.paths, h.io)
+        assertEquals(good, reopened.cachedLoaderVersions(Loader.FORGE, "1.21.1"))
+    }
+
     private val manifestPath = "piston-meta.mojang.com/mc/game/version_manifest_v2.json"
     private fun manifestRequests() = h.apis.requests.count { it.path.endsWith("version_manifest_v2.json") }
 

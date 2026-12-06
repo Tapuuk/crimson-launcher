@@ -139,6 +139,12 @@ class MojangVersionRepository @Inject constructor(
             } catch (e: SerializationException) {
                 return@withContext loaderCache[key]?.versions ?: readLoaderFile(loader, minecraftVersion) ?: throw e
             }
+            if (fresh.isEmpty()) {
+                // A list that was there doesn't vanish, so an empty answer is the site's trouble and must not hide it.
+                val known = loaderCache[key]?.versions?.takeIf { it.isNotEmpty() }
+                    ?: readLoaderFile(loader, minecraftVersion)?.takeIf { it.isNotEmpty() }
+                if (known != null) return@withContext known
+            }
             loaderCache[key] = Loaded(fresh, now())
             writeLoaderFile(loader, minecraftVersion, fresh)
             fresh
@@ -185,8 +191,13 @@ class MojangVersionRepository @Inject constructor(
         val prefix = ForgeArtifacts.versionPrefix(loader, mc) ?: return emptyList()
         val url = ForgeArtifacts.metadataUrl(loader, mc)
         val all = mavenCache[url]?.takeIf { now() - it.second < MAX_AGE_MS }?.first
-            ?: (http.getOrNull(url)?.let(ForgeArtifacts::parseVersions) ?: return emptyList()).also { mavenCache[url] = it to now() }
+            ?: (http.getOrNull(url)?.let(::parseMaven) ?: return emptyList()).also { mavenCache[url] = it to now() }
         val versions = all.filter { it.startsWith(prefix) }.map { ForgeArtifacts.shortVersion(loader, mc, it) }
         return LoaderVersionOrder.newestFirst(versions)
+    }
+
+    private fun parseMaven(body: String): List<String> {
+        if ("<metadata" !in body) throw SerializationException("Not maven metadata")
+        return ForgeArtifacts.parseVersions(body)
     }
 }

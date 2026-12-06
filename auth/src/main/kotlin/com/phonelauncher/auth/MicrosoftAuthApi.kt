@@ -215,7 +215,7 @@ internal class MicrosoftAuthApi(private val client: OkHttpClient, private val co
             put("TokenType", "JWT")
         }
         return postJson(Endpoints.XBL_AUTH, payload) { response, body ->
-            if (!response.isSuccessful) throw AuthError.Other("Xbox Live sign-in failed (HTTP ${response.code}). Try again.")
+            if (!response.isSuccessful) throw httpFailure(response.code, "Xbox Live sign-in failed (HTTP ${response.code}). Try again.")
             json.decodeFromString<XboxTokenResponse>(body)
         }
     }
@@ -243,8 +243,8 @@ internal class MicrosoftAuthApi(private val client: OkHttpClient, private val co
         return postJson(Endpoints.MC_LOGIN, payload) { response, body ->
             when {
                 response.code == 403 -> throw AuthError.AppNotApproved()
-                response.code == 429 -> throw AuthError.Other("Too many sign-in tries. Wait a few minutes and try again.")
-                !response.isSuccessful -> throw AuthError.Other("Minecraft sign-in failed (HTTP ${response.code}). Try again.")
+                response.code == 429 -> throw AuthError.Other("Too many sign-in tries. Wait a few minutes and try again.", transient = true)
+                !response.isSuccessful -> throw httpFailure(response.code, "Minecraft sign-in failed (HTTP ${response.code}). Try again.")
             }
             json.decodeFromString<MinecraftLoginResponse>(body)
         }
@@ -252,7 +252,7 @@ internal class MicrosoftAuthApi(private val client: OkHttpClient, private val co
 
     suspend fun entitlements(minecraftToken: String): EntitlementsResponse =
         get(Endpoints.MC_ENTITLEMENTS, minecraftToken) { response, body ->
-            if (!response.isSuccessful) throw AuthError.Other("Could not check game ownership (HTTP ${response.code}). Try again.")
+            if (!response.isSuccessful) throw httpFailure(response.code, "Could not check game ownership (HTTP ${response.code}). Try again.")
             json.decodeFromString<EntitlementsResponse>(body)
         }
 
@@ -263,7 +263,7 @@ internal class MicrosoftAuthApi(private val client: OkHttpClient, private val co
                 response.code == 404 -> null
                 response.code == 401 -> throw TokenRejected()
                 response.code == 429 -> throw AuthError.TooManyRequests()
-                !response.isSuccessful -> throw AuthError.Other("Could not load your Minecraft profile (HTTP ${response.code}). Try again.")
+                !response.isSuccessful -> throw httpFailure(response.code, "Could not load your Minecraft profile (HTTP ${response.code}). Try again.")
                 else -> json.decodeFromString<MinecraftProfile>(body)
             }
         }
@@ -306,9 +306,14 @@ internal class MicrosoftAuthApi(private val client: OkHttpClient, private val co
 
     private suspend fun msaToken(vararg fields: Pair<String, String>): MsaToken =
         post(tokenEndpoint, form(*fields, "scope" to scope)) { response, body ->
+            if (isServerTrouble(response.code)) throw httpFailure(response.code, "Microsoft sign-in failed (HTTP ${response.code}). Try again.")
             if (!response.isSuccessful) throw msaFailure(oauthError(body))
             json.decodeFromString<MsaToken>(body)
         }
+
+    private fun isServerTrouble(code: Int) = code == 429 || code >= 500
+
+    private fun httpFailure(code: Int, message: String) = AuthError.Other(message, transient = isServerTrouble(code))
 
     private fun form(vararg fields: Pair<String, String>): FormBody =
         FormBody.Builder().add("client_id", config.effectiveClientId).apply { fields.forEach { (k, v) -> add(k, v) } }.build()
@@ -366,7 +371,7 @@ internal class MicrosoftAuthApi(private val client: OkHttpClient, private val co
             } catch (e: OAuthException) {
                 throw e
             } catch (e: IllegalArgumentException) {
-                throw AuthError.Other("Got an unexpected answer from ${request.url.host}. Try again later.")
+                throw AuthError.Other("Got an unexpected answer from ${request.url.host}. Try again later.", transient = true)
             }
         }
     }

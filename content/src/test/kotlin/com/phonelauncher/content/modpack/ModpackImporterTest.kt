@@ -784,7 +784,7 @@ class ModpackImporterTest {
     @Test
     fun hashLookupFailureFailsInspect() = runTest {
         val message = failed(pack(index(listOf(PackFile("mods/a.jar")))))
-        assertEquals("A download server said no. Try again later.", message)
+        assertEquals("A file is no longer on its download site.", message)
     }
 
     private suspend fun installEvents(plan: ModpackPlan, pack: File, skip: Set<String> = emptySet(), installer: FakeGameInstaller = FakeGameInstaller(instances)): List<ModpackInstallProgress> =

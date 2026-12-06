@@ -182,6 +182,28 @@ class QaFixesTest {
     }
 
     @Test
+    fun versionPageShowsARetryWhenTheLoaderListCantBeFetched() = runTest(dispatcher) {
+        val w = world()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        var offline = true
+        val flaky = object : com.phonelauncher.core.model.VersionRepository by w.versions {
+            override suspend fun cachedLoaderVersions(loader: Loader, minecraftVersion: String): List<String>? = null
+            override suspend fun loaderVersions(loader: Loader, minecraftVersion: String): List<String> =
+                if (offline) throw java.net.SocketTimeoutException("failed to connect") else w.versions.loaderVersions(loader, minecraftVersion)
+        }
+        val vm = VersionViewModel(FakeData.FABRIC_ID, w.instances, flaky, InstallWork(context, w.paths, w.gate, dispatcher, { w.edits }), w.gate)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.loaderError)
+        assertTrue(vm.state.value.loaderVersions.isEmpty())
+
+        offline = false
+        vm.retryLoaderVersions()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.loaderError)
+        assertEquals(listOf("0.16.10", "0.16.9", "0.15.11"), vm.state.value.loaderVersions)
+    }
+
+    @Test
     fun spammingLoaderPillsLeavesTheLastPicksListAndCancelsTheRest() = runTest(dispatcher) {
         val w = world()
         w.accounts.seed(signedIn = true, offlineUnlocked = true)

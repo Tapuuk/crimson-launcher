@@ -28,7 +28,7 @@ class ReleasesTest {
             release("draft", asset("crimson-launcher-9000.apk"), draft = true),
             release("http", asset("crimson-launcher-8000.apk", url = "http://github.com/x.apk")),
         ).joinToString(",") + "]"
-        val found = Releases.parse(body)
+        val found = Releases.parse(body)!!
         assertEquals(listOf(1300, 1250), found.map { it.versionCode })
         assertEquals("test-aaa", found[0].tag)
         assertEquals(sha, found[0].sha256)
@@ -55,9 +55,10 @@ class ReleasesTest {
 
     @Test
     fun malformedBodiesGiveNothing() {
-        listOf("", "{}", "not json", "[1, \"x\", null]", """{"message":"Not Found"}""").forEach {
-            assertTrue(it, Releases.parse(it).isEmpty())
+        listOf("", "{}", "not json", """{"message":"Not Found"}""", "<html>").forEach {
+            assertNull(it, Releases.parse(it))
         }
+        assertTrue(Releases.parse("[1, \"x\", null]")!!.isEmpty())
     }
 
     @Test

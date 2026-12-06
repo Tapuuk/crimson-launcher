@@ -43,6 +43,26 @@ class SkinLibraryTest {
     }
 
     @Test
+    fun aLibraryThatCantBeReadIsNeverSavedOverWithAnEmptyOne() = runBlocking {
+        val a = library().add(skin(1), SkinVariant.CLASSIC)
+        val indexFile = File(dir, "library.json")
+        val good = indexFile.readText()
+
+        indexFile.writeText("{\"skins\":[")
+        val lib = library()
+        assertTrue(lib.skins.first().isEmpty())
+        indexFile.writeText(good)
+        val b = lib.add(skin(2), SkinVariant.CLASSIC)
+        assertEquals(listOf(b.id, a.id), library().skins.first().map { it.id })
+
+        indexFile.writeText("{\"skins\":[")
+        val broken = library()
+        assertTrue(broken.skins.first().isEmpty())
+        broken.add(skin(3), SkinVariant.CLASSIC)
+        assertEquals("{\"skins\":[", File(dir, "library.json.bad").readText())
+    }
+
+    @Test
     fun aFileThatIsNotASkinIsRefused() = runBlocking {
         val lib = library()
         val bad = listOf("not a png".toByteArray(), skin(1).also { it[19] = 128.toByte() }, skin(1) + ByteArray(300 * 1024))

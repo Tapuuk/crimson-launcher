@@ -31,9 +31,12 @@ object Releases {
     private val assetName = Regex("""crimson-launcher-(\d{1,9})\.apk""")
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Every installable asset in a `GET /repos/{repo}/releases` response. Drafts and malformed entries are skipped. */
-    fun parse(body: String): List<AppUpdate> {
-        val releases = runCatching { json.parseToJsonElement(body) as? JsonArray }.getOrNull() ?: return emptyList()
+    /**
+     * Every installable asset in a `GET /repos/{repo}/releases` response. Drafts and malformed entries are skipped; null
+     * when the body isn't a release list at all.
+     */
+    fun parse(body: String): List<AppUpdate>? {
+        val releases = runCatching { json.parseToJsonElement(body) as? JsonArray }.getOrNull() ?: return null
         return releases.filterIsInstance<JsonObject>().filterNot { it.bool("draft") }.flatMap { release ->
             val tag = release.string("tag_name") ?: return@flatMap emptyList()
             (release["assets"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>().mapNotNull { asset ->

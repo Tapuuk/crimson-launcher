@@ -319,7 +319,7 @@ class UpdateManager(
                         LauncherLog.i(TAG, "Release list answered ${r.code}")
                         null
                     } else {
-                        Releases.parse(r.body.string())
+                        Releases.parse(r.body.string()) ?: null.also { LauncherLog.i(TAG, "Release list unreadable") }
                     }
                 }
             }

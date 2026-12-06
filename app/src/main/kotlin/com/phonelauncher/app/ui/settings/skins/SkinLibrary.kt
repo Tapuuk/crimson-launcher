@@ -45,6 +45,8 @@ class SkinLibrary internal constructor(
 
     private val mutex = Mutex()
     private val index = MutableStateFlow<Index?>(null)
+    /** The library file was there but couldn't be read, so [index] holds a stand-in that must never be saved over it. */
+    @Volatile private var readFailed = false
     private val indexFile get() = File(dir, "library.json")
 
     /** Newest first. */
@@ -114,7 +116,14 @@ class SkinLibrary internal constructor(
     }
 
     private suspend fun edit(change: suspend (Index) -> Index) = mutex.withLock {
-        val next = change(index.value ?: read())
+        val current = index.value?.takeIf { !readFailed } ?: read()
+        if (readFailed) {
+            withContext(io) {
+                if (!indexFile.renameTo(File(dir, "library.json.bad"))) throw IOException("Could not read the skin library")
+            }
+            readFailed = false
+        }
+        val next = change(current)
         withContext(io) {
             dir.mkdirs()
             val tmp = File(dir, "library.json.tmp")
@@ -125,8 +134,13 @@ class SkinLibrary internal constructor(
     }
 
     private suspend fun read(): Index = withContext(io) {
-        runCatching { json.decodeFromString(Index.serializer(), indexFile.readText()) }.getOrDefault(Index())
-            .let { i -> i.copy(skins = i.skins.filter { file(it.id).isFile }) }
+        val stored = if (!indexFile.exists()) {
+            Index()
+        } else {
+            runCatching { json.decodeFromString(Index.serializer(), indexFile.readText()) }.getOrNull()
+        }
+        readFailed = stored == null
+        (stored ?: Index()).let { i -> i.copy(skins = i.skins.filter { file(it.id).isFile }) }
     }
 
     private fun clean(name: String?) = name?.trim()?.take(MAX_NAME)?.takeIf { it.isNotEmpty() }

@@ -5,6 +5,9 @@ import com.phonelauncher.core.model.Abi
 import com.phonelauncher.core.model.AppSettings
 import com.phonelauncher.core.model.DeviceProfile
 import com.phonelauncher.core.storage.db.StorageJson
+import androidx.datastore.preferences.core.PreferencesFileSerializer
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -48,6 +51,30 @@ class FileStoresTest {
     fun corruptSettingsFileFallsBackToDefaults() = runBlocking {
         val file = File(tmp.root, "bad.preferences_pb").apply { writeBytes(byteArrayOf(1, 2, 3, 4, 5, 6, 7)) }
         assertEquals(AppSettings(), settingsRepo(file).settings.first())
+    }
+
+    @Test
+    fun oneBadSettingResetsOnlyItself() = runBlocking {
+        val file = File(tmp.root, "settings.preferences_pb")
+        val raw = """{"firstRunDone":true,"activeAccountId":"acc","keepSessions":"lots","homeSort":"SIDEWAYS",""" +
+            """"newThing":1,"launchDefaults":{"maxHeapMb":2048,"defaultFov":"wide"}}"""
+        file.outputStream().use {
+            PreferencesFileSerializer.writeTo(mutablePreferencesOf(stringPreferencesKey("app_settings") to raw), it)
+        }
+        val repo = settingsRepo(file)
+        val read = repo.settings.first()
+        assertEquals(true, read.firstRunDone)
+        assertEquals("acc", read.activeAccountId)
+        assertEquals(AppSettings().keepSessions, read.keepSessions)
+        assertEquals(AppSettings().homeSort, read.homeSort)
+        assertEquals(2048, read.launchDefaults.maxHeapMb)
+
+        repo.update { it.copy(fpsOverlay = true) }
+        val after = repo.settings.first()
+        assertEquals(true, after.firstRunDone)
+        assertEquals("acc", after.activeAccountId)
+        assertEquals(2048, after.launchDefaults.maxHeapMb)
+        assertEquals(true, after.fpsOverlay)
     }
 
     private val profile = DeviceProfile(
