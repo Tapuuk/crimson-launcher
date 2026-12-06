@@ -6,6 +6,7 @@ import com.phonelauncher.core.model.QuickPlay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -22,7 +23,8 @@ class SoakSetupLiveTest {
 
     @Test
     fun joinTheWorldOnLaunch() = runBlocking<Unit> {
-        val tag = requireNotNull(args.getString("tag")) { "needs -e tag <name>" }
+        val tag = args.getString("tag")
+        assumeTrue("needs -e tag <name>", tag != null)
         withTimeout(30_000) { graph.startup().awaitMaintenance() }
         val saved = JSONObject(File(live.context.filesDir, "modpacks/$tag.json").readText())
         val instance = requireNotNull(graph.instances().get(saved.getString("instanceId"))) { "the instance is gone" }
