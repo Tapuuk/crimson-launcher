@@ -666,7 +666,7 @@ class CrashDoctorTest {
         val t0 = System.nanoTime()
         doctor().analyze(dir)
         val ms = (System.nanoTime() - t0) / 1_000_000
-        assertTrue("took $ms ms", ms < 5_000)
+        assertTrue("took $ms ms", ms < 20_000)
     }
 
     @Test

@@ -72,20 +72,24 @@ jobs:
             echo "draft=$draft"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Check signing secrets
+      - name: Check signing config
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_ALIAS: ${{ vars.SIGNING_KEY_ALIAS }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           missing=0
-          for name in SIGNING_KEYSTORE_BASE64 SIGNING_KEY_ALIAS SIGNING_STORE_PASSWORD SIGNING_KEY_PASSWORD; do
+          for name in SIGNING_KEYSTORE_BASE64 SIGNING_STORE_PASSWORD SIGNING_KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
               echo "::error::Secret $name is empty or missing in the release environment"
               missing=1
             fi
           done
+          if [[ -z "$SIGNING_KEY_ALIAS" ]]; then
+            echo "::error::Variable SIGNING_KEY_ALIAS is empty or missing in the release environment"
+            missing=1
+          fi
           exit "$missing"
 
       # Full history: versionCode is the commit count of HEAD, and the updater matches it in the asset name.
@@ -120,6 +124,17 @@ jobs:
           ./gradlew --no-daemon --stacktrace
           testDebugUnitTest :core:model:test lintDebug :app:compileDebugAndroidTestKotlin
 
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Decode keystore
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -131,7 +146,7 @@ jobs:
       # Passwords reach Gradle only through the environment, never as -P arguments.
       - name: Build signed release APK
         env:
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_ALIAS: ${{ vars.SIGNING_KEY_ALIAS }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           VERSION_NAME: ${{ steps.meta.outputs.version }}
