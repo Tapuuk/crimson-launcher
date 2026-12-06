@@ -94,7 +94,11 @@ class SettingsPagesTest {
         waitUntil { w.accounts.active.value?.username == "Alex_1" }
 
         compose.onNodeWithContentDescription("More for Alex_1").performClick()
-        assertTrue("moving is by drag, not in the menu", compose.onAllNodes(hasText("Move up") or hasText("Move down")).fetchSemanticsNodes().isEmpty())
+        assertTrue("the last account can't move down", compose.onAllNodes(hasText("Move down")).fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithText("Move up").performClick()
+        waitUntil { names() == listOf("Alex_1", "Steve_Builds") }
+
+        compose.onNodeWithContentDescription("More for Alex_1").performClick()
         compose.onNodeWithText("Remove Alex_1").performClick()
         compose.onNodeWithText("Remove").performClick()
         waitUntil { names() == listOf("Steve_Builds") }

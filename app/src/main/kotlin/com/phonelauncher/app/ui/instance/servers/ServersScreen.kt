@@ -9,6 +9,8 @@ import com.phonelauncher.app.ui.components.rememberHideAndRun
 import com.phonelauncher.app.ui.motion.AppMotion
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.SelectAll
@@ -73,7 +75,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -185,6 +189,11 @@ fun ServersScreen(state: ServersUiState, snackbar: SnackbarHostState, onBack: ()
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = launchCard + fabPad)) },
         actions = {
             if (selecting) {
+                val only = selected.singleOrNull()?.let { k -> state.servers.indices.firstOrNull { keyAt(state, it) == k } }
+                if (only != null) {
+                    IconAction(Icons.Filled.ArrowUpward, stringResource(R.string.content_move_up), { actions.move(only, only - 1) })
+                    IconAction(Icons.Filled.ArrowDownward, stringResource(R.string.content_move_down), { actions.move(only, only + 1) })
+                }
                 IconAction(Icons.Filled.SelectAll, stringResource(R.string.pages_select_all), { selected = state.servers.indices.map { keyAt(state, it) }.toSet() })
                 IconAction(Icons.Filled.Delete, stringResource(R.string.pages_delete), {
                     actions.delete(state.servers.indices.filter { keyAt(state, it) in selected }.toSet())
@@ -324,9 +333,17 @@ private fun ServerRow(
     var height by remember { mutableIntStateOf(0) }
     val current by rememberUpdatedState(index)
     val total by rememberUpdatedState(count)
+    val moveUp = stringResource(R.string.content_move_up)
+    val moveDown = stringResource(R.string.content_move_down)
     SegmentedRow(
         seg = seg,
         modifier = Modifier
+            .semantics {
+                customActions = listOfNotNull(
+                    if (index > 0) CustomAccessibilityAction(moveUp) { onMove(index, index - 1); true } else null,
+                    if (index < count - 1) CustomAccessibilityAction(moveDown) { onMove(index, index + 1); true } else null,
+                )
+            }
             .onSizeChanged { height = it.height }
             .zIndex(if (drag != 0f) 1f else 0f)
             .graphicsLayer { translationY = drag },

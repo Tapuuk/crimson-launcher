@@ -91,6 +91,8 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -617,17 +619,21 @@ fun BrickDialog(
     text: (@Composable () -> Unit)? = null,
 ) {
     // The dialog's buttons sit in separate slots, so each slot draws its own focus ring. A controller starts on the
-    // dismiss button, so a stray A press never confirms a delete.
+    // dismiss button, so a stray A press never confirms a delete. No slot belongs to the page's focus screen, which
+    // would otherwise record a spot in the dialog's window as the page's last focus.
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             GamepadDialogKeys()
-            FocusRingHost { if (dismissButton == null) FocusScreen(active = true) { confirmButton() } else confirmButton() }
+            FocusRingHost {
+                if (dismissButton == null) FocusScreen(active = true) { confirmButton() }
+                else CompositionLocalProvider(LocalFocusScreen provides null) { confirmButton() }
+            }
         },
         dismissButton = dismissButton?.let { dismiss -> { FocusRingHost { FocusScreen(active = true) { dismiss() } } } },
         icon = icon?.let { { Icon(it, contentDescription = null) } },
         title = { Text(title) },
-        text = text?.let { body -> { FocusRingHost { body() } } },
+        text = text?.let { body -> { FocusRingHost { CompositionLocalProvider(LocalFocusScreen provides null) { body() } } } },
         properties = properties,
         // Centered in its window, the dialog rises by half the keyboard's height, which keeps it clear of the keyboard.
         modifier = modifier.padding(bottom = padKeyboardInset()),
@@ -794,6 +800,7 @@ private fun trailingOrError(trailingIcon: (@Composable () -> Unit)?, isError: Bo
 /**
  * With a controller the field is one more stop: the D-pad moves on past it and A opens the controller keyboard, so
  * focus never gets stuck in the text. Arrow keys on a hardware keyboard still edit, apart from up and down in a one-line field.
+ * Tab and Shift+Tab move focus out of any field, multi-line ones too.
  */
 @Composable
 private fun fieldKeys(singleLine: Boolean): Modifier {
@@ -811,6 +818,10 @@ private fun fieldKeys(singleLine: Boolean): Modifier {
             else -> null
         }
         when {
+            e.key == Key.Tab && !e.isCtrlPressed -> {
+                if (e.type == KeyEventType.KeyDown) focus.moveFocus(if (e.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
+                true
+            }
             e.key == Key.DirectionCenter -> {
                 if (e.type == KeyEventType.KeyUp && !(controller && pad?.show() == true)) ime?.show()
                 true

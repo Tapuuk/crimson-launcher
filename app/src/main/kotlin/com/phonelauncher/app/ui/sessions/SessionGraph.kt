@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.sessions
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -33,6 +34,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -48,6 +54,7 @@ import com.phonelauncher.app.ui.components.BrickCard
 import com.phonelauncher.app.ui.components.IconAction
 import com.phonelauncher.app.ui.components.IconPlace
 import com.phonelauncher.app.ui.components.Space
+import com.phonelauncher.app.ui.components.focusRing
 import com.phonelauncher.app.ui.text.megabytesText
 import com.phonelauncher.app.ui.theme.LauncherColors
 import com.phonelauncher.core.model.SessionEvent
@@ -128,7 +135,22 @@ fun SessionGraph(timeline: SessionTimeline, stats: SessionStats) {
             .fillMaxWidth()
             .onSizeChanged { widthPx = it.width }
             .testTag(GRAPH_TAG)
-            .timelineGestures(viewport, onScrub = { fraction -> scrubS = viewport.timeAt(fraction).coerceIn(0.0, viewport.durationS) }),
+            .timelineGestures(viewport, onScrub = { fraction -> scrubS = viewport.timeAt(fraction).coerceIn(0.0, viewport.durationS) })
+            .onKeyEvent { e ->
+                val by = when (e.key) {
+                    Key.DirectionLeft -> -1
+                    Key.DirectionRight -> 1
+                    else -> return@onKeyEvent false
+                }
+                if (e.type == KeyEventType.KeyDown) {
+                    val step = viewport.spanS / SCRUB_STEPS
+                    val from = scrubS?.coerceIn(viewport.fromS, viewport.toS) ?: ((viewport.fromS + viewport.toS) / 2 - by * step)
+                    scrubS = (from + by * step).coerceIn(0.0, viewport.durationS)
+                }
+                true
+            }
+            .focusRing(MaterialTheme.shapes.medium)
+            .focusable(),
     ) {
         lanes?.let { Lanes(timeline, it, viewport, stats, currentScrub) }
     }
@@ -137,6 +159,8 @@ fun SessionGraph(timeline: SessionTimeline, stats: SessionStats) {
 }
 
 const val GRAPH_TAG = "session_graph"
+
+private const val SCRUB_STEPS = 50
 
 @Composable
 private fun Lanes(timeline: SessionTimeline, lanes: LaneData, viewport: Viewport, stats: SessionStats, scrubS: Double?) {

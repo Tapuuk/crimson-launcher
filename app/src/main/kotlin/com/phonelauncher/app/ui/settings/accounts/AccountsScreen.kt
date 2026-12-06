@@ -435,6 +435,8 @@ private fun AccountRow(
                                 }
                                 if (!a.isOffline) add(MenuEntry(stringResource(R.string.accounts_refresh)) { menu = false; actions.onRefresh(a.id) })
                                 if (hasSkins) add(MenuEntry(stringResource(R.string.accounts_manage_skins)) { menu = false; actions.onSkins(a.id) })
+                                if (!first) add(MenuEntry(moveUp) { menu = false; actions.onMove(a.id, -1) })
+                                if (!last) add(MenuEntry(moveDown) { menu = false; actions.onMove(a.id, 1) })
                                 add(MenuEntry(stringResource(R.string.accounts_remove, a.username), destructive = true) { menu = false; onAskRemove() })
                             },
                         )
