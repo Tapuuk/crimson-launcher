@@ -52,6 +52,8 @@ class SkinDraft(val png: ByteArray, val preview: SkinPreview, val variant: SkinV
 /** A skin read from a file or the network, with the name and model it came with, if any. */
 private class Fetched(val png: ByteArray, val name: String? = null, val variant: SkinVariant? = null)
 
+private class LocalFileException(cause: Throwable? = null) : IOException(cause)
+
 data class SkinsUiState(
     val account: Account? = null,
     /** Minecraft's view of a Microsoft account's skin and capes; offline players have none. */
@@ -157,22 +159,26 @@ class SkinsViewModel @AssistedInject constructor(
 
     fun pickFile(uri: Uri) = draftFrom {
         withContext(io) {
-            val stream = try {
-                context.contentResolver.openInputStream(uri)
-            } catch (e: SecurityException) {
-                throw IOException("No access to the file", e)
-            }
-            stream?.use { input ->
-                val out = ByteArrayOutputStream()
-                val buf = ByteArray(8192)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    out.write(buf, 0, n)
-                    if (out.size() > MAX_SKIN_BYTES) return@withContext null
+            try {
+                val stream = context.contentResolver.openInputStream(uri)
+                    ?: throw LocalFileException()
+                stream.use { input ->
+                    val out = ByteArrayOutputStream()
+                    val buf = ByteArray(8192)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        if (out.size() > MAX_SKIN_BYTES) return@withContext null
+                    }
+                    Fetched(out.toByteArray())
                 }
-                Fetched(out.toByteArray())
-            } ?: throw IOException("Could not open the file")
+            } catch (e: SecurityException) {
+                throw LocalFileException(e)
+            } catch (e: IOException) {
+                if (e is LocalFileException) throw e
+                throw LocalFileException(e)
+            }
         }
     }
 
@@ -313,6 +319,8 @@ class SkinsViewModel @AssistedInject constructor(
                 SkinsEvent.NoSuchPlayer
             } catch (e: NoPlayerSkin) {
                 SkinsEvent.PlayerHasNoSkin
+            } catch (e: LocalFileException) {
+                SkinsEvent.NotSaved
             } catch (e: LookupsLimited) {
                 SkinsEvent.Failed(AuthError.TooManyRequests())
             } catch (e: IOException) {

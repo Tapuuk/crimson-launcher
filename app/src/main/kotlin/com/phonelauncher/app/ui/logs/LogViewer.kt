@@ -268,11 +268,11 @@ internal fun copyToClipboard(context: Context, text: String, sensitive: Boolean 
 fun LogBody(lines: List<LogLine>, view: LogViewState, live: Boolean, onCopyLine: (LogLine) -> Unit, modifier: Modifier = Modifier) {
     val list = view.list
     val scope = rememberCoroutineScope()
-    val found by produceState(Found("", emptyList()), lines, view.query) {
+    val found by produceState(Found("", emptyList(), emptyList()), lines, view.query) {
         val q = view.query
-        value = Found(q, withContext(Dispatchers.Default) { LogSearch.find(lines, q) })
+        value = Found(q, lines, withContext(Dispatchers.Default) { LogSearch.find(lines, q) })
     }
-    val matches = found.matches
+    val matches = if (found.lines === lines) found.matches else emptyList()
     val clampedIndex = view.current.coerceIn(0, (matches.size - 1).coerceAtLeast(0))
     val current = matches.getOrNull(clampedIndex)
 
@@ -319,7 +319,7 @@ fun LogBody(lines: List<LogLine>, view: LogViewState, live: Boolean, onCopyLine:
                     .focusable(),
             ) {
                 Box {
-                    LogLines(lines, view.wrap, matches, current, list, onCopyLine)
+                    LogLines(lines, view.wrap, found, current, list, onCopyLine)
                     LogScrollbar(list, onDragStart = { view.follow = false }, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight())
                 }
             }
@@ -337,7 +337,7 @@ fun LogBody(lines: List<LogLine>, view: LogViewState, live: Boolean, onCopyLine:
     }
 }
 
-private class Found(val query: String, val matches: List<LogMatch>)
+internal class Found(val query: String, val lines: List<LogLine>, val matches: List<LogMatch>)
 
 @Composable
 private fun SearchRow(view: LogViewState, count: Int, onPrevious: () -> Unit, onNext: () -> Unit) {
@@ -377,8 +377,9 @@ private fun SearchRow(view: LogViewState, count: Int, onPrevious: () -> Unit, on
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LogLines(lines: List<LogLine>, wrap: Boolean, matches: List<LogMatch>, current: LogMatch?, list: LazyListState, onCopyLine: (LogLine) -> Unit) {
-    val byLine = remember(matches) { matches.groupBy { it.line } }
+internal fun LogLines(lines: List<LogLine>, wrap: Boolean, found: Found, current: LogMatch?, list: LazyListState, onCopyLine: (LogLine) -> Unit) {
+    val activeMatches = if (found.lines === lines) found.matches else emptyList()
+    val byLine = remember(activeMatches) { activeMatches.groupBy { it.line } }
     val colors = levelColors()
     val hit = SpanStyle(background = MaterialTheme.colorScheme.secondaryContainer, color = MaterialTheme.colorScheme.onSecondaryContainer)
     val currentHit = SpanStyle(background = MaterialTheme.colorScheme.primary, color = MaterialTheme.colorScheme.onPrimary)
@@ -393,16 +394,9 @@ private fun LogLines(lines: List<LogLine>, wrap: Boolean, matches: List<LogMatch
             modifier = if (wrap) Modifier.fillMaxSize() else Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).widthIn(min = width),
         ) {
             itemsIndexed(lines, contentType = { _, _ -> 0 }) { i, line ->
-                val found = byLine[i]
+                val lineMatches = byLine[i]
                 val tags = remember(line) { LogLevels.tags(line.text) }
-                val text = if (found == null && tags == null) AnnotatedString(line.text) else buildAnnotatedString {
-                    append(line.text)
-                    if (tags != null) {
-                        addStyle(dim, 0, tags.prefixEnd.coerceAtMost(line.text.length))
-                        addStyle(SpanStyle(color = colors.getValue(line.level), fontWeight = FontWeight.Bold), tags.level.first, (tags.level.last + 1).coerceAtMost(line.text.length))
-                    }
-                    found?.forEach { m -> addStyle(if (m == current) currentHit else hit, m.start, m.end.coerceAtMost(line.text.length)) }
-                }
+                val text = formatLogLine(line, tags, lineMatches, current, colors.getValue(line.level), dim, hit, currentHit)
                 Text(
                     text,
                     style = style,
@@ -420,6 +414,32 @@ private fun LogLines(lines: List<LogLine>, wrap: Boolean, matches: List<LogMatch
                         ),
                 )
             }
+        }
+    }
+}
+
+internal fun formatLogLine(
+    line: LogLine,
+    tags: LogTags?,
+    matches: List<LogMatch>?,
+    current: LogMatch?,
+    levelColor: Color,
+    dimStyle: SpanStyle,
+    hitStyle: SpanStyle,
+    currentHitStyle: SpanStyle,
+): AnnotatedString = if (matches == null && tags == null) {
+    AnnotatedString(line.text)
+} else {
+    buildAnnotatedString {
+        append(line.text)
+        if (tags != null) {
+            addStyle(dimStyle, 0, tags.prefixEnd.coerceAtMost(line.text.length))
+            addStyle(SpanStyle(color = levelColor, fontWeight = FontWeight.Bold), tags.level.first, (tags.level.last + 1).coerceAtMost(line.text.length))
+        }
+        matches?.forEach { m ->
+            val start = m.start.coerceIn(0, line.text.length)
+            val end = m.end.coerceIn(0, line.text.length)
+            if (start < end) addStyle(if (m == current) currentHitStyle else hitStyle, start, end)
         }
     }
 }

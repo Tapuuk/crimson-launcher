@@ -1,6 +1,12 @@
 package com.phonelauncher.app.ui.settings.skins
 
+import android.content.ContentProvider
+import android.content.ContentValues
 import android.content.Context
+import android.content.pm.ProviderInfo
+import android.database.Cursor
+import android.net.Uri
+import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import com.phonelauncher.app.fake.FakeLauncherPaths
 import com.phonelauncher.app.ui.settings.skins.FakeTextureHost.Companion.reply
@@ -35,8 +41,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
+import java.io.FileNotFoundException
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -211,6 +219,41 @@ class SkinsViewModelTest {
         vm.importUser("Notch")
         assertTrue(events.isEmpty())
         assertTrue(host.requests.isEmpty())
+    }
+
+    @Test
+    fun pickFilePermissionOrMissingFileEmitsNotSavedInsteadOfNetworkError() = runTest(main) {
+        val provider = Robolectric.buildContentProvider(FailingSkinProvider::class.java)
+            .create(ProviderInfo().apply { authority = FailingSkinProvider.AUTHORITY; exported = true })
+            .get()
+        val (vm, events) = open(Recorder(MICROSOFT))
+
+        provider.failure = SecurityException("permission denied")
+        vm.pickFile(Uri.parse("content://${FailingSkinProvider.AUTHORITY}/denied.png"))
+        vm.pickFile(Uri.parse("content://${FailingSkinProvider.AUTHORITY}/missing.png"))
+
+        assertEquals(listOf(SkinsEvent.NotSaved, SkinsEvent.NotSaved), events)
+        assertFalse(vm.state.value.busy)
+    }
+
+    class FailingSkinProvider : ContentProvider() {
+        var failure: RuntimeException? = null
+
+        override fun onCreate() = true
+        override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? = null
+        override fun getType(uri: Uri): String? = null
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+        override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int = 0
+        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
+            if (uri.lastPathSegment == "missing.png") throw FileNotFoundException("missing")
+            failure?.let { throw it }
+            return null
+        }
+
+        companion object {
+            const val AUTHORITY = "test.failing.skins"
+        }
     }
 
     private class Recorder(val account: Account) : AccountManager {

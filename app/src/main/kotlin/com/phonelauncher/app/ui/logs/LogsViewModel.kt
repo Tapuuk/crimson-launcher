@@ -2,6 +2,7 @@ package com.phonelauncher.app.ui.logs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.phonelauncher.app.BuildConfig
 import com.phonelauncher.app.di.ShareDir
 import com.phonelauncher.app.launch.LaunchController
 import com.phonelauncher.app.launch.LaunchState
@@ -57,17 +58,23 @@ class LogExport @Inject constructor(
     @param:IoDispatcher private val io: CoroutineDispatcher,
 ) {
     suspend fun text(lines: List<LogLine>): String = withContext(io) {
-        scrubber().scrub(lines.joinToString("\n") { it.text })
+        val redactor = redactor()
+        buildString {
+            lines.forEachIndexed { index, line ->
+                if (index > 0) append('\n')
+                append(redactor.redact(line.text))
+            }
+        }
     }
 
     suspend fun file(name: String, lines: List<LogLine>): File = withContext(io) {
-        val scrubber = scrubber()
+        val redactor = redactor()
         val file = File(shareDir.apply { mkdirs() }, LogFiles.shareName(name))
-        file.bufferedWriter().use { w -> lines.forEach { w.write(scrubber.scrub(it.text)); w.write("\n") } }
+        file.bufferedWriter().use { w -> lines.forEach { w.write(redactor.redact(it.text)); w.write("\n") } }
         file
     }
 
-    private suspend fun scrubber(): SessionScrubber = SessionScrubber(secrets())
+    private suspend fun redactor(): LogRedactor = LogRedactor(secrets(), BuildConfig.APPLICATION_ID, keepPlayerName = false)
 
     /** The signed-in accounts' token, uuids, xuid, account id and player name, each with the label that replaces it. */
     suspend fun secrets(): Map<String, String> {

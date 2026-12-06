@@ -33,6 +33,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Singleton
 
 enum class UpdateError { OFFLINE, GAME_RUNNING, DIGEST_MISMATCH, OTHER_SIGNER, INSTALL_FAILED }
@@ -128,7 +129,10 @@ class UpdateManager(
     private val _dismissed = MutableStateFlow(store.dismissedCode)
     val dismissed: StateFlow<Int> = _dismissed.asStateFlow()
 
-    private var job: Job? = null
+    private var checkJob: Job? = null
+    private var checkManual = false
+    private var downloadJob: Job? = null
+    private val checkGen = AtomicLong(0)
 
     @Volatile
     private var pendingConfirm: Intent? = null
@@ -141,17 +145,17 @@ class UpdateManager(
     /** The app-start check: at most once every six hours. */
     fun checkOnStart() {
         if (!config.enabled || !UpdateThrottle.due(store.lastCheckMs, clock())) return
-        launch { check(manual = false) }
+        launchCheck(manual = false)
     }
 
     /** Opening Settings: one quiet check per app process, whatever the startup throttle says; later visits reuse its result. */
     fun checkOnSettings() {
         if (!config.enabled || checkedThisSession) return
-        launch { check(manual = false) }
+        launchCheck(manual = false)
     }
 
     /** The check from Settings, whenever the user asks. */
-    fun checkNow() = launch { check(manual = true) }
+    fun checkNow() = launchCheck(manual = true)
 
     fun dismiss() {
         val current = _state.value
@@ -170,7 +174,8 @@ class UpdateManager(
     /** Update pressed: asks for the install permission first, then downloads, verifies and installs. */
     fun start() {
         val update = _state.value.update ?: return
-        if (job?.isActive == true) return
+        if (downloadJob?.isActive == true) return
+        cancelAutoCheck()
         if (game.alive()) {
             _state.value = UpdateState.Failed(update, UpdateError.GAME_RUNNING)
             return
@@ -179,7 +184,7 @@ class UpdateManager(
             _state.value = UpdateState.NeedsPermission(update)
             return
         }
-        launch { download(update) }
+        downloadJob = scope.launch { download(update) }
     }
 
     fun permissionIntent(): Intent = installer.permissionIntent()
@@ -201,7 +206,7 @@ class UpdateManager(
         when (_state.value) {
             is UpdateState.NeedsPermission -> if (installer.allowed()) start()
             // Unblock the banner if Android dropped the background confirmation launch while away.
-            is UpdateState.Installing -> if (job?.isActive != true) {
+            is UpdateState.Installing -> if (downloadJob?.isActive != true) {
                 _state.update { if (it is UpdateState.Installing) it.copy(canRecover = true) else it }
             }
             else -> Unit
@@ -223,9 +228,20 @@ class UpdateManager(
         }
     }
 
-    private fun launch(block: suspend () -> Unit): Job? {
-        if (job?.isActive == true) return null
-        return scope.launch { block() }.also { job = it }
+    private fun cancelAutoCheck() {
+        if (checkJob?.isActive == true && !checkManual) {
+            checkJob?.cancel()
+            _checking.value = false
+        }
+    }
+
+    private fun launchCheck(manual: Boolean): Job? {
+        if (checkJob?.isActive == true) {
+            if (!manual || checkManual) return null
+            cancelAutoCheck()
+        }
+        checkManual = manual
+        return scope.launch { check(manual) }.also { checkJob = it }
     }
 
     private fun restoreCached(): UpdateState {
@@ -243,11 +259,12 @@ class UpdateManager(
         val before = _state.value
         // A known update stays on screen while the list is read again; [checking] carries the progress.
         if (manual && before.update == null) _state.value = UpdateState.Checking
+        val gen = checkGen.incrementAndGet()
         _checking.value = true
         val found = try {
-            withContext(io) { fetch() }
+            fetch()
         } finally {
-            _checking.value = false
+            if (checkGen.get() == gen) _checking.value = false
         }
         val update = found?.let { Releases.pick(it, config.installedCode) }
         if (found != null) {
@@ -275,24 +292,31 @@ class UpdateManager(
     }
 
     /** Null when the list can't be read: offline, rate-limited (403/429) or no such public repo (404). */
-    private fun fetch(): List<AppUpdate>? {
+    private suspend fun fetch(): List<AppUpdate>? {
         val request = Request.Builder()
             .url("${config.apiBase}/repos/${config.repo}/releases?per_page=30")
             .header("Accept", "application/vnd.github+json")
             .header("X-GitHub-Api-Version", "2022-11-28")
             .build()
+        val call = http.newCall(request)
+        val handle = currentCoroutineContext()[Job]?.invokeOnCompletion { call.cancel() }
         return try {
-            http.newCall(request).execute().use { r ->
-                if (!r.isSuccessful) {
-                    LauncherLog.i(TAG, "Release list answered ${r.code}")
-                    null
-                } else {
-                    Releases.parse(r.body.string())
+            withContext(io) {
+                call.execute().use { r ->
+                    if (!r.isSuccessful) {
+                        LauncherLog.i(TAG, "Release list answered ${r.code}")
+                        null
+                    } else {
+                        Releases.parse(r.body.string())
+                    }
                 }
             }
         } catch (e: IOException) {
+            currentCoroutineContext().ensureActive()
             LauncherLog.i(TAG, "Release list unreachable: ${e.javaClass.simpleName}")
             null
+        } finally {
+            handle?.dispose()
         }
     }
 

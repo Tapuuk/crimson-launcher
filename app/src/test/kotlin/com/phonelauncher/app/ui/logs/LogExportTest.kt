@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.logs
 
+import com.phonelauncher.app.BuildConfig
 import com.phonelauncher.core.model.Account
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -52,5 +53,31 @@ class LogExportTest {
         val big = LogLevels.lines(List(35) { "z".repeat(15_000) })
         val out = export.text(big)
         assertEquals(35 * 15_000 + 34, out.length)
+    }
+
+    @Test fun copyAndShareRedactPathsEmailsTokensAndSignedOutUuids() = runBlocking {
+        val pkg = BuildConfig.APPLICATION_ID
+        val jwt = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2lnX3BhcnQ"
+        val oauthCode = "M.C507_BAY.2.U.1a2b3c4d-5e6f-7a8b-9c0d"
+        val refreshToken = "M.R3_BAY.-CabcDEF123456789"
+        val xblToken = "opaqueXstsToken999"
+        val signedOutUuid = "0123456789abcdef0123456789abcdef"
+        val sensitive = LogLevels.lines(
+            listOf(
+                "Loading /data/user/0/$pkg/files/mods/a.jar and /storage/emulated/0/Download/a.png",
+                "Signed in as player.one+mc@example.com",
+                "Redirect https://login.live.com/oauth20_desktop.srf?code=$oauthCode",
+                "{\"refresh_token\":\"$refreshToken\"} Bearer $jwt",
+                "Authorization: XBL3.0 x=12345678901234567890;$xblToken",
+                "--uuid $signedOutUuid (Session ID is token:otherTok123:$signedOutUuid)",
+            ),
+        )
+        val secrets = listOf(pkg, "/storage/emulated/0", "player.one+mc@example.com", oauthCode, refreshToken, jwt, xblToken, signedOutUuid, "otherTok123")
+
+        val copied = export.text(sensitive)
+        for (secret in secrets) assertFalse("$secret in copied: $copied", secret in copied)
+
+        val shared = export.file("Redacted-latest.log", sensitive).readText()
+        for (secret in secrets) assertFalse("$secret in shared: $shared", secret in shared)
     }
 }
