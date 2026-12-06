@@ -86,6 +86,16 @@ class ControlsView(context: Context, private val raw: InputSink) : View(context)
         set(value) { field = value; refit(); invalidate() }
     var grabbing = false
         private set
+    /** Vertical shift in view pixels applied when the game surface slides above the soft keyboard. */
+    var yOffset = 0f
+        set(value) {
+            val v = value.coerceAtLeast(0f)
+            if (field == v) return
+            field = v
+            area.yOffset = v
+            refit()
+            invalidate()
+        }
     /** The FPS overlay's measured size in px, used for its spot in the editor; null until it has been laid out. */
     var overlaySize: android.util.SizeF? = null
         set(value) {
@@ -254,7 +264,7 @@ class ControlsView(context: Context, private val raw: InputSink) : View(context)
         while (iter.hasNext()) {
             val id = iter.next()
             val b = layout.buttons.firstOrNull { it.id == id }
-            if (b == null) {
+            if (b == null || id !in toggled || !b.toggle) {
                 iter.remove()
             } else if (allowedNow(b)) {
                 b.keys.forEach { ControlKeys.send(sink, it, true) }
@@ -344,7 +354,7 @@ class ControlsView(context: Context, private val raw: InputSink) : View(context)
 
     /** Where the controls that clear the HUD go now; worked out again only when something it depends on changes. */
     private fun hudPlaced(): Map<String, FloatArray> {
-        val key = listOf(width, height, fit, windowScale, guiScaleOption, grabbing, editing, content.left, content.top, content.right, overlaySize ?: 0, settings.clusterClearsScoreboard)
+        val key = listOf(width, height, yOffset, fit, windowScale, guiScaleOption, grabbing, editing, content.left, content.top, content.right, content.bottom, overlaySize ?: 0, settings.clusterClearsScoreboard)
         if (placedFor === layout && key == placedKey) return placed
         placedFor = layout
         placedKey = key
@@ -381,7 +391,7 @@ class ControlsView(context: Context, private val raw: InputSink) : View(context)
     private fun placedRect(b: ControlButton, out: RectF): RectF {
         if (b.hotbar && hotbarRect(out)) {
             val w = (width * windowScale).toInt()
-            val h = (height * windowScale).toInt()
+            val h = ((height + yOffset) * windowScale).toInt()
             val bar = floatArrayOf(out.left * windowScale, out.top * windowScale, out.right * windowScale, out.bottom * windowScale)
             val e = Hotbar.beside(bar, Hotbar.guiScale(guiScaleOption, w, h), b.x * d * windowScale)
             out.set(e[0] / windowScale, e[1] / windowScale, e[2] / windowScale, e[3] / windowScale)
@@ -397,10 +407,10 @@ class ControlsView(context: Context, private val raw: InputSink) : View(context)
     /** Minecraft's hotbar in view pixels; false before the view has a size. */
     private fun hotbarRect(out: RectF): Boolean {
         val w = (width * windowScale).toInt()
-        val h = (height * windowScale).toInt()
+        val h = ((height + yOffset) * windowScale).toInt()
         if (w <= 0 || h <= 0) return false
         val e = Hotbar.bounds(w, h, Hotbar.guiScale(guiScaleOption, w, h))
-        out.set(e[0] / windowScale, e[1] / windowScale, e[2] / windowScale, e[3] / windowScale)
+        out.set(e[0] / windowScale, e[1] / windowScale - yOffset, e[2] / windowScale, e[3] / windowScale - yOffset)
         return true
     }
 
@@ -598,8 +608,15 @@ class ControlsView(context: Context, private val raw: InputSink) : View(context)
                 if (b.keys.all { it in ControlKeys.specials }) {
                     pressedIds += b.id
                 } else if (b.toggle) {
-                    val on = toggled.add(b.id) || !toggled.remove(b.id)
-                    b.keys.forEach { ControlKeys.send(sink, it, on) }
+                    val on = toggled.add(b.id)
+                    if (on) {
+                        paused.remove(b.id)
+                        b.keys.forEach { ControlKeys.send(sink, it, true) }
+                    } else {
+                        toggled.remove(b.id)
+                        val wasHeld = !paused.remove(b.id)
+                        if (wasHeld) b.keys.forEach { ControlKeys.send(sink, it, false) }
+                    }
                 } else {
                     pressedIds += b.id
                     b.keys.forEach { ControlKeys.send(sink, it, true) }
@@ -701,9 +718,9 @@ class ControlsView(context: Context, private val raw: InputSink) : View(context)
 
     private fun slotAt(x: Float, y: Float): Int? {
         val w = (width * windowScale).toInt()
-        val h = (height * windowScale).toInt()
+        val h = ((height + yOffset) * windowScale).toInt()
         if (w <= 0 || h <= 0) return null
-        return Hotbar.slotAt(x * windowScale, y * windowScale, w, h, Hotbar.guiScale(guiScaleOption, w, h))
+        return Hotbar.slotAt(x * windowScale, (y + yOffset) * windowScale, w, h, Hotbar.guiScale(guiScaleOption, w, h))
     }
 
     /** Picks the slot under the finger; holding it there drops one of its items, as on Bedrock. */

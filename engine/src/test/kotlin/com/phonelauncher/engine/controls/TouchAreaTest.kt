@@ -76,4 +76,29 @@ class TouchAreaTest {
         area.up(50)
         assertEquals(listOf("mouse 1 down", "mouse 1 up"), sink.take())
     }
+
+    @Test fun yOffsetShiftsDirectTouchCursorY() {
+        sink.grabbing = false
+        area.yOffset = 300f
+        area.down(200f, 50f, 0)
+        area.move(260f, 80f, 50)
+        area.up(120)
+        assertEquals(listOf("to 200,350", "mouse 0 down", "to 260,380", "mouse 0 up"), sink.take())
+    }
+
+    @Test fun yOffsetShiftsMouseModeCursorWithoutMovingVisibleCursorBounds() {
+        sink.grabbing = false
+        area.mouseMode = true
+        area.setBounds(1000f, 400f)
+        area.yOffset = 300f
+        area.down(100f, 100f, 0)
+        area.move(150f, 120f, 50)
+        area.up(120)
+        assertEquals(220f, area.cursorY, 0.01f)
+        assertEquals(listOf("to 500,500", "to 550,520"), sink.take())
+
+        area.down(150f, 120f, 200)
+        area.up(250)
+        assertEquals(listOf("to 550,520", "mouse 0 down", "mouse 0 up"), sink.take())
+    }
 }
