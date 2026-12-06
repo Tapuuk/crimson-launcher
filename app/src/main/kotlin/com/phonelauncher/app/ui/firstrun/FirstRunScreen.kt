@@ -60,6 +60,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -104,6 +105,8 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun FirstRunRoute(vm: FirstRunViewModel, onDone: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val done by rememberUpdatedState(onDone)
+    LaunchedEffect(vm) { vm.finished.collect { done() } }
     val step = state.step ?: return
     BackHandler(enabled = step > 0) { vm.back() }
     FirstRunScreen(
@@ -112,7 +115,7 @@ fun FirstRunRoute(vm: FirstRunViewModel, onDone: () -> Unit) {
         signIn = signInCallbacks(vm),
         onNext = vm::next,
         onScan = vm::scan,
-        onFinish = { vm.finish(onDone) },
+        onFinish = vm::finish,
     )
 }
 

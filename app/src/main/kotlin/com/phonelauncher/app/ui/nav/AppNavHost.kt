@@ -341,6 +341,13 @@ private inline fun <reified T : Any> NavHostController.backTo(matches: (T) -> Bo
 /** A content page's Download button: Browse for that page's kind of content. */
 internal fun NavController.openBrowse(instanceId: String, kind: ContentKind) = safeNavigate(BrowseRoute(instanceId, kind.projectType))
 
+/** After an import: back to Home, or back to first run when a pack was opened before it finished. */
+internal fun NavController.leaveImport() {
+    if (popBackStack(HomeRoute, inclusive = false)) return
+    if (popBackStack(FirstRunRoute, inclusive = false)) return
+    navigate(HomeRoute) { popUpTo(graph.id) { inclusive = true } }
+}
+
 private fun NavGraphBuilder.graph(nav: NavHostController) {
     composable<FirstRunRoute> {
         Animated({
@@ -453,9 +460,7 @@ private fun NavGraphBuilder.graph(nav: NavHostController) {
             ModpackContent(
                 vm,
                 onBack = { nav.safePopBackStack() },
-                onDone = {
-                    if (!nav.popBackStack(HomeRoute, inclusive = false)) nav.navigate(HomeRoute) { popUpTo(nav.graph.id) { inclusive = true } }
-                },
+                onDone = { nav.leaveImport() },
                 onSignIn = { nav.safeNavigate(SignInRoute()) },
                 onUpdating = { id -> nav.navigate(ModpackPageRoute(id)) { launchSingleTop = true; popUpTo<ModpackImportRoute> { inclusive = true } } },
                 onShowLog = { nav.safeNavigate(LauncherLogRoute) },

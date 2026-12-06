@@ -85,7 +85,12 @@ class FirstRunViewModel @Inject constructor(
     private val _signedIn = Channel<Unit>(Channel.BUFFERED)
     /** Emits when a Microsoft sign-in completes or an offline account is created. */
     val signedIn: Flow<Unit> = _signedIn.receiveAsFlow()
+    private val _finished = Channel<Unit>(Channel.BUFFERED)
+    /** Emits once first run is saved as done, so the screen showing it then can move on. */
+    val finished: Flow<Unit> = _finished.receiveAsFlow()
     private var signInJob: Job? = null
+    /** The browser sign-in this screen started or picked up; results of any other attempt belong to another screen. */
+    private var attempt: Long? = null
     private var offlineJob: Job? = null
 
     init {
@@ -97,18 +102,27 @@ class FirstRunViewModel @Inject constructor(
         viewModelScope.launch { accounts.offlineUnlocked.collect { u -> _state.update { it.copy(offlineUnlocked = u) } } }
         viewModelScope.launch {
             browser.state.collect { b ->
+                val id = when (b) {
+                    BrowserSignIn.State.Idle -> return@collect
+                    is BrowserSignIn.State.Completing -> b.attempt
+                    is BrowserSignIn.State.Failed -> b.attempt
+                    is BrowserSignIn.State.Done -> b.attempt
+                }
+                // A redirect from before the app was killed has no owner yet, so the first screen to see it takes it.
+                if (id != attempt && !(attempt == null && id == BrowserSignIn.COLD_START)) return@collect
+                attempt = id
                 when (b) {
-                    BrowserSignIn.State.Idle -> Unit
-                    BrowserSignIn.State.Completing -> _state.update { it.copy(signIn = SignInStep.Completing) }
+                    is BrowserSignIn.State.Completing -> _state.update { it.copy(signIn = SignInStep.Completing) }
                     is BrowserSignIn.State.Failed -> {
                         _state.update { it.copy(signIn = SignInStep.Failed(b.error)) }
-                        browser.reset()
+                        browser.consume(id)
                     }
-                    BrowserSignIn.State.Done -> {
+                    is BrowserSignIn.State.Done -> {
                         _state.update { it.copy(signIn = SignInStep.Idle) }
-                        browser.reset()
+                        browser.consume(id)
                         _signedIn.trySend(Unit)
                     }
+                    BrowserSignIn.State.Idle -> Unit
                 }
             }
         }
@@ -117,10 +131,10 @@ class FirstRunViewModel @Inject constructor(
     /** Opens Microsoft's sign-in page in a Custom Tab; the redirect comes back through [BrowserSignIn]. */
     fun signIn() {
         signInJob?.cancel()
+        attempt = browser.expect()
         signInJob = viewModelScope.launch {
             _state.update { it.copy(signIn = SignInStep.Starting) }
             try {
-                browser.expect()
                 val request = accounts.beginSignIn()
                 _state.update {
                     it.copy(signIn = if (request.inApp) SignInStep.InApp(request.authorizeUrl, request.redirectUri) else SignInStep.InBrowser(request.authorizeUrl))
@@ -153,7 +167,7 @@ class FirstRunViewModel @Inject constructor(
     /** The device-code flow, for phones where the browser can't come back to the app. */
     fun signInWithCode() {
         signInJob?.cancel()
-        browser.reset()
+        dropBrowserAttempt()
         signInJob = viewModelScope.launch {
             _state.update { it.copy(signIn = SignInStep.Starting) }
             try {
@@ -179,8 +193,18 @@ class FirstRunViewModel @Inject constructor(
 
     fun cancelSignIn() {
         signInJob?.cancel()
-        browser.reset()
+        dropBrowserAttempt()
         _state.update { it.copy(signIn = SignInStep.Idle) }
+    }
+
+    private fun dropBrowserAttempt() {
+        attempt?.let(browser::cancel)
+        attempt = null
+    }
+
+    /** Leaving the screen gives up its browser sign-in, so the result can't close a sign-in screen opened later. */
+    override fun onCleared() {
+        dropBrowserAttempt()
     }
 
     fun setOfflineName(name: String) = _state.update { it.copy(offlineName = name, offlineError = false, offlineFailed = false) }
@@ -244,12 +268,19 @@ class FirstRunViewModel @Inject constructor(
 
     private var finishing: Job? = null
 
-    fun finish(onDone: () -> Unit) {
+    fun finish() {
         if (finishing != null) return
         finishing = viewModelScope.launch {
-            settings.update { it.copy(firstRunDone = true) }
-            progress.clear()
-            onDone()
+            try {
+                settings.update { it.copy(firstRunDone = true) }
+                progress.clear()
+                _finished.send(Unit)
+            } catch (e: CancellationException) {
+                finishing = null
+                throw e
+            } catch (e: Exception) {
+                finishing = null
+            }
         }
     }
 }

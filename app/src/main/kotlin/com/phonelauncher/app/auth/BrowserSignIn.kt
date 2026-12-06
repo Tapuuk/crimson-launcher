@@ -5,6 +5,8 @@ import com.phonelauncher.core.model.AccountManager
 import com.phonelauncher.core.model.AuthError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,47 +27,84 @@ class BrowserSignIn @Inject constructor(
 ) {
     sealed interface State {
         data object Idle : State
-        data object Completing : State
-        data class Failed(val error: AuthError) : State
-        data object Done : State
+        data class Completing(val attempt: Long) : State
+        data class Failed(val error: AuthError, val attempt: Long) : State
+        data class Done(val attempt: Long) : State
     }
 
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
     private val lock = Mutex()
-    @Volatile private var signedIn = false
+    private var attempt = COLD_START
+    /** False once the current attempt signed in or was cancelled, so its late or replayed redirects are ignored. */
+    private var accepting = true
+    private var work = SupervisorJob(scope.coroutineContext[Job])
 
-    /** Called when a new browser sign-in starts, so its redirect is handled again. */
-    fun expect() {
-        signedIn = false
+    /** Starts a new browser sign-in and returns its attempt; any earlier attempt is dropped. */
+    @Synchronized
+    fun expect(): Long {
+        work.cancel()
+        work = SupervisorJob(scope.coroutineContext[Job])
+        attempt++
+        accepting = true
+        _state.value = State.Idle
+        return attempt
+    }
+
+    /** Drops [owner]'s attempt if it is still the current one: its pending exchange stops and later redirects are ignored. */
+    @Synchronized
+    fun cancel(owner: Long) {
+        if (owner != attempt) return
+        work.cancel()
+        work = SupervisorJob(scope.coroutineContext[Job])
+        accepting = false
+        _state.value = State.Idle
     }
 
     /**
      * Redirects are handled one at a time. Once one signs in, later ones are ignored until [expect],
      * so a replayed or forged redirect can't turn a finished sign-in into an error.
      */
+    @Synchronized
     fun complete(redirect: String) {
-        scope.launch {
+        if (!accepting) return
+        val id = attempt
+        scope.launch(work) {
             lock.withLock {
-                if (signedIn) return@withLock
-                _state.value = State.Completing
-                _state.value = try {
+                if (!publish(id, State.Completing(id))) return@withLock
+                val result = try {
                     accounts.completeSignIn(redirect)
-                    signedIn = true
-                    State.Done
+                    State.Done(id)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: AuthError) {
-                    State.Failed(e)
+                    State.Failed(e, id)
                 } catch (e: Exception) {
-                    State.Failed(AuthError.Network(e))
+                    State.Failed(AuthError.Network(e), id)
                 }
+                publish(id, result)
             }
         }
     }
 
-    fun reset() {
-        if (_state.value !is State.Completing) _state.value = State.Idle
+    @Synchronized
+    private fun publish(id: Long, next: State): Boolean {
+        if (id != attempt || !accepting) return false
+        if (next is State.Done) accepting = false
+        _state.value = next
+        return true
+    }
+
+    /** Clears [owner]'s finished result once it has been handled, so no later screen sees it again. */
+    @Synchronized
+    fun consume(owner: Long) {
+        val s = _state.value
+        if ((s is State.Done && s.attempt == owner) || (s is State.Failed && s.attempt == owner)) _state.value = State.Idle
+    }
+
+    companion object {
+        /** The attempt a redirect belongs to when no sign-in started in this process, as after the app was killed in the browser. */
+        const val COLD_START = 0L
     }
 }
