@@ -6,6 +6,7 @@ import com.phonelauncher.core.model.InstanceRepository
 import com.phonelauncher.core.model.SessionStats
 import com.phonelauncher.core.model.SessionStore
 import com.phonelauncher.core.model.SessionSummary
+import com.phonelauncher.app.ui.logs.LogExport
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -71,6 +72,7 @@ class SessionDetailViewModel @AssistedInject constructor(
     @Assisted("instanceId") val instanceId: String,
     @Assisted("sessionDir") val sessionDir: String,
     private val store: SessionStore,
+    private val export: LogExport,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -117,7 +119,7 @@ class SessionDetailViewModel @AssistedInject constructor(
         viewModelScope.launch {
             _state.update { it.copy(sharing = true) }
             val e = try {
-                DetailEvent.ShareReady(store.zipForShare(File(sessionDir)))
+                DetailEvent.ShareReady(store.zipForShare(File(sessionDir), export.sessionRedaction()))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

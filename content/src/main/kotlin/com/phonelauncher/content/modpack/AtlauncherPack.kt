@@ -148,7 +148,16 @@ internal object AtlauncherFormat {
      * Writes the pack file: [header], then [configsZip]'s files, then each extract zip's. A path already written wins,
      * as ATLauncher unpacks the configs last over everything else.
      */
-    fun write(target: File, header: ByteArray, configsZip: File?, extracts: List<Pair<File, AtlMod>>) {
+    fun write(target: File, header: ByteArray, configsZip: File?, extracts: List<Pair<File, AtlMod>>, limits: PackLimits = PackLimits()) {
+        try {
+            writeUnchecked(target, header, configsZip, extracts, CopyBudget(limits))
+        } catch (e: Throwable) {
+            target.delete()
+            throw e
+        }
+    }
+
+    private fun writeUnchecked(target: File, header: ByteArray, configsZip: File?, extracts: List<Pair<File, AtlMod>>, budget: CopyBudget) {
         val written = HashSet<String>()
         ZipOutputStream(target.outputStream().buffered()).use { out ->
             out.putNextEntry(ZipEntry(PACK_JSON))
@@ -163,7 +172,7 @@ internal object AtlauncherFormat {
                     val path = OVERRIDES + SafePaths.relative(into + rest, "ATLauncher pack file path")
                     if (!written.add(path)) continue
                     out.putNextEntry(ZipEntry(path))
-                    z.getInputStream(e).use { it.copyTo(out) }
+                    z.getInputStream(e).use { budget.copy(it, out, path) }
                     out.closeEntry()
                 }
             }

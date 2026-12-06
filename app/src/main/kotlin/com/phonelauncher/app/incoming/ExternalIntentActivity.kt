@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import com.phonelauncher.app.BuildConfig
 import com.phonelauncher.app.MainActivity
 import com.phonelauncher.app.R
+import com.phonelauncher.app.auth.BrowserSignIn
 import com.phonelauncher.app.files.LocalFiles
 import com.phonelauncher.core.model.IoDispatcher
 import com.phonelauncher.core.model.LauncherPaths
@@ -32,6 +33,7 @@ import javax.inject.Inject
 class ExternalIntentActivity : ComponentActivity() {
     @Inject lateinit var files: LocalFiles
     @Inject lateinit var paths: LauncherPaths
+    @Inject lateinit var browserSignIn: BrowserSignIn
     @Inject @field:IoDispatcher lateinit var io: CoroutineDispatcher
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,10 +51,10 @@ class ExternalIntentActivity : ComponentActivity() {
             data == null -> finish()
             data.scheme == AUTH_SCHEME && intent.action != Intent.ACTION_VIEW -> finish()
             data.scheme == AUTH_SCHEME -> {
+                // Handed over in process: MainActivity is exported, so an intent extra could come from any app.
+                browserSignIn.complete(data.toString())
                 startActivity(
                     Intent(this, MainActivity::class.java)
-                        .setAction(ACTION_AUTH_REDIRECT)
-                        .putExtra(EXTRA_REDIRECT, data.toString())
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 )
                 finish()
@@ -108,9 +110,7 @@ class ExternalIntentActivity : ComponentActivity() {
         internal const val MODPACK_LIMIT = 2L * 1024 * 1024 * 1024
 
         const val AUTH_SCHEME = BuildConfig.AUTH_SCHEME
-        const val ACTION_AUTH_REDIRECT = "com.phonelauncher.action.AUTH_REDIRECT"
         const val ACTION_INCOMING_MODPACK = "com.phonelauncher.action.INCOMING_MODPACK"
-        const val EXTRA_REDIRECT = "redirect"
 
         /** Path of the copied file, or absent when it could not be read. */
         const val EXTRA_FILE = "file"

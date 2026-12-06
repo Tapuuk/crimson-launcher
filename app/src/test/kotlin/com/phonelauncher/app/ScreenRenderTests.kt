@@ -696,7 +696,7 @@ class ScreenRenderTests {
 
     @Test fun sessionDetail() {
         val dir = runBlocking { w.sessions.sessions(FakeData.FABRIC_ID).first().maxBy { it.startedAtEpochMs }.dirPath }
-        val vm = SessionDetailViewModel(FakeData.FABRIC_ID, dir, w.sessions)
+        val vm = SessionDetailViewModel(FakeData.FABRIC_ID, dir, w.sessions, logExport())
         show(dark = true) { SessionDetailRoute(vm, onBack = {}, onCrash = {}) }
         waitFor("Average FPS")
         waitFor("Frame time", substring = true)

@@ -130,7 +130,7 @@ class SessionViewerTest {
 
         val gaps = FrameGapWatch().also { it.start() }
         val t0 = System.nanoTime()
-        compose.runOnUiThread { vm = SessionDetailViewModel(INSTANCE, hourDir.absolutePath, watched) }
+        compose.runOnUiThread { vm = SessionDetailViewModel(INSTANCE, hourDir.absolutePath, watched, com.phonelauncher.app.ui.logs.LogExport(com.phonelauncher.app.fake.FakeAccountManager(com.phonelauncher.app.fake.FakeTiming()), paths.cacheDir.resolve("share"), Dispatchers.IO)) }
         compose.waitUntil(20_000) { compose.onAllNodes(hasContentDescription("Frame time graph", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         val openMs = (System.nanoTime() - t0) / 1_000_000
         gaps.stop()

@@ -12,6 +12,7 @@ import com.phonelauncher.core.model.InstanceRepository
 import com.phonelauncher.core.model.IoDispatcher
 import com.phonelauncher.core.model.LauncherPaths
 import com.phonelauncher.core.model.SessionStore
+import com.phonelauncher.core.model.ShareRedaction
 import com.phonelauncher.diagnostics.SessionFiles
 import com.phonelauncher.engine.exit.SessionScrubber
 import dagger.assisted.Assisted
@@ -75,6 +76,12 @@ class LogExport @Inject constructor(
     }
 
     private suspend fun redactor(): LogRedactor = LogRedactor(secrets(), BuildConfig.APPLICATION_ID, keepPlayerName = false)
+
+    /** The cleaning a shared log gets, for the text files of a shared session. */
+    suspend fun sessionRedaction(): ShareRedaction {
+        val secrets = secrets()
+        return ShareRedaction(secrets, LogRedactor(secrets, BuildConfig.APPLICATION_ID, keepPlayerName = false)::redact)
+    }
 
     /** The signed-in accounts' token, uuids, xuid, account id and player name, each with the label that replaces it. */
     suspend fun secrets(): Map<String, String> {

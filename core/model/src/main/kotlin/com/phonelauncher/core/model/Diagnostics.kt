@@ -137,6 +137,9 @@ data class PerfSample(
     val gpuBusyPct: Double?,
 )
 
+/** What a shared session is cleaned of: [secrets] maps each account value to its label, and [redact] cleans a text file. */
+class ShareRedaction(val secrets: Map<String, String>, val redact: (String) -> String)
+
 interface SessionStore {
     fun sessions(instanceId: String): Flow<List<SessionSummary>>
     suspend fun frames(sessionDir: File): LongArray
@@ -144,8 +147,11 @@ interface SessionStore {
     suspend fun events(sessionDir: File): List<SessionEvent>
     suspend fun stats(sessionDir: File): SessionStats
 
-    /** Zips the folder into the share cache and returns the zip; the UI hands it to the share sheet. */
-    suspend fun zipForShare(sessionDir: File): File
+    /**
+     * Zips the folder into the share cache with [redaction] applied, and returns the zip; the UI hands it to the share sheet.
+     * A session that never closed cleanly was never scrubbed, so nothing in the folder is trusted to be clean.
+     */
+    suspend fun zipForShare(sessionDir: File, redaction: ShareRedaction): File
 
     /** Keeps the newest [maxSessions] and stays under [maxBytes]; returns deleted folders. */
     suspend fun applyRetention(maxSessions: Int, maxBytes: Long): List<File>

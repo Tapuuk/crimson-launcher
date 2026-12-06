@@ -3,6 +3,8 @@ package com.phonelauncher.diagnostics
 import com.phonelauncher.core.model.ExitInfo
 import com.phonelauncher.core.model.ExitReason
 import com.phonelauncher.core.model.SessionSummary
+import com.phonelauncher.core.model.ShareRedaction
+import com.phonelauncher.engine.exit.SessionScrubber
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
@@ -205,11 +207,31 @@ class FileSessionStoreTest {
         File(dir, "crash-reports/crash.txt").writeText("boom")
         store.stats(dir)
 
-        val zip = store.zipForShare(dir)
+        val zip = store.zipForShare(dir, ShareRedaction(emptyMap()) { it })
 
         assertEquals(File(paths.cacheDir, "share"), zip.parentFile)
         val names = ZipFile(zip).use { z -> z.entries().toList().map { it.name }.toSet() }
         val base = dir.name
         assertEquals(setOf("$base/session.json", "$base/frames.bin", "$base/latest.log", "$base/crash-reports/crash.txt"), names)
+    }
+
+    @Test
+    fun aSharedSessionLeavesOutTheAccountsSecrets() = runTest {
+        val paths = FakePaths(tmp.root)
+        val store = FileSessionStore(paths, SessionRegistry(), FakeStoreEnvironment(), UnconfinedTestDispatcher(testScheduler))
+        val dir = writeSession(paths, "a", 1_700_000_000_000L, ended = false)
+        val token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwbGF5ZXIifQ.c2lnbmF0dXJlX2hlcmU"
+        File(dir, "latest.log").writeText("[main] Setting user: Steve\n--accessToken $token --username Steve\n")
+        File(dir, "dump.gz").outputStream().use { out -> java.util.zip.GZIPOutputStream(out).use { it.write(token.toByteArray()) } }
+
+        val secrets = mapOf(token to SessionScrubber.TOKEN_LABEL, "Steve" to "<player>")
+        val zip = store.zipForShare(dir, ShareRedaction(secrets, SessionScrubber(secrets)::scrub))
+
+        val entries = ZipFile(zip).use { z -> z.entries().toList().associate { it.name.substringAfter('/') to z.getInputStream(it).readBytes() } }
+        val log = entries.getValue("latest.log").decodeToString()
+        assertFalse(log, token in log)
+        assertFalse(log, "Steve" in log)
+        assertFalse("dump.gz" in entries)
+        assertTrue("frames.bin" in entries)
     }
 }

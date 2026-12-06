@@ -95,7 +95,7 @@ internal object TechnicFormat {
      * Puts a Solder build's mod zips together into one Technic zip. The Technic launcher unpacks them in order over each
      * other, so for a path in several zips the last one wins. Windows `\` separators are written as `/`.
      */
-    fun merge(target: File, zips: List<File>) {
+    fun merge(target: File, zips: List<File>, limits: PackLimits = PackLimits()) {
         val owner = HashMap<String, Int>()
         zips.forEachIndexed { i, zip ->
             ZipFile(zip).use { z ->
@@ -105,18 +105,24 @@ internal object TechnicFormat {
                 }
             }
         }
-        ZipOutputStream(target.outputStream().buffered()).use { out ->
-            zips.forEachIndexed { i, zip ->
-                ZipFile(zip).use { z ->
-                    for (e in z.entries()) {
-                        val name = e.name.replace('\\', '/')
-                        if (e.isDirectory || name.endsWith('/') || owner[name] != i) continue
-                        out.putNextEntry(ZipEntry(name))
-                        z.getInputStream(e).use { it.copyTo(out) }
-                        out.closeEntry()
+        val budget = CopyBudget(limits)
+        try {
+            ZipOutputStream(target.outputStream().buffered()).use { out ->
+                zips.forEachIndexed { i, zip ->
+                    ZipFile(zip).use { z ->
+                        for (e in z.entries()) {
+                            val name = e.name.replace('\\', '/')
+                            if (e.isDirectory || name.endsWith('/') || owner[name] != i) continue
+                            out.putNextEntry(ZipEntry(name))
+                            z.getInputStream(e).use { budget.copy(it, out, name) }
+                            out.closeEntry()
+                        }
                     }
                 }
             }
+        } catch (e: Throwable) {
+            target.delete()
+            throw e
         }
     }
 

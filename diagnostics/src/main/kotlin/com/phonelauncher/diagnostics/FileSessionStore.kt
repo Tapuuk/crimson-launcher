@@ -9,6 +9,8 @@ import com.phonelauncher.core.model.SessionEvent
 import com.phonelauncher.core.model.SessionStats
 import com.phonelauncher.core.model.SessionStore
 import com.phonelauncher.core.model.SessionSummary
+import com.phonelauncher.core.model.ShareRedaction
+import com.phonelauncher.engine.exit.SessionScrubber
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -163,7 +165,7 @@ class FileSessionStore @Inject constructor(
         return stats
     }
 
-    override suspend fun zipForShare(sessionDir: File): File = withContext(io) {
+    override suspend fun zipForShare(sessionDir: File, redaction: ShareRedaction): File = withContext(io) {
         paths.ensureCreated()
         val shareDir = File(paths.cacheDir, SHARE_DIR).apply { mkdirs() }
         val cutoff = System.currentTimeMillis() - SHARE_MAX_AGE_MS
@@ -173,10 +175,14 @@ class FileSessionStore @Inject constructor(
         val zip = File(shareDir, "$instanceId-${sessionDir.name}.zip")
         val tmp = File(shareDir, zip.name + ".tmp")
         val skip = setOf(SessionFiles.STATS_CACHE_JSON, SessionFiles.RECORDING_MARKER, SessionFiles.AGENT_HANDOFF)
+        val scrubber = SessionScrubber(redaction.secrets)
         ZipOutputStream(FileOutputStream(tmp).buffered()).use { out ->
             sessionDir.walkTopDown().filter { it.isFile && it.name !in skip && !it.name.endsWith(".tmp") }.forEach { f ->
+                val text = scrubber.sharesAsText(f)
+                if (!text && !scrubber.sharesAsIs(f)) return@forEach
                 out.putNextEntry(ZipEntry("${sessionDir.name}/${f.relativeTo(sessionDir).invariantSeparatorsPath}"))
-                f.inputStream().use { it.copyTo(out) }
+                if (text) out.write(redaction.redact(f.readText(Charsets.UTF_8)).toByteArray(Charsets.UTF_8))
+                else f.inputStream().use { it.copyTo(out) }
                 out.closeEntry()
             }
         }
