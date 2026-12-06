@@ -61,6 +61,15 @@ class InstanceIconChanger(
         true
     }
 
+    /** Saves a picked image into the shared icon library and returns its key, or null when it can't be read. */
+    suspend fun saveToLibrary(uri: Uri): String? = try {
+        withContext(io) { open(uri)?.use { store.save("", it) } }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     /** Deletes a saved image from the icon library and resets any instance using it back to the default icon. */
     suspend fun deleteSaved(key: String): Boolean = guarded {
         store.refreshSaved()

@@ -1211,7 +1211,6 @@
     <string name="icon_delete">Elimina icona</string>
     <string name="icon_image_failed">Impossibile usare quell\'immagine. Provane un\'altra.</string>
     <string name="icon_frame">Cornice</string>
-    <string name="icon_frame_default">Cornice del loader</string>
     <string name="icon_frame_clover">Cornice a trifoglio</string>
     <string name="icon_frame_cookie_4">Cornice a 4 lati</string>
     <string name="icon_frame_cookie_6">Cornice a 6 lati</string>

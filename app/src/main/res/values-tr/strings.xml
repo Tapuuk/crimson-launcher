@@ -1190,7 +1190,6 @@
     <string name="icon_delete">Simgeyi sil</string>
     <string name="icon_image_failed">Bu resim kullanılamadı. Başka birini deneyin.</string>
     <string name="icon_frame">Çerçeve</string>
-    <string name="icon_frame_default">Yükleyici çerçevesi</string>
     <string name="icon_frame_clover">Yonca çerçeve</string>
     <string name="icon_frame_cookie_4">4 kenarlı çerçeve</string>
     <string name="icon_frame_cookie_6">6 kenarlı çerçeve</string>

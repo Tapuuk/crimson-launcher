@@ -51,6 +51,7 @@ import com.phonelauncher.app.ui.components.MenuEntry
 import com.phonelauncher.app.ui.components.Scale
 import com.phonelauncher.app.ui.components.SecondaryButton
 import com.phonelauncher.app.ui.components.Space
+import com.phonelauncher.app.ui.components.defaultIconFrame
 import com.phonelauncher.app.ui.components.instanceFrameShape
 import com.phonelauncher.app.ui.components.rememberHideAndRun
 import com.phonelauncher.app.ui.components.rememberHideSheet
@@ -103,18 +104,18 @@ fun IconPickerSheet(instance: Instance, hooks: IconHooks, onDismiss: () -> Unit)
         val activeRingShape = instanceFrameShape(activeFrame, instance.loader, Tile + 12.dp)
 
         GroupHeader(stringResource(R.string.icon_frame), first = true)
-        val frameChoices = listOf<IconFrame?>(null) + IconFrame.entries
+        val effectiveFrame = activeFrame ?: defaultIconFrame(instance.loader)
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(Space.s),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(frameChoices, key = { it?.name ?: "default" }) { frame ->
+            items(IconFrame.entries, key = { it.name }) { frame ->
                 val ringShape = instanceFrameShape(frame, instance.loader, FrameTile + 12.dp)
                 Choice(
                     label = stringResource(frameLabel(frame)),
-                    selected = activeFrame == frame,
+                    selected = effectiveFrame == frame,
                     shape = ringShape,
-                    onClick = { hooks.onFrame(instance.id, frame) },
+                    onClick = { hooks.onFrame(instance.id, storedFrame(instance.loader, frame)) },
                 ) {
                     InstanceIconView(instance.id, effectiveCurrent, instance.loader, FrameTile, frame = frame)
                 }
@@ -183,8 +184,11 @@ fun IconPickerSheet(instance: Instance, hooks: IconHooks, onDismiss: () -> Unit)
     }
 }
 
-private fun frameLabel(frame: IconFrame?): Int = when (frame) {
-    null -> R.string.icon_frame_default
+/** The loader's own frame is stored as null, so it keeps following the loader. */
+internal fun storedFrame(loader: com.phonelauncher.core.model.Loader, frame: IconFrame): IconFrame? =
+    frame.takeUnless { it == defaultIconFrame(loader) }
+
+private fun frameLabel(frame: IconFrame): Int = when (frame) {
     IconFrame.CLOVER_4 -> R.string.icon_frame_clover
     IconFrame.COOKIE_4 -> R.string.icon_frame_cookie_4
     IconFrame.COOKIE_6 -> R.string.icon_frame_cookie_6

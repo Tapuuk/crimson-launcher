@@ -56,8 +56,6 @@ data class CreateUiState(
     val groups: List<String> = emptyList(),
     /** A built-in icon key; [InstanceIcon.DEFAULT] keeps the loader's art. */
     val icon: String = InstanceIcon.DEFAULT,
-    /** An image picked for the icon, copied into the instance once it exists. */
-    val iconImage: Uri? = null,
     /** Material 3 Expressive frame shape for the icon; null uses the loader default. */
     val iconFrame: com.phonelauncher.core.model.IconFrame? = null,
     val progress: InstallProgress? = null,
@@ -165,9 +163,15 @@ class CreateInstanceViewModel @Inject constructor(
     /** A typed name that matches an existing group, ignoring case, joins that group. */
     fun setGroup(name: String?) = _state.update { it.copy(group = groupName(name, it.groups)) }
 
-    fun setIcon(key: String) = _state.update { it.copy(icon = key, iconImage = null) }
+    fun setIcon(key: String) = _state.update { it.copy(icon = key) }
 
-    fun setIconImage(uri: Uri) = _state.update { it.copy(icon = InstanceIcon.DEFAULT, iconImage = uri) }
+    /** Saves the image into the shared icon library at once, so every instance can pick it, then selects it. */
+    fun setIconImage(uri: Uri) {
+        viewModelScope.launch {
+            val key = icons.saveToLibrary(uri) ?: return@launch
+            _state.update { it.copy(icon = key) }
+        }
+    }
 
     fun setIconFrame(frame: com.phonelauncher.core.model.IconFrame?) = _state.update { it.copy(iconFrame = frame) }
 
@@ -230,10 +234,7 @@ class CreateInstanceViewModel @Inject constructor(
                 val instance = instances.create(s.name.trim(), s.version!!, s.loader, s.loaderVersion ?: s.autoLoaderVersion)
                 id = instance.id
                 s.group?.let { group -> instances.edit(instance.id) { it.copy(settings = it.settings.copy(group = group)) } }
-                when {
-                    s.iconImage != null -> icons.setImage(instance.id, s.iconImage)
-                    s.icon != InstanceIcon.DEFAULT -> icons.set(instance.id, s.icon)
-                }
+                if (s.icon != InstanceIcon.DEFAULT) icons.set(instance.id, s.icon)
                 s.iconFrame?.let { icons.setFrame(instance.id, it) }
                 defaultsApplier?.apply(instance)
                 work.installInstance(instance.id, deleteOnFailure = true)

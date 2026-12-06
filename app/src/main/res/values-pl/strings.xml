@@ -1232,7 +1232,6 @@
     <string name="icon_delete">Usuń ikonę</string>
     <string name="icon_image_failed">Nie udało się użyć tego obrazu. Spróbuj innego.</string>
     <string name="icon_frame">Ramka</string>
-    <string name="icon_frame_default">Ramka loadera</string>
     <string name="icon_frame_clover">Ramka: koniczyna</string>
     <string name="icon_frame_cookie_4">Ramka: 4 boki</string>
     <string name="icon_frame_cookie_6">Ramka: 6 boków</string>

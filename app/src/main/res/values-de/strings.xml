@@ -1190,7 +1190,6 @@
     <string name="icon_delete">Symbol löschen</string>
     <string name="icon_image_failed">Bild kann nicht verwendet werden. Versuch ein anderes.</string>
     <string name="icon_frame">Rahmen</string>
-    <string name="icon_frame_default">Loader-Rahmen</string>
     <string name="icon_frame_clover">Kleeblattrahmen</string>
     <string name="icon_frame_cookie_4">4-seitiger Rahmen</string>
     <string name="icon_frame_cookie_6">6-seitiger Rahmen</string>

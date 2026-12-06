@@ -1190,7 +1190,6 @@
     <string name="icon_delete">Delete icon</string>
     <string name="icon_image_failed">Couldn\'t use that image. Try another one.</string>
     <string name="icon_frame">Frame</string>
-    <string name="icon_frame_default">Loader frame</string>
     <string name="icon_frame_clover">Clover frame</string>
     <string name="icon_frame_cookie_4">4-sided frame</string>
     <string name="icon_frame_cookie_6">6-sided frame</string>

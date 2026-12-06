@@ -1169,7 +1169,6 @@
     <string name="icon_delete">刪除圖示</string>
     <string name="icon_image_failed">無法使用該圖片。請換一張試試。</string>
     <string name="icon_frame">外框</string>
-    <string name="icon_frame_default">載入器外框</string>
     <string name="icon_frame_clover">幸運草外框</string>
     <string name="icon_frame_cookie_4">四邊形外框</string>
     <string name="icon_frame_cookie_6">六邊形外框</string>

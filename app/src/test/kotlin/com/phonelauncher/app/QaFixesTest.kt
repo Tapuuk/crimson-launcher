@@ -268,7 +268,8 @@ class QaFixesTest {
         advanceUntilIdle()
         photo.setIcon("tnt")
         photo.setIconImage(android.net.Uri.parse("content://photos/1"))
-        assertEquals("an image replaces the built-in pick", InstanceIcon.DEFAULT, photo.state.value.icon)
+        advanceUntilIdle()
+        assertTrue("an image replaces the built-in pick", InstanceIcon.isFile(photo.state.value.icon))
         photo.setName("Photo")
         photo.create()
         advanceUntilIdle()
@@ -276,6 +277,35 @@ class QaFixesTest {
         assertTrue("$made", made.any { it.name == "Plain" } && made.filter { it.name == "Plain" }.all { it.icon == InstanceIcon.DEFAULT })
         assertTrue("$made", made.any { it.name == "Boom" && it.icon == "tnt" })
         assertTrue("$made", made.any { it.name == "Photo" && InstanceIcon.isFile(it.icon) })
+    }
+
+    @Test
+    fun anImagePickedForANewInstanceJoinsTheSharedLibraryAtOnce() = runTest(dispatcher) {
+        val w = world()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        val png = java.io.ByteArrayOutputStream().also {
+            android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+        val icons = com.phonelauncher.app.ui.icons.InstanceIconChanger(w.instances, w.iconStore, dispatcher) { png.inputStream() }
+        val vm = CreateInstanceViewModel(w.versions, w.instances, InstallWork(context, w.paths, w.gate, dispatcher, { w.edits }), w.gate, SavedStateHandle(), ModSources(listOf(w.modRepo)), icons)
+        backgroundScope.launch { vm.savedIcons.collect {} }
+        advanceUntilIdle()
+
+        vm.setIconImage(android.net.Uri.parse("content://photos/1"))
+        advanceUntilIdle()
+        val key = vm.state.value.icon
+        assertTrue(key, InstanceIcon.isFile(key) && InstanceIcon.savedId(key) != null)
+        assertEquals("saved before any instance exists", listOf(key), w.iconStore.savedIcons().first().map { it.key })
+        assertEquals(listOf(key), vm.savedIcons.value.map { it.key })
+
+        assertTrue("other instances can pick it", icons.set(FakeData.FABRIC_ID, key))
+        assertEquals(key, w.instances.get(FakeData.FABRIC_ID)?.icon)
+
+        vm.deleteSavedIcon(key)
+        advanceUntilIdle()
+        assertTrue(w.iconStore.savedIcons().first().isEmpty())
+        assertEquals(InstanceIcon.DEFAULT, vm.state.value.icon)
+        assertEquals(InstanceIcon.DEFAULT, w.instances.get(FakeData.FABRIC_ID)?.icon)
     }
 
     @Test

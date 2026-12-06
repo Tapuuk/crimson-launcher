@@ -1211,7 +1211,6 @@
     <string name="icon_delete">Eliminar icono</string>
     <string name="icon_image_failed">No se pudo usar esa imagen. Prueba con otra.</string>
     <string name="icon_frame">Marco</string>
-    <string name="icon_frame_default">Marco del cargador</string>
     <string name="icon_frame_clover">Marco de trébol</string>
     <string name="icon_frame_cookie_4">Marco de 4 lados</string>
     <string name="icon_frame_cookie_6">Marco de 6 lados</string>

@@ -1232,7 +1232,6 @@
     <string name="icon_delete">Удалить иконку</string>
     <string name="icon_image_failed">Не удалось использовать изображение. Выберите другое.</string>
     <string name="icon_frame">Рамка</string>
-    <string name="icon_frame_default">Рамка загрузчика</string>
     <string name="icon_frame_clover">Клевер</string>
     <string name="icon_frame_cookie_4">4 стороны</string>
     <string name="icon_frame_cookie_6">6 сторон</string>

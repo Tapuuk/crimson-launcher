@@ -1232,7 +1232,6 @@
     <string name="icon_delete">Видалити значок</string>
     <string name="icon_image_failed">Не вдалося використати це зображення. Спробуйте інше.</string>
     <string name="icon_frame">Рамка</string>
-    <string name="icon_frame_default">Рамка завантажувача</string>
     <string name="icon_frame_clover">Рамка «конюшина»</string>
     <string name="icon_frame_cookie_4">4-кутна рамка</string>
     <string name="icon_frame_cookie_6">6-кутна рамка</string>

@@ -1169,7 +1169,6 @@
     <string name="icon_delete">アイコンを削除</string>
     <string name="icon_image_failed">その画像は使用できません。別の画像をお試しください。</string>
     <string name="icon_frame">フレーム</string>
-    <string name="icon_frame_default">ローダーのフレーム</string>
     <string name="icon_frame_clover">クローバー型</string>
     <string name="icon_frame_cookie_4">四角形</string>
     <string name="icon_frame_cookie_6">六角形</string>

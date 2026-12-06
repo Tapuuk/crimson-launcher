@@ -1211,7 +1211,6 @@
     <string name="icon_delete">Apagar ícone</string>
     <string name="icon_image_failed">Não foi possível usar essa imagem. Tente outra.</string>
     <string name="icon_frame">Moldura</string>
-    <string name="icon_frame_default">Moldura do carregador</string>
     <string name="icon_frame_clover">Moldura de trevo</string>
     <string name="icon_frame_cookie_4">Moldura de 4 lados</string>
     <string name="icon_frame_cookie_6">Moldura de 6 lados</string>

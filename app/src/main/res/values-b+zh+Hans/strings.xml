@@ -1169,7 +1169,6 @@
     <string name="icon_delete">删除图标</string>
     <string name="icon_image_failed">无法使用该图片。请换一张。</string>
     <string name="icon_frame">边框</string>
-    <string name="icon_frame_default">加载器边框</string>
     <string name="icon_frame_clover">四叶草边框</string>
     <string name="icon_frame_cookie_4">四边形边框</string>
     <string name="icon_frame_cookie_6">六边形边框</string>

@@ -60,6 +60,7 @@ import com.phonelauncher.app.ui.components.LoadingBox
 import com.phonelauncher.app.ui.components.LocalLaunchCardHeight
 import com.phonelauncher.app.ui.components.PageMargin
 import com.phonelauncher.app.ui.components.IconBadge
+import com.phonelauncher.app.ui.components.sourceIcon
 import com.phonelauncher.app.ui.components.Seg
 import com.phonelauncher.app.ui.home.ChangeGroupDialog
 import com.phonelauncher.app.ui.components.SegmentGap
@@ -77,18 +78,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.FolderZip
-import androidx.compose.material.icons.filled.Inventory2
-import android.graphics.BitmapFactory
-import android.net.Uri
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
 import com.phonelauncher.app.ui.icons.IconHooks
 import com.phonelauncher.app.ui.icons.IconPickerSheet
 import com.phonelauncher.app.ui.icons.InstanceIconView
@@ -96,8 +85,6 @@ import com.phonelauncher.app.ui.icons.PixelIcons
 import com.phonelauncher.app.ui.icons.iconShape
 import com.phonelauncher.core.model.Instance
 import com.phonelauncher.core.model.InstanceIcon
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @Composable
 fun CreateInstanceRoute(
@@ -286,21 +273,17 @@ fun CreateInstanceScreen(
                 }
                 GroupHeader(stringResource(R.string.instance_icon))
                 var pickIcon by rememberSaveable { mutableStateOf(false) }
-                val image = state.iconImage
                 SegmentedRow(
                     seg = Seg.Single,
                     headline = {
                         Text(
                             when {
-                                image != null || InstanceIcon.isFile(state.icon) -> stringResource(R.string.icon_custom)
+                                InstanceIcon.isFile(state.icon) -> stringResource(R.string.icon_custom)
                                 else -> PixelIcons.byKey(state.icon)?.let { stringResource(it.label) } ?: stringResource(R.string.icon_default)
                             },
                         )
                     },
-                    leading = {
-                        if (image != null) PickedImage(image, Scale.RowIcon, state.loader, state.iconFrame)
-                        else InstanceIconView("", state.icon, state.loader, Scale.RowIcon, frame = state.iconFrame)
-                    },
+                    leading = { InstanceIconView("", state.icon, state.loader, Scale.RowIcon, frame = state.iconFrame) },
                     trailing = { Icon(Icons.Filled.UnfoldMore, contentDescription = null) },
                     onClick = { pickIcon = true },
                     enabled = enabled,
@@ -312,7 +295,7 @@ fun CreateInstanceScreen(
                         minecraftVersion = state.version.orEmpty(),
                         loader = state.loader,
                         createdAtEpochMs = 0,
-                        icon = if (image != null) "" else state.icon,
+                        icon = state.icon,
                         iconFrame = state.iconFrame,
                     )
                     IconPickerSheet(draft, onIcon, onDismiss = { pickIcon = false })
@@ -371,7 +354,7 @@ private fun ModpackSources(sources: List<ModSource>, enabled: Boolean, onOpen: (
         SegmentedRow(
             seg = Seg(i + rows - sources.size, rows),
             title = sourceName(source),
-            leading = { IconBadge(Icons.Filled.Inventory2) },
+            leading = { IconBadge(sourceIcon(source)) },
             trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
             onClick = { onOpen(source) },
             enabled = enabled,
@@ -453,26 +436,3 @@ private val versionFilters = listOf(
     VersionType.OLD_ALPHA to R.string.create_filter_alphas,
     VersionType.EXPERIMENT to R.string.create_filter_experiments,
 )
-
-/** The image picked for a new instance's icon, before it is copied into the instance. */
-@Composable
-private fun PickedImage(uri: Uri, size: Dp, loader: Loader, frame: com.phonelauncher.core.model.IconFrame?) {
-    val context = LocalContext.current
-    val shape = com.phonelauncher.app.ui.components.instanceFrameShape(frame, loader, size)
-    val image by produceState<ImageBitmap?>(null, uri) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                var sample = 1
-                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 256) sample *= 2
-                context.contentResolver.openInputStream(uri)?.use {
-                    BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
-                }
-            }.getOrNull()
-        }
-    }
-    val img = image
-    if (img != null) Image(img, null, contentScale = ContentScale.Crop, modifier = Modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest))
-    else Box(Modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest))
-}

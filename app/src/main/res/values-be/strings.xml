@@ -1232,7 +1232,6 @@
     <string name="icon_delete">Выдаліць значок</string>
     <string name="icon_image_failed">Не ўдалося выкарыстаць гэтую выяву. Паспрабуйце іншую.</string>
     <string name="icon_frame">Рамка</string>
-    <string name="icon_frame_default">Рамка загрузчыка</string>
     <string name="icon_frame_clover">Канюшына</string>
     <string name="icon_frame_cookie_4">4 бакі</string>
     <string name="icon_frame_cookie_6">6 бакоў</string>

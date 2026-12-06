@@ -5,11 +5,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Construction
-import androidx.compose.material.icons.filled.Grass
-import androidx.compose.material.icons.filled.Hardware
-import androidx.compose.material.icons.filled.Texture
-import androidx.compose.material.icons.filled.ViewQuilt
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -33,6 +29,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 import com.phonelauncher.core.model.IconFrame
 import com.phonelauncher.core.model.Loader
+import com.phonelauncher.core.model.ModSource
 
 /** An icon in a tinted shape, used as the leading art of rows and tiles. */
 @Composable
@@ -59,12 +56,28 @@ class LoaderStyle(val icon: ImageVector, val polygon: RoundedPolygon, val contai
 fun loaderStyle(loader: Loader): LoaderStyle {
     val c = MaterialTheme.colorScheme
     return when (loader) {
-        Loader.VANILLA -> LoaderStyle(Icons.Filled.Grass, MaterialShapes.Clover4Leaf, c.primaryContainer, c.onPrimaryContainer)
-        Loader.FABRIC -> LoaderStyle(Icons.Filled.Texture, MaterialShapes.Cookie9Sided, c.tertiaryContainer, c.onTertiaryContainer)
-        Loader.QUILT -> LoaderStyle(Icons.Filled.ViewQuilt, MaterialShapes.Cookie4Sided, c.secondaryContainer, c.onSecondaryContainer)
-        Loader.FORGE -> LoaderStyle(Icons.Filled.Hardware, MaterialShapes.Cookie7Sided, c.secondaryContainer, c.onSecondaryContainer)
-        Loader.NEOFORGE -> LoaderStyle(Icons.Filled.Construction, MaterialShapes.Sunny, c.primaryContainer, c.onPrimaryContainer)
+        Loader.VANILLA -> LoaderStyle(loaderIcon(loader), MaterialShapes.Clover4Leaf, c.primaryContainer, c.onPrimaryContainer)
+        Loader.FABRIC -> LoaderStyle(loaderIcon(loader), MaterialShapes.Cookie9Sided, c.tertiaryContainer, c.onTertiaryContainer)
+        Loader.QUILT -> LoaderStyle(loaderIcon(loader), MaterialShapes.Cookie4Sided, c.secondaryContainer, c.onSecondaryContainer)
+        Loader.FORGE -> LoaderStyle(loaderIcon(loader), MaterialShapes.Cookie7Sided, c.secondaryContainer, c.onSecondaryContainer)
+        Loader.NEOFORGE -> LoaderStyle(loaderIcon(loader), MaterialShapes.Sunny, c.primaryContainer, c.onPrimaryContainer)
     }
+}
+
+fun loaderIcon(loader: Loader): ImageVector = when (loader) {
+    Loader.VANILLA -> BrandIcons.Minecraft
+    Loader.FABRIC -> BrandIcons.Fabric
+    Loader.QUILT -> BrandIcons.Quilt
+    Loader.FORGE -> BrandIcons.Forge
+    Loader.NEOFORGE -> BrandIcons.NeoForge
+}
+
+/** The mark of a site modpacks come from; sites without one share the generic package icon. */
+fun sourceIcon(source: ModSource): ImageVector = when (source) {
+    ModSource.MODRINTH -> BrandIcons.Modrinth
+    ModSource.ATLAUNCHER -> BrandIcons.ATLauncher
+    ModSource.TECHNIC -> BrandIcons.Technic
+    else -> Icons.Filled.Inventory2
 }
 
 /** Converts a normalized [0, 1] Material 3 [RoundedPolygon] into a reusable [Shape] allocated once. */
@@ -98,18 +111,18 @@ private val ShapeSunny: Shape by lazy { MaterialShapes.Sunny.toCachedShape() }
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private val ShapeCircle: Shape by lazy { MaterialShapes.Circle.toCachedShape() }
 
-private fun loaderFrameShape(loader: Loader): Shape = when (loader) {
-    Loader.VANILLA -> ShapeClover4
-    Loader.FABRIC -> ShapeCookie9
-    Loader.QUILT -> ShapeCookie4
-    Loader.FORGE -> ShapeCookie7
-    Loader.NEOFORGE -> ShapeSunny
+/** The frame an instance icon gets when it stores none. */
+fun defaultIconFrame(loader: Loader): IconFrame = when (loader) {
+    Loader.VANILLA -> IconFrame.CLOVER_4
+    Loader.FABRIC -> IconFrame.COOKIE_9
+    Loader.QUILT -> IconFrame.COOKIE_4
+    Loader.FORGE -> IconFrame.COOKIE_7
+    Loader.NEOFORGE -> IconFrame.SUNNY
 }
 
 /** Resolves the Material 3 Expressive frame shape for an instance icon; null uses its loader's signature shape. */
 @Composable
-fun instanceFrameShape(frame: IconFrame?, loader: Loader, size: Dp = 56.dp): Shape = when (frame) {
-    null -> loaderFrameShape(loader)
+fun instanceFrameShape(frame: IconFrame?, loader: Loader, size: Dp = 56.dp): Shape = when (frame ?: defaultIconFrame(loader)) {
     IconFrame.CLOVER_4 -> ShapeClover4
     IconFrame.COOKIE_4 -> ShapeCookie4
     IconFrame.COOKIE_6 -> ShapeCookie6

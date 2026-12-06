@@ -51,7 +51,6 @@ import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FolderZip
 import androidx.compose.material.icons.filled.Gamepad
-import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsEsports
@@ -104,6 +103,7 @@ import com.phonelauncher.app.ui.browse.sourceName
 import com.phonelauncher.app.launch.LaunchState
 import com.phonelauncher.app.ui.components.EmptyState
 import com.phonelauncher.app.ui.components.ExpressiveMenu
+import com.phonelauncher.app.ui.components.sourceIcon
 import com.phonelauncher.app.ui.components.IconAction
 import com.phonelauncher.app.ui.components.BadgedIconAction
 import com.phonelauncher.app.ui.controller.PadDevices
@@ -485,7 +485,7 @@ private fun AddInstanceButton(actions: HomeActions) {
                 MenuEntry(stringResource(R.string.home_add_import), Icons.Filled.FolderZip) { open = false; actions.onImport() },
             ) + actions.packSources.map { source ->
                 val name = sourceName(source)
-                MenuEntry(name, Icons.Filled.Inventory2) { open = false; actions.onBrowseModpacks(source) }
+                MenuEntry(name, sourceIcon(source)) { open = false; actions.onBrowseModpacks(source) }
             },
         )
     }

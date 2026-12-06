@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -78,23 +79,28 @@ class IconPickerTest {
             }
         }
 
-        val defaultFrame = res.getString(R.string.icon_frame_default)
+        val defaultFrame = res.getString(R.string.icon_frame_cookie_9)
         val sunnyFrame = res.getString(R.string.icon_frame_sunny)
+        val row = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
+        assertEquals(1, compose.onAllNodesWithContentDescription(defaultFrame).fetchSemanticsNodes().size)
         compose.onNodeWithContentDescription(defaultFrame).assertIsSelected()
-        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
-            .performScrollToNode(hasContentDescription(sunnyFrame))
+        row.performScrollToNode(hasContentDescription(sunnyFrame))
         compose.onNodeWithContentDescription(sunnyFrame).assertIsNotSelected()
 
         compose.onNodeWithContentDescription(sunnyFrame).performClick()
         compose.waitForIdle()
 
         assertEquals(listOf(IconFrame.SUNNY), pickedFrames)
-        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
-            .performScrollToNode(hasContentDescription(defaultFrame))
+        row.performScrollToNode(hasContentDescription(defaultFrame))
         compose.onNodeWithContentDescription(defaultFrame).assertIsNotSelected()
-        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
-            .performScrollToNode(hasContentDescription(sunnyFrame))
+        row.performScrollToNode(hasContentDescription(sunnyFrame))
         compose.onNodeWithContentDescription(sunnyFrame).assertIsSelected()
+
+        row.performScrollToNode(hasContentDescription(defaultFrame))
+        compose.onNodeWithContentDescription(defaultFrame).performClick()
+        compose.waitForIdle()
+        assertEquals("picking the loader's own frame stores no override", listOf(IconFrame.SUNNY, null), pickedFrames)
+        compose.onNodeWithContentDescription(defaultFrame).assertIsSelected()
     }
 
     @Test

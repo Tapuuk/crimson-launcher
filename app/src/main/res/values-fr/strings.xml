@@ -1211,7 +1211,6 @@
     <string name="icon_delete">Supprimer l’icône</string>
     <string name="icon_image_failed">Impossible d’utiliser cette image. Essayez-en une autre.</string>
     <string name="icon_frame">Cadre</string>
-    <string name="icon_frame_default">Cadre du chargeur</string>
     <string name="icon_frame_clover">Cadre trèfle</string>
     <string name="icon_frame_cookie_4">Cadre à 4 côtés</string>
     <string name="icon_frame_cookie_6">Cadre à 6 côtés</string>
