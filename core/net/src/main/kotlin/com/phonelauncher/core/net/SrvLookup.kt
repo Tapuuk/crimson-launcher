@@ -1,9 +1,9 @@
 package com.phonelauncher.core.net
 
-import android.annotation.TargetApi
 import android.net.DnsResolver
 import android.os.Build
 import android.os.CancellationSignal
+import androidx.annotation.RequiresApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
@@ -23,12 +23,12 @@ internal object PlatformSrvLookup : SrvLookup {
         return DnsMessage.decodeSrv(answer)
     }
 
-    @TargetApi(Build.VERSION_CODES.Q)
+    @RequiresApi(Build.VERSION_CODES.Q)
     private suspend fun query(name: String): ByteArray? = suspendCancellableCoroutine { cont ->
         val signal = CancellationSignal()
         cont.invokeOnCancellation { signal.cancel() }
         DnsResolver.getInstance().rawQuery(
-            null, name, DnsResolver.CLASS_IN, DnsMessage.TYPE_SRV, DnsResolver.FLAG_EMPTY, Runnable::run, signal,
+            null, DnsMessage.encodeQuery(name, DnsMessage.TYPE_SRV), DnsResolver.FLAG_EMPTY, Runnable::run, signal,
             object : DnsResolver.Callback<ByteArray> {
                 override fun onAnswer(answer: ByteArray, rcode: Int) { if (cont.isActive) cont.resume(answer) }
                 override fun onError(error: DnsResolver.DnsException) { if (cont.isActive) cont.resume(null) }
