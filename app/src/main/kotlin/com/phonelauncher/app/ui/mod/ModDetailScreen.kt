@@ -75,7 +75,7 @@ import com.phonelauncher.app.ui.components.PageMargin
 import com.phonelauncher.app.ui.components.Seg
 import com.phonelauncher.app.ui.components.SegmentGap
 import com.phonelauncher.app.ui.components.SegmentedRow
-import com.phonelauncher.app.ui.components.TaskProgress
+import com.phonelauncher.app.ui.components.TaskProgressSheet
 import com.phonelauncher.app.ui.components.toCachedShape
 import com.phonelauncher.app.ui.components.toneColors
 import com.phonelauncher.app.ui.motion.AppMotion
@@ -359,7 +359,6 @@ private fun InstallBar(
     val swap = AppMotion.fadeThrough()
     AnimatedContent(
         targetState = when {
-            step != null -> 0
             state.blocked -> 1
             state.installedFile != null -> 2
             else -> 3
@@ -376,19 +375,6 @@ private fun InstallBar(
         val panel = Modifier.fillMaxWidth()
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             when (mode) {
-                0 -> TaskProgress(
-                    title = stringResource(
-                        when (step) {
-                            InstallStep.DOWNLOADING -> R.string.mod_step_download
-                            InstallStep.CHECKING -> R.string.mod_step_check
-                            else -> R.string.mod_step_install
-                        },
-                    ),
-                    step = state.stepTitle ?: state.project?.title,
-                    progress = null,
-                    onCancel = onCancel,
-                    modifier = panel,
-                )
                 1 -> BrickCard(panel) {
                     Text(stringResource(R.string.mod_blocked), style = MaterialTheme.typography.bodyMedium)
                     MainButton(stringResource(R.string.mod_dont_install), onCancel, Modifier.fillMaxWidth())
@@ -430,6 +416,20 @@ private fun InstallBar(
             }
         }
     }
+    if (step != null) {
+        TaskProgressSheet(
+            title = stringResource(
+                when (step) {
+                    InstallStep.DOWNLOADING -> R.string.mod_step_download
+                    InstallStep.CHECKING -> R.string.mod_step_check
+                    else -> R.string.mod_step_install
+                },
+            ),
+            step = state.stepTitle ?: state.project?.title,
+            progress = null,
+            onCancel = onCancel,
+        )
+    }
 }
 
 /** A vibrant floating toolbar without a FAB: a full-round pill that sizes to its row. */
@@ -458,7 +458,7 @@ private fun InstallSplitButton(state: ModDetailUiState, onSelectVersion: (String
         entries = state.versions.map { v ->
             MenuEntry(v.version ?: v.versionId.orEmpty(), selected = v.versionId == selected?.versionId) { v.versionId?.let(onSelectVersion) }
         },
-        enabled = selected != null && (state.dataPackTargets == null || state.dataPackTarget != null),
+        enabled = state.step == null && selected != null && (state.dataPackTargets == null || state.dataPackTarget != null),
         menuEnabled = state.versions.size > 1,
     )
 }

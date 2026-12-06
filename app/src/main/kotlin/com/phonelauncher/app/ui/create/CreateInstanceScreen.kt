@@ -65,7 +65,7 @@ import com.phonelauncher.app.ui.home.ChangeGroupDialog
 import com.phonelauncher.app.ui.components.SegmentGap
 import com.phonelauncher.app.ui.components.SegmentedRow
 import com.phonelauncher.app.ui.components.SignInToDownload
-import com.phonelauncher.app.ui.components.TaskProgress
+import com.phonelauncher.app.ui.components.TaskProgressSheet
 import com.phonelauncher.app.ui.text.formatBytes
 import com.phonelauncher.app.ui.text.loaderName
 import com.phonelauncher.app.work.fraction
@@ -328,24 +328,20 @@ fun CreateInstanceScreen(
                     )
                 }
                 Spacer(Modifier.size(Space.l))
-                val swap = AppMotion.fadeThrough()
-                AnimatedContent(targetState = state.installing, transitionSpec = { swap }, label = "createAction") { installing ->
-                    if (installing) {
-                        val p = state.progress
-                        TaskProgress(
-                            title = stringResource(R.string.create_installing),
-                            step = p?.stepText(),
-                            progress = p?.fraction(),
-                            onCancel = onCancel,
-                        )
-                    } else {
-                        MainButton(
-                            stringResource(R.string.create_button),
-                            onCreate,
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = state.canCreate,
-                        )
-                    }
+                MainButton(
+                    stringResource(R.string.create_button),
+                    onCreate,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = state.canCreate && !state.installing,
+                )
+                if (state.installing) {
+                    val p = state.progress
+                    TaskProgressSheet(
+                        title = stringResource(R.string.create_installing),
+                        step = p?.stepText(),
+                        progress = p?.fraction(),
+                        onCancel = onCancel,
+                    )
                 }
             }
         }

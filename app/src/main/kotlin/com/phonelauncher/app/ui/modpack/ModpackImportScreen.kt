@@ -88,7 +88,7 @@ import com.phonelauncher.app.ui.components.SegmentedRow
 import com.phonelauncher.app.ui.components.SegmentedSwitchRow
 import com.phonelauncher.app.ui.components.SignInToDownload
 import com.phonelauncher.app.ui.components.Space
-import com.phonelauncher.app.ui.components.TaskProgress
+import com.phonelauncher.app.ui.components.TaskProgressSheet
 import com.phonelauncher.app.ui.components.Tone
 import com.phonelauncher.app.ui.components.VerdictBadge
 import com.phonelauncher.app.ui.components.confirmLeave
@@ -227,37 +227,10 @@ fun ModpackImportScreen(state: ModpackUiState, actions: ModpackActions, snackbar
             when (stage) {
                 PackStage.Pick -> if (state.needsSignIn) SignInToDownload(actions.onSignIn, offlineUnlocked = state.offlineUnlocked) else PickPack(actions.onPick, actions.onLink)
                 PackStage.Copying -> LoadingBox(label = stringResource(R.string.pack_copying))
-                is PackStage.Downloading -> Box(Modifier.fillMaxSize().padding(PageMargin), contentAlignment = Alignment.Center) {
-                    TaskProgress(
-                        title = stringResource(R.string.import_link_downloading),
-                        step = stage.total?.let { stringResource(R.string.import_link_bytes, formatBytes(stage.done), formatBytes(it)) } ?: formatBytes(stage.done),
-                        progress = stage.total?.takeIf { it > 0 }?.let { stage.done / it.toFloat() },
-                        onCancel = actions.onCancel,
-                        modifier = Modifier.widthIn(max = Scale.NarrowPageMaxWidth),
-                    )
-                }
-                is PackStage.Checking -> Box(Modifier.fillMaxSize().padding(PageMargin), contentAlignment = Alignment.Center) {
-                    TaskProgress(
-                        title = stringResource(R.string.pack_checking),
-                        step = stringResource(R.string.pack_checking_step, stage.done, stage.total),
-                        progress = if (stage.total > 0) stage.done / stage.total.toFloat() else null,
-                        onCancel = actions.onCancel,
-                        modifier = Modifier.widthIn(max = Scale.NarrowPageMaxWidth),
-                    )
-                }
+                is PackStage.Downloading, is PackStage.Checking, is PackStage.Installing -> Box(Modifier.fillMaxSize())
                 PackStage.Review -> Review(state, actions)
                 PackStage.Choosing -> Box(Modifier.fillMaxSize())
                 is PackStage.StartingUpdate, is PackStage.Updating -> LoadingBox()
-                is PackStage.Installing -> Box(Modifier.fillMaxSize().padding(PageMargin), contentAlignment = Alignment.Center) {
-                    val p = stage.progress
-                    TaskProgress(
-                        title = stringResource(R.string.pack_installing),
-                        step = p?.stepText(),
-                        progress = p?.fraction(),
-                        onCancel = actions.onCancel,
-                        modifier = Modifier.widthIn(max = Scale.NarrowPageMaxWidth),
-                    )
-                }
                 is PackStage.Done -> EmptyState(
                     Icons.Filled.CheckCircle,
                     stringResource(R.string.pack_done_title),
@@ -302,6 +275,21 @@ fun ModpackImportScreen(state: ModpackUiState, actions: ModpackActions, snackbar
         }
     }
     if (state.stage == PackStage.Choosing && plan != null) UpdateExistingDialog(state, plan, actions)
+    val work: Triple<String, String?, Float?>? = when (val stage = state.stage) {
+        is PackStage.Downloading -> Triple(
+            stringResource(R.string.import_link_downloading),
+            stage.total?.let { stringResource(R.string.import_link_bytes, formatBytes(stage.done), formatBytes(it)) } ?: formatBytes(stage.done),
+            stage.total?.takeIf { it > 0 }?.let { stage.done / it.toFloat() },
+        )
+        is PackStage.Checking -> Triple(
+            stringResource(R.string.pack_checking),
+            stringResource(R.string.pack_checking_step, stage.done, stage.total),
+            if (stage.total > 0) stage.done / stage.total.toFloat() else null,
+        )
+        is PackStage.Installing -> Triple(stringResource(R.string.pack_installing), stage.progress?.stepText(), stage.progress?.fraction())
+        else -> null
+    }
+    if (work != null) TaskProgressSheet(title = work.first, step = work.second, progress = work.third, onCancel = actions.onCancel)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

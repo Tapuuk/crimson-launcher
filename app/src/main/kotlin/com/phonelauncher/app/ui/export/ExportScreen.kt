@@ -24,8 +24,6 @@ import androidx.compose.material.icons.filled.Warning
 import com.phonelauncher.app.ui.components.EmptyState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -50,6 +48,7 @@ import com.phonelauncher.app.ui.components.BrickField
 import com.phonelauncher.app.ui.components.GroupRow
 import com.phonelauncher.app.ui.components.IconPlace
 import com.phonelauncher.app.ui.components.LoadingBox
+import com.phonelauncher.app.ui.components.TaskProgressSheet
 import com.phonelauncher.app.ui.components.LocalLaunchCardHeight
 import com.phonelauncher.app.ui.components.MainButton
 import com.phonelauncher.app.ui.components.PageMargin
@@ -243,24 +242,19 @@ private fun LazyListScope.filesGroup(state: ExportUiState, vm: ExportViewModel, 
 @Composable
 private fun ExportBar(state: ExportUiState, vm: ExportViewModel) {
     BottomActionBar {
-        Column {
-            if (state.busy) {
-                Text(stringResource(R.string.export_working), style = MaterialTheme.typography.labelLarge)
-                val progress = state.progress
-                if (progress == null || progress.second <= 0) {
-                    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth().padding(vertical = Space.s))
-                } else {
-                    LinearWavyProgressIndicator(
-                        progress = { (progress.first / progress.second.toFloat()).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().padding(vertical = Space.s),
-                    )
-                }
-            }
-            val enabled = !state.busy && state.included.isNotEmpty()
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth()) {
-                SecondaryButton(stringResource(R.string.export_share), { vm.export(ExportEvent.Target.SHARE) }, Modifier.weight(1f), enabled = enabled)
-                MainButton(stringResource(R.string.export_save), { vm.export(ExportEvent.Target.SAVE) }, Modifier.weight(1f), enabled = enabled)
-            }
+        val enabled = !state.busy && state.included.isNotEmpty()
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth()) {
+            SecondaryButton(stringResource(R.string.export_share), { vm.export(ExportEvent.Target.SHARE) }, Modifier.weight(1f), enabled = enabled)
+            MainButton(stringResource(R.string.export_save), { vm.export(ExportEvent.Target.SAVE) }, Modifier.weight(1f), enabled = enabled)
         }
+    }
+    if (state.busy) {
+        val progress = state.progress
+        TaskProgressSheet(
+            title = stringResource(R.string.export_working),
+            step = null,
+            progress = progress?.takeIf { it.second > 0 }?.let { (it.first / it.second.toFloat()).coerceIn(0f, 1f) },
+            onCancel = if (progress != null) vm::cancel else null,
+        )
     }
 }

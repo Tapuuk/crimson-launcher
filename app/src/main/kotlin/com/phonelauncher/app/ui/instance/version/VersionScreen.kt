@@ -1,6 +1,5 @@
 package com.phonelauncher.app.ui.instance.version
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,7 +56,7 @@ import com.phonelauncher.app.ui.components.SegmentedRow
 import com.phonelauncher.app.ui.components.SegmentedSwitchRow
 import com.phonelauncher.app.ui.components.SignInToDownload
 import com.phonelauncher.app.ui.components.Space
-import com.phonelauncher.app.ui.components.TaskProgress
+import com.phonelauncher.app.ui.components.TaskProgressSheet
 import com.phonelauncher.app.ui.create.MenuRow
 import com.phonelauncher.app.ui.motion.AppMotion
 import com.phonelauncher.app.ui.text.formatBytes
@@ -227,25 +226,21 @@ fun VersionScreen(state: VersionUiState, snackbar: SnackbarHostState, actions: V
             }
 
             GroupHeader(stringResource(R.string.version_download_all))
-            val swap = AppMotion.fadeThrough()
-            AnimatedContent(targetState = state.installing, transitionSpec = { swap }, label = "versionWork") { installing ->
-                if (installing) {
-                    val p = state.progress
-                    TaskProgress(
-                        title = stringResource(R.string.version_installing),
-                        step = p?.stepText() ?: stringResource(R.string.version_checking),
-                        progress = p?.fraction(),
-                        onCancel = actions.onCancel,
-                    )
-                } else {
-                    SegmentedRow(
-                        seg = Seg.Single,
-                        headline = { Text(stringResource(R.string.version_download_all)) },
-                        supporting = { Text(stringResource(R.string.version_download_all_body)) },
-                        leading = { IconBadge(Icons.Filled.Download) },
-                        onClick = actions.onDownloadAll,
-                    )
-                }
+            SegmentedRow(
+                seg = Seg.Single,
+                headline = { Text(stringResource(R.string.version_download_all)) },
+                supporting = { Text(stringResource(R.string.version_download_all_body)) },
+                leading = { IconBadge(Icons.Filled.Download) },
+                onClick = actions.onDownloadAll.takeIf { !state.installing },
+            )
+            if (state.installing) {
+                val p = state.progress
+                TaskProgressSheet(
+                    title = stringResource(R.string.version_installing),
+                    step = p?.stepText() ?: stringResource(R.string.version_checking),
+                    progress = p?.fraction(),
+                    onCancel = actions.onCancel,
+                )
             }
             when (val e = state.error) {
                 is VersionError.NoSpace -> ErrorLine(stringResource(R.string.install_no_space, formatBytes(e.needed), formatBytes(e.free)))

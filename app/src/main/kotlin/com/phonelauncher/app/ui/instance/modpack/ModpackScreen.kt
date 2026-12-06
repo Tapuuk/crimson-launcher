@@ -69,7 +69,7 @@ import com.phonelauncher.app.ui.components.SegmentedPickRow
 import com.phonelauncher.app.ui.components.SegmentedRow
 import com.phonelauncher.app.ui.components.SignInToDownload
 import com.phonelauncher.app.ui.components.Space
-import com.phonelauncher.app.ui.components.TaskProgress
+import com.phonelauncher.app.ui.components.TaskProgressSheet
 import com.phonelauncher.app.ui.components.Tone
 import com.phonelauncher.app.ui.components.group
 import com.phonelauncher.app.ui.modpack.packChangeWarnings
@@ -149,7 +149,7 @@ class ModpackPageActions(
     val onRetry: () -> Unit = {},
 )
 
-private enum class ModpackPhase { Loading, SignIn, Updating, Ready }
+private enum class ModpackPhase { Loading, SignIn, Ready }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -171,7 +171,6 @@ fun ModpackScreen(state: ModpackPageState, onBack: () -> Unit, snackbar: Snackba
         val phase = when {
             state.loading -> ModpackPhase.Loading
             state.needsSignIn -> ModpackPhase.SignIn
-            updating != null -> ModpackPhase.Updating
             else -> ModpackPhase.Ready
         }
         val swap = AppMotion.fadeThrough()
@@ -179,18 +178,6 @@ fun ModpackScreen(state: ModpackPageState, onBack: () -> Unit, snackbar: Snackba
             when (p) {
                 ModpackPhase.Loading -> LoadingBox()
                 ModpackPhase.SignIn -> SignInToDownload(actions.onSignIn)
-                ModpackPhase.Updating -> Box(Modifier.fillMaxSize().padding(PageMargin), contentAlignment = Alignment.Center) {
-                    val u = state.updating
-                    if (u != null) {
-                        TaskProgress(
-                            title = stringResource(R.string.modpack_updating),
-                            step = u.stepText(),
-                            progress = u.fraction(),
-                            onCancel = actions.onCancel,
-                            modifier = Modifier.widthIn(max = Scale.NarrowPageMaxWidth),
-                        )
-                    }
-                }
                 ModpackPhase.Ready -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 LazyColumn(
                     modifier = Modifier.widthIn(max = Scale.PageMaxWidth).fillMaxSize(),
@@ -282,7 +269,7 @@ fun ModpackScreen(state: ModpackPageState, onBack: () -> Unit, snackbar: Snackba
                     }
                 }
                 AnimatedVisibility(
-                    visible = state.canUpdate,
+                    visible = state.canUpdate && updating == null,
                     enter = AppMotion.popIn(),
                     exit = AppMotion.popOut(),
                     modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = launchCard).padding(PageMargin),
@@ -296,6 +283,14 @@ fun ModpackScreen(state: ModpackPageState, onBack: () -> Unit, snackbar: Snackba
                 }
             }
             }
+        }
+        if (updating != null) {
+            TaskProgressSheet(
+                title = stringResource(R.string.modpack_updating),
+                step = updating.stepText(),
+                progress = updating.fraction(),
+                onCancel = actions.onCancel,
+            )
         }
     }
     state.confirm?.let { target -> ConfirmDialog(target, state.instance, actions.onConfirm, actions.onDismiss) }

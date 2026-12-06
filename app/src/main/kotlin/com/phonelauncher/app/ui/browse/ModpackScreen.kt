@@ -40,7 +40,7 @@ import com.phonelauncher.app.ui.components.Seg
 import com.phonelauncher.app.ui.components.SegmentGap
 import com.phonelauncher.app.ui.components.SegmentedRow
 import com.phonelauncher.app.ui.components.Space
-import com.phonelauncher.app.ui.components.TaskProgress
+import com.phonelauncher.app.ui.components.TaskProgressSheet
 import com.phonelauncher.app.ui.components.Tone
 import com.phonelauncher.app.ui.firstrun.openUrl
 import com.phonelauncher.app.ui.components.confirmLeave
@@ -105,19 +105,6 @@ fun ModpackScreen(state: ModpackUi, onBack: () -> Unit, onInstall: (String) -> U
                         },
                     )
                 }
-                val downloading = state.versions.firstOrNull { it.versionId == state.downloading }
-                if (downloading != null) {
-                    item(key = "progress") {
-                        TaskProgress(
-                            title = stringResource(R.string.modpack_downloading, downloading.version ?: downloading.name),
-                            step = state.totalBytes?.let { stringResource(R.string.import_link_bytes, formatBytes(state.doneBytes), formatBytes(it)) }
-                                ?: formatBytes(state.doneBytes),
-                            progress = state.totalBytes?.takeIf { it > 0 }?.let { state.doneBytes / it.toFloat() },
-                            onCancel = onCancel,
-                            modifier = Modifier.padding(top = Space.s),
-                        )
-                    }
-                }
                 if (state.tooLarge || state.noSpace != null || state.downloadFailed) {
                     item(key = "failed") {
                         val noSpace = state.noSpace
@@ -138,6 +125,16 @@ fun ModpackScreen(state: ModpackUi, onBack: () -> Unit, onInstall: (String) -> U
                     VersionRow(v, Seg(i, state.versions.size), enabled = state.downloading == null, onInstall = onInstall)
                 }
             }
+        }
+        val downloading = state.versions.firstOrNull { it.versionId == state.downloading }
+        if (downloading != null) {
+            TaskProgressSheet(
+                title = stringResource(R.string.modpack_downloading, downloading.version ?: downloading.name),
+                step = state.totalBytes?.let { stringResource(R.string.import_link_bytes, formatBytes(state.doneBytes), formatBytes(it)) }
+                    ?: formatBytes(state.doneBytes),
+                progress = state.totalBytes?.takeIf { it > 0 }?.let { state.doneBytes / it.toFloat() },
+                onCancel = onCancel,
+            )
         }
     }
 }

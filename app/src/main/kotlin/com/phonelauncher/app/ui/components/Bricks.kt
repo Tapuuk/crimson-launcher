@@ -74,6 +74,10 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetValue
+import androidx.compose.ui.res.stringResource
+import com.phonelauncher.app.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -697,6 +701,57 @@ fun BrickSheet(
             }
             } }
         }
+    }
+}
+
+/**
+ * A long task over the whole screen: a dimmed, blocking sheet with wavy progress (indeterminate when
+ * [progress] is null), a step line and Cancel. Back, outside taps and swipes never close it.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun TaskProgressSheet(
+    title: String,
+    step: String?,
+    progress: Float?,
+    onCancel: (() -> Unit)?,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden })
+    ModalBottomSheet(
+        onDismissRequest = {},
+        sheetState = sheetState,
+        modifier = Modifier.statusBarsPadding(),
+        sheetGesturesEnabled = false,
+        containerColor = LauncherSurfaces.page,
+        scrimColor = Color.Black.copy(alpha = 0.6f),
+        dragHandle = null,
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false, shouldDismissOnClickOutside = false),
+    ) {
+        GamepadDialogKeys()
+        FocusRingHost { FocusScreen(active = true) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = PageMargin)
+                .padding(top = Space.l, bottom = Space.xl),
+            verticalArrangement = Arrangement.spacedBy(Space.l),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLargeEmphasized)
+            WavyProgress(progress)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    step.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                if (onCancel != null) {
+                    SecondaryButton(stringResource(R.string.cancel), onCancel)
+                }
+            }
+        }
+        } }
     }
 }
 
