@@ -106,6 +106,7 @@ import com.phonelauncher.app.ui.instance.pages.rememberImage
 import com.phonelauncher.content.worlds.Screenshot
 import java.io.File
 import com.phonelauncher.app.ui.components.focusRing
+import com.phonelauncher.app.ui.components.pagerKeys
 
 @Composable
 fun ScreenshotsContent(vm: ScreenshotsViewModel, onBack: () -> Unit) {
@@ -384,7 +385,7 @@ private fun Viewer(
         GamepadDialogKeys()
         FocusRingHost { FocusScreen(active = true) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            HorizontalPager(pager, key = { shots[it].file.path }, modifier = Modifier.fillMaxSize()) { page ->
+            HorizontalPager(pager, key = { shots[it].file.path }, modifier = Modifier.fillMaxSize().pagerKeys(pager)) { page ->
                 val image = rememberImage(shots[page].file, 2048)
                 LaunchedEffect(shots[page].file) { onShown(shots[page]) }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
