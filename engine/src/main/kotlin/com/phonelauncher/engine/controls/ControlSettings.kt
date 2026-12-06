@@ -74,7 +74,11 @@ data class ControlSettings(
     }
 }
 
-class ControlSettingsStore(private val file: File) {
+class ControlSettingsStore(file: () -> File) {
+    constructor(file: File) : this({ file })
+
+    private val file by lazy(file)
+
     fun load(): ControlSettings = runCatching {
         if (file.isFile) ControlSettings.decode(file.readText()) else null
     }.onFailure { Log.w("PlControls", "Unreadable control settings, using defaults", it) }.getOrNull() ?: ControlSettings()
@@ -90,5 +94,7 @@ class ControlSettingsStore(private val file: File) {
 
     companion object {
         fun inFiles(filesDir: File) = ControlSettingsStore(File(filesDir, "controls/settings.json"))
+
+        fun inFiles(filesDir: () -> File) = ControlSettingsStore { File(filesDir(), "controls/settings.json") }
     }
 }

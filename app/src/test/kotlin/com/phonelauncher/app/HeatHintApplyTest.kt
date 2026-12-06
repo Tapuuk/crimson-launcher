@@ -55,6 +55,23 @@ class HeatHintApplyTest {
     }
 
     @Test
+    fun aCapInOptionsTxtBelowEveryStepHidesTheHint() = runTest(dispatcher) {
+        val w = FakeWorld(tmp.root, backgroundScope, dispatcher)
+        w.paths.gameDir(FakeData.FABRIC_ID).apply { mkdirs() }.resolve("options.txt").writeText("maxFps:30\n")
+        val vm = instanceVm(w)
+        advanceUntilIdle()
+        assertNull(vm.state.value.heat)
+    }
+
+    @Test
+    fun withoutACapTheHintOffersTheNextStep() = runTest(dispatcher) {
+        val w = FakeWorld(tmp.root, backgroundScope, dispatcher)
+        val vm = instanceVm(w)
+        advanceUntilIdle()
+        assertEquals(45, vm.state.value.heat?.suggestedMaxFps)
+    }
+
+    @Test
     fun applyWhileAnotherChangeHoldsTheInstanceSaysBusyAndKeepsTheHint() = runTest(dispatcher) {
         val w = FakeWorld(tmp.root, backgroundScope, dispatcher)
         val vm = instanceVm(w)

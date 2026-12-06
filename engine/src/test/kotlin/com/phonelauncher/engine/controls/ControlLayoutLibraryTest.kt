@@ -13,6 +13,16 @@ class ControlLayoutLibraryTest {
 
     private val library by lazy { ControlLayoutLibrary(tmp.root) }
 
+    @Test fun theFolderIsResolvedOnFirstUseOnly() {
+        var resolved = 0
+        val lazyLibrary = ControlLayoutLibrary.inFiles { resolved++; tmp.root }
+        assertEquals(0, resolved)
+        assertEquals(emptyList<SavedLayout>(), lazyLibrary.list())
+        lazyLibrary.create("PvP", DefaultLayout.layout)
+        assertEquals(1, resolved)
+        assertTrue(File(tmp.root, "controls/layouts").isDirectory)
+    }
+
     @Test fun savedLayoutsAreListedByNameAndLoadedById() {
         assertEquals(emptyList<SavedLayout>(), library.list())
         val small = DefaultLayout.layout.copy(lookSpeed = 2f)

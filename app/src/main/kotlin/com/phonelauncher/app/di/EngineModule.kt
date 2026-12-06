@@ -31,7 +31,7 @@ abstract class EngineModule {
     companion object {
         @Provides fun engine(real: Provider<EngineImpl>, demo: Optional<DemoFakes>): Engine = demo.pick(real) { it.engine }
 
-        @Provides fun controlLayouts(@ApplicationContext context: Context) = ControlLayoutLibrary.inFiles(context.filesDir)
+        @Provides fun controlLayouts(@ApplicationContext context: Context) = ControlLayoutLibrary.inFiles { context.filesDir }
 
         @Provides fun gameOverlay(settings: SettingsRepository): GameOverlay = GameOverlay { parent, live ->
             val overlay = FpsOverlay.attach(parent as FrameLayout, live, settings)

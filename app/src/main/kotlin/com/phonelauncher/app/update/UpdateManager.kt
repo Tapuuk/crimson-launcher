@@ -69,7 +69,7 @@ interface UpdateStore {
 }
 
 class PrefsUpdateStore(context: Context) : UpdateStore {
-    private val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+    private val prefs by lazy { context.getSharedPreferences("updates", Context.MODE_PRIVATE) }
     override var lastCheckMs: Long
         get() = prefs.getLong("lastCheck", 0)
         set(v) = prefs.edit().putLong("lastCheck", v).apply()
@@ -117,7 +117,7 @@ class UpdateManager(
     private val clock: () -> Long = System::currentTimeMillis,
     private val maxApkBytes: Long = MAX_APK_BYTES,
 ) {
-    private val _state = MutableStateFlow(restoreCached())
+    private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
     private val _checking = MutableStateFlow(false)
@@ -126,8 +126,16 @@ class UpdateManager(
     @Volatile
     private var checkedThisSession = false
 
-    private val _dismissed = MutableStateFlow(store.dismissedCode)
+    private val _dismissed = MutableStateFlow(0)
     val dismissed: StateFlow<Int> = _dismissed.asStateFlow()
+
+    // The store reads disk, so the cached update and the dismissed build load off the caller's thread.
+    private val restored: Job = scope.launch(io) {
+        val dismissedCode = store.dismissedCode
+        _dismissed.compareAndSet(0, dismissedCode)
+        val cached = restoreCached()
+        if (cached != UpdateState.Idle) _state.compareAndSet(UpdateState.Idle, cached)
+    }
 
     private var checkJob: Job? = null
     private var checkManual = false
@@ -144,8 +152,11 @@ class UpdateManager(
 
     /** The app-start check: at most once every six hours. */
     fun checkOnStart() {
-        if (!config.enabled || !UpdateThrottle.due(store.lastCheckMs, clock())) return
-        launchCheck(manual = false)
+        if (!config.enabled || checkJob?.isActive == true) return
+        checkManual = false
+        checkJob = scope.launch {
+            if (withContext(io) { UpdateThrottle.due(store.lastCheckMs, clock()) }) check(manual = false)
+        }
     }
 
     /** Opening Settings: one quiet check per app process, whatever the startup throttle says; later visits reuse its result. */
@@ -256,6 +267,7 @@ class UpdateManager(
 
     internal suspend fun check(manual: Boolean) {
         if (!config.enabled) return
+        restored.join()
         val before = _state.value
         // A known update stays on screen while the list is read again; [checking] carries the progress.
         if (manual && before.update == null) _state.value = UpdateState.Checking

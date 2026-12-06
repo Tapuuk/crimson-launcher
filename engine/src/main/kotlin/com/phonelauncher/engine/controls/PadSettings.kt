@@ -53,7 +53,11 @@ data class InstancePad(val own: Boolean = false, val pad: PadSettings = PadSetti
  * The launcher and the game process both read and write these files. A save tells listeners in the same process, so the
  * in-game panel's changes reach the running game at once.
  */
-class PadSettingsStore(private val controls: ControlSettingsStore, private val instanceFile: File?) {
+class PadSettingsStore(private val controls: ControlSettingsStore, instanceFile: () -> File?) {
+    constructor(controls: ControlSettingsStore, instanceFile: File?) : this(controls, { instanceFile })
+
+    private val instanceFile by lazy(instanceFile)
+
     fun global(): PadSettings = controls.load().pad
 
     fun setGlobal(pad: PadSettings) {
@@ -94,6 +98,10 @@ class PadSettingsStore(private val controls: ControlSettingsStore, private val i
 
         fun inFiles(filesDir: File, gameDir: File?) =
             PadSettingsStore(ControlSettingsStore.inFiles(filesDir), gameDir?.let { File(it, INSTANCE_FILE) })
+
+        /** Like the other [inFiles], but resolves both folders on first use, so building it touches no disk. */
+        fun inFiles(filesDir: () -> File, gameDir: () -> File?) =
+            PadSettingsStore(ControlSettingsStore.inFiles(filesDir)) { gameDir()?.let { File(it, INSTANCE_FILE) } }
 
         /** Calls [listener] after every save in this process, on the saving thread, until the result is closed. */
         fun listen(listener: () -> Unit): AutoCloseable {

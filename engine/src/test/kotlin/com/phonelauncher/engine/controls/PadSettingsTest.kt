@@ -14,6 +14,15 @@ class PadSettingsTest {
 
     private fun store() = PadSettingsStore.inFiles(tmp.root.resolve("files"), tmp.root.resolve("instance"))
 
+    @Test fun lazyStoreResolvesItsFoldersOnFirstUse() {
+        var resolved = 0
+        val s = PadSettingsStore.inFiles({ resolved++; tmp.root.resolve("files") }, { resolved++; tmp.root.resolve("instance") })
+        assertEquals(0, resolved)
+        s.setGlobal(s.global().copy(lookSpeed = 2f))
+        assertEquals(2f, s.effective().lookSpeed)
+        assertEquals(2, resolved)
+    }
+
     @Test fun anInstanceUsesTheGlobalSettingsUntilItTurnsOnItsOwn() {
         val global = PadSettings(lookSpeed = 2f)
         val own = PadSettings(invertY = true)
