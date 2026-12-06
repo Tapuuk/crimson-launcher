@@ -43,6 +43,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -270,15 +271,28 @@ class ModsViewModel @AssistedInject constructor(
     private fun loadIcons(instance: Instance, mods: List<InstalledMod>) {
         val icons = modIcons ?: return
         iconJob = viewModelScope.launch {
+            val pending = HashMap<String, ImageBitmap>()
+            var flush: Job? = null
+            fun show() {
+                val loaded = synchronized(pending) { HashMap(pending).also { pending.clear() } }
+                if (loaded.isEmpty()) return
+                _state.update { s ->
+                    val currentFiles = s.mods.mapTo(HashSet(s.mods.size)) { it.fileName }
+                    s.copy(icons = s.icons + loaded.filterKeys { it in currentFiles })
+                }
+            }
             try {
                 icons.load(
                     instance = instance,
                     mods = mods,
                     skipLookupSha1s = resetSha1s.toSet(),
                     onIcons = { loaded ->
-                        _state.update { s ->
-                            val currentFiles = s.mods.mapTo(HashSet(s.mods.size)) { it.fileName }
-                            s.copy(icons = s.icons + loaded.filterKeys { it in currentFiles })
+                        synchronized(pending) { pending += loaded }
+                        if (flush?.isActive != true) {
+                            flush = launch {
+                                delay(ICON_BATCH_MS)
+                                show()
+                            }
                         }
                     },
                     onMetadata = { updated ->
@@ -291,6 +305,8 @@ class ModsViewModel @AssistedInject constructor(
                 throw e
             } catch (_: Exception) {
             }
+            flush?.cancel()
+            show()
         }
     }
 
@@ -692,6 +708,7 @@ class ModsViewModel @AssistedInject constructor(
 
     private companion object {
         const val DISABLED = ".disabled"
+        const val ICON_BATCH_MS = 100L
     }
 }
 

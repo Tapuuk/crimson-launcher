@@ -69,7 +69,7 @@ class JoinTargetsViewModel @AssistedInject constructor(
         viewModelScope.launch {
             _targets.value = withContext(io) {
                 JoinTargets(
-                    worlds = WorldStore(gameDir).list().filter { it.readable }.map { JoinTarget(QuickPlay.World(it.folder), it.name) },
+                    worlds = WorldStore(gameDir).list(sizes = false).filter { it.readable }.map { JoinTarget(QuickPlay.World(it.folder), it.name) },
                     servers = runCatching { ServersDat(gameDir).read() }.getOrDefault(emptyList()).filterNot { it.hidden }
                         .map { JoinTarget(QuickPlay.Server(it.address), it.name.ifBlank { it.address }) },
                 )

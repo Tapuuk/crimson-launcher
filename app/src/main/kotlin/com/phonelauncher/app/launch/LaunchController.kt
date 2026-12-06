@@ -1,6 +1,7 @@
 package com.phonelauncher.app.launch
 
 import android.util.Log
+import com.phonelauncher.app.ui.icons.ImageMemory
 import com.phonelauncher.app.ui.settings.skins.SkinLibrary
 import com.phonelauncher.app.work.RunningInstalls
 import com.phonelauncher.content.install.InstallException
@@ -521,6 +522,7 @@ class LaunchController @Inject constructor(
                 }
                 attemptHandle = h
                 handle = h
+                ImageMemory.clear()
                 instances.edit(instance.id) { it.copy(lastPlayedEpochMs = started) }
                 _state.value = LaunchState.Working(instance.id, instance.name, LaunchStep.WAITING_FOR_PICTURE, config.renderer, crashedRenderer, turnedOff = turnedOff, memoryRaisedMb = heapRaisedMb, skippedPick = skippedPick)
                 var crashedAlive = false
@@ -532,11 +534,13 @@ class LaunchController @Inject constructor(
                     val crashWatch = launch {
                         val log = File(paths.gameDir(instance.id), "logs/latest.log")
                         val crashReport = CrashReportWatch(log, started)
+                        val logTail = ForgeLoadingError.TailWatch(log, started - MTIME_SLACK_MS)
                         while (true) {
                             delay(CRASH_POLL_MS)
                             val inWindow = System.currentTimeMillis() - started < LOADING_WINDOW_MS
-                            val forge = withContext(io) { ForgeLoadingError.saved(log, started - MTIME_SLACK_MS) }
-                            val full = !forge && heapRaises < MAX_HEAP_RAISES && withContext(io) { HeapExhausted.thrown(log, started - MTIME_SLACK_MS) }
+                            val tail = withContext(io) { logTail.read() }
+                            val forge = tail.forgeError
+                            val full = !forge && heapRaises < MAX_HEAP_RAISES && tail.heapExhausted
                             if (forge || full || inWindow && withContext(io) { crashReport.found() }) {
                                 forgeLoadingError = forge
                                 heapExhausted = full

@@ -27,7 +27,7 @@ data class WorldInfo(
     val lastPlayedEpochMs: Long?,
     val seed: Long?,
     val versionName: String?,
-    val sizeBytes: Long,
+    val sizeBytes: Long?,
     val icon: File?,
     /** False when level.dat is missing or unreadable; the folder still lists so it can be deleted. */
     val readable: Boolean = true,
@@ -79,15 +79,19 @@ class WorldStore(
     val backupsDir = File(gameDir, "backups")
     val launcherBackupsDir = File(backupsDir, LAUNCHER_BACKUPS)
 
-    fun list(): List<WorldInfo> =
+    /** Without [sizes] each world's [WorldInfo.sizeBytes] is null, which skips walking every file of every world. */
+    fun list(sizes: Boolean = true): List<WorldInfo> =
         savesDir.listFiles { f -> f.isDirectory && !f.name.startsWith(".") }.orEmpty()
-            .map { read(it) }
+            .map { read(it, sizes) }
             .sortedWith(compareByDescending<WorldInfo> { it.lastPlayedEpochMs ?: 0L }.thenBy { it.name.lowercase() })
 
-    fun read(folder: String): WorldInfo? = dir(folder).takeIf { it.isDirectory }?.let { read(it) }
+    fun read(folder: String, sizes: Boolean = true): WorldInfo? = dir(folder).takeIf { it.isDirectory }?.let { read(it, sizes) }
 
-    private fun read(dir: File): WorldInfo {
-        val size = walkWorld(dir).filter { it.isFile }.sumOf { it.length() }
+    /** The bytes of every file in the world. */
+    fun sizeOf(folder: String): Long = walkWorld(dir(folder)).filter { it.isFile }.sumOf { it.length() }
+
+    private fun read(dir: File, sizes: Boolean): WorldInfo {
+        val size = if (sizes) walkWorld(dir).filter { it.isFile }.sumOf { it.length() } else null
         val icon = File(dir, ICON).takeIf { it.isFile }
         val data = readLevel(dir)
             ?: return WorldInfo(dir.name, dir.name, null, false, null, null, null, size, icon, readable = false)

@@ -1,5 +1,7 @@
 package com.phonelauncher.app.ui.modpack
 
+import com.phonelauncher.app.domain.ProgressThrottle
+import com.phonelauncher.app.domain.finished
 import com.phonelauncher.app.domain.BrowserDownloadController
 import com.phonelauncher.app.domain.BrowserFile
 import com.phonelauncher.app.domain.BrowserFiles
@@ -344,9 +346,10 @@ class ModpackImportViewModel @Inject constructor(
             val file = File(importDir, name)
             try {
                 withContext(io) { importDir.deleteRecursively() }
+                val throttle = ProgressThrottle()
                 downloader.downloadAll(listOf(DownloadRequest(url.toString(), file.path)), parallelism = 1).collect { p ->
                     if (p.doneBytes > maxBytes || (p.totalBytes ?: 0L) > maxBytes) throw TooLargeException(maxBytes)
-                    _state.update { it.copy(stage = PackStage.Downloading(p.doneBytes, p.totalBytes)) }
+                    if (throttle.pass(p.doneFiles == p.totalFiles)) _state.update { it.copy(stage = PackStage.Downloading(p.doneBytes, p.totalBytes)) }
                 }
             } catch (e: CancellationException) {
                 throw e

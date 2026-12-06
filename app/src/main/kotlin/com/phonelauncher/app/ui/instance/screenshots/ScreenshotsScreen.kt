@@ -385,7 +385,7 @@ private fun Viewer(
         FocusRingHost { FocusScreen(active = true) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             HorizontalPager(pager, key = { shots[it].file.path }, modifier = Modifier.fillMaxSize()) { page ->
-                val image = rememberImage(shots[page].file, 2048)
+                val image = rememberImage(shots[page].file, 2048, cached = false)
                 LaunchedEffect(shots[page].file) { onShown(shots[page]) }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     image?.let { Image(it, shots[page].file.nameWithoutExtension, contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium, modifier = Modifier.fillMaxWidth()) }

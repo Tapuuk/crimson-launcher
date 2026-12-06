@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.phonelauncher.app.ui.icons.ImageMemory
 import com.phonelauncher.content.files.AtomicFiles
 import com.phonelauncher.content.files.SafePaths
 import com.phonelauncher.content.http.USER_AGENT
@@ -59,6 +60,10 @@ class ModIcons @Inject constructor(
     private val memLock = Any()
     private val memCache = object : LinkedHashMap<String, ImageBitmap>(MAX_MEM_ICONS, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>?): Boolean = size > MAX_MEM_ICONS
+    }
+
+    init {
+        ImageMemory.register { synchronized(memLock) { memCache.clear() } }
     }
 
     private val missingOnModrinth = ConcurrentHashMap.newKeySet<String>()

@@ -1,5 +1,7 @@
 package com.phonelauncher.app.ui.browse
 
+import com.phonelauncher.app.domain.ProgressThrottle
+import com.phonelauncher.app.domain.finished
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phonelauncher.app.domain.ModSources
@@ -124,12 +126,13 @@ class ModpackViewModel @AssistedInject constructor(
                     _state.update { it.copy(downloading = null, noSpace = size to free) }
                     return@launch
                 }
+                val throttle = ProgressThrottle()
                 val target = if (assembled) {
                     repo.packFile(meta, dir) { doneBytes, totalBytes ->
                         if (doneBytes > ExternalIntentActivity.MODPACK_LIMIT) throw TooLarge()
                         total = totalBytes ?: total
                         if (totalBytes != null && totalBytes > free) throw NoSpaceLeftException(dir.path)
-                        _state.update { it.copy(doneBytes = doneBytes, totalBytes = totalBytes ?: size) }
+                        if (throttle.pass(finished(doneBytes, totalBytes ?: size))) _state.update { it.copy(doneBytes = doneBytes, totalBytes = totalBytes ?: size) }
                     }
                 } else {
                     val name = (meta.fileName ?: url.substringAfterLast('/').substringBefore('?'))
@@ -138,7 +141,7 @@ class ModpackViewModel @AssistedInject constructor(
                     val request = DownloadRequest(url, file.path, meta.sha1, meta.sha512, size)
                     downloader.downloadAll(listOf(request), parallelism = 1).collect { p ->
                         if (p.doneBytes > ExternalIntentActivity.MODPACK_LIMIT) throw TooLarge()
-                        _state.update { it.copy(doneBytes = p.doneBytes, totalBytes = p.totalBytes ?: size) }
+                        if (throttle.pass(p.doneFiles == p.totalFiles)) _state.update { it.copy(doneBytes = p.doneBytes, totalBytes = p.totalBytes ?: size) }
                     }
                     file
                 }

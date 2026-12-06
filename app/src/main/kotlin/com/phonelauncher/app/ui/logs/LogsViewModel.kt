@@ -190,6 +190,8 @@ class MinecraftLogViewModel @AssistedInject constructor(
     private var wasRunning = false
     private var exitSettled = false
     private var shown = LiveLog()
+    /** The last read stopped at its size limit, so the next one starts right away. */
+    private var behind = false
 
     /**
      * Polls the newest session's game output (the engine writes it as the game runs), switching to a new
@@ -200,7 +202,7 @@ class MinecraftLogViewModel @AssistedInject constructor(
     val live: StateFlow<LiveLog> = flow {
         while (true) {
             poll()?.let { emit(it) }
-            delay(if (running.value) LIVE_POLL_MS else IDLE_POLL_MS)
+            delay(if (behind) 0L else if (running.value) LIVE_POLL_MS else IDLE_POLL_MS)
         }
     }.flowOn(io).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveLog())
 
@@ -236,6 +238,7 @@ class MinecraftLogViewModel @AssistedInject constructor(
             }
         }
         val batch = runCatching { tail?.read(flushPartial = !isRunning) }.getOrNull()
+        behind = batch?.more == true
         if (batch != null && (batch.reset || batch.lines.isNotEmpty()) || shown.loading || shown.running != isRunning) {
             if (batch?.reset == true) buffer.clear()
             batch?.lines?.let(buffer::add)

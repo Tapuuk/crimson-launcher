@@ -1,8 +1,6 @@
 package com.phonelauncher.app.ui.instance.packs
 
-import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phonelauncher.app.domain.CompatContexts
@@ -232,8 +230,8 @@ class PacksViewModel @AssistedInject constructor(
         val packs = packsOf(world)
         return try {
             packs.list().map { p ->
-                val icon = runCatching { PackFiles.read(packs.fileOf(p.name)).icon }.getOrNull()
-                PackRow(Pack(p.name, p.enabled, p.description, icon, p.sizeBytes), icon?.let(::decode), disabledInGame = p.disabledInGame)
+                val icon = runCatching { PackIcons.of(packs.fileOf(p.name)) }.getOrNull()
+                PackRow(Pack(p.name, p.enabled, p.description, null, p.sizeBytes), icon, disabledInGame = p.disabledInGame)
             }
         } catch (_: Exception) {
             emptyList()
@@ -295,7 +293,8 @@ class PacksViewModel @AssistedInject constructor(
                     if (world != null) return@withContext worldRows(world) to emptyList()
                     val order = if (resourcePacks) OptionsTxt.enabledPacks(gameDir, style) else emptyList()
                     val active = loader.loader?.let { ShaderConfig.active(gameDir, it) }
-                    dir?.let(PackFiles::list).orEmpty().map { p ->
+                    val folder = dir
+                    folder?.let { PackFiles.list(it, icons = false) }.orEmpty().map { p ->
                         val on = p.enabled && when {
                             resourcePacks -> p.fileName in order
                             loader.loader != null -> p.fileName == active
@@ -303,7 +302,7 @@ class PacksViewModel @AssistedInject constructor(
                         }
                         PackRow(
                             p.copy(enabled = on),
-                            p.icon?.let(::decode),
+                            PackIcons.of(folder?.let { PackFiles.fileOf(it, p.fileName) }),
                             known[p.fileName],
                             incompatible = gameFormat != null && p.formats?.fits(gameFormat) == false,
                         )
@@ -550,12 +549,6 @@ class PacksViewModel @AssistedInject constructor(
         dataPackTargets?.pick(instanceId, target)
         _state.update { it.copy(dataPackTarget = target, selected = emptySet(), query = "", loading = true) }
         refresh()
-    }
-
-    private fun decode(bytes: ByteArray): ImageBitmap? = try {
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-    } catch (_: RuntimeException) {
-        null
     }
 
     private class Detected(val loader: ShaderLoader?, val known: Boolean)

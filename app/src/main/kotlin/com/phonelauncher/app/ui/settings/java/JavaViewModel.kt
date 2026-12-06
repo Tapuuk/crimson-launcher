@@ -1,5 +1,7 @@
 package com.phonelauncher.app.ui.settings.java
 
+import com.phonelauncher.app.domain.ProgressThrottle
+import com.phonelauncher.app.domain.finished
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phonelauncher.app.domain.guessJavaMajor
@@ -126,8 +128,9 @@ class JavaViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 try {
+                    val throttle = ProgressThrottle()
                     engine.installRuntime(major) { done, total ->
-                        progress.update { if (major in it) it + (major to (done to total)) else it }
+                        if (throttle.pass(finished(done, total))) progress.update { if (major in it) it + (major to (done to total)) else it }
                     }
                 } catch (e: CancellationException) {
                     throw e

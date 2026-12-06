@@ -50,7 +50,7 @@ class DataPackTargets @Inject constructor(
             listing && loaders.none { it.path == BASE_PATH } && readOrEmpty { PackFiles.list(File(gameDir, BASE_PATH)) }.isNotEmpty()
         }
         val worlds = readOrEmpty {
-            WorldStore(gameDir).list()
+            WorldStore(gameDir).list(sizes = false)
                 .filterNot { Files.isSymbolicLink(File(File(gameDir, "saves"), it.folder).toPath()) }
                 .map { DataPackTarget.World(it.folder, it.name) }
         }
