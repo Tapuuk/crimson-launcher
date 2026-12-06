@@ -875,7 +875,8 @@
     <string name="browser_dl_skip">Lewati</string>
     <string name="browser_dl_hint">Unduhan mulai sendiri, atau ketuk tombol unduh di halaman.</string>
     <string name="browser_dl_fetching">Mengunduh</string>
-    <string name="browser_dl_watching">Gagal mengambil file. Simpan di peramban lain; peluncur mengambilnya dari Unduhan selama 10 menit.</string>
+    <string name="browser_dl_pick_hint">Gagal mengambil file. Simpan di peramban lain, lalu pilih di sini.</string>
+    <string name="browser_dl_pick">Pilih file</string>
     <string name="browser_dl_checking">Memeriksa paket lagi</string>
     <string name="browser_dl_mismatch">Bukan file yang disebut paket (%1$s): %2$s. Dihapus.</string>
     <string name="browser_dl_failed">Unduhan gagal: %1$s</string>

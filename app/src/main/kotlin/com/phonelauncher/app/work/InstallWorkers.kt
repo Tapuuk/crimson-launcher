@@ -269,6 +269,7 @@ class ModpackInstallWorker @AssistedInject constructor(
     private val instances: InstanceRepository,
     private val scan: InstallScan,
     private val recheck: ModRecheck,
+    private val edits: ContentEdits,
     private val defaultsApplier: NewInstanceDefaultsApplier? = null,
 ) : InstallWorkerBase(context, params, startup, changes, gate) {
     private var name: String? = null
@@ -310,24 +311,27 @@ class ModpackInstallWorker @AssistedInject constructor(
             )
             val gone = goneOnDownload
             val unavailable = job.plan.notAvailable
+            // The checks download mods and turn some off, so they hold the instance lock and Play waits for them.
             val report = created?.let { id ->
                 try {
-                    instances.get(id)?.let { inst ->
-                        try {
-                            defaultsApplier?.apply(inst)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.w("InstallWorker", "Could not apply new instance defaults", e)
+                    edits.install(id) {
+                        instances.get(id)?.let { inst ->
+                            try {
+                                defaultsApplier?.apply(inst)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                Log.w("InstallWorker", "Could not apply new instance defaults", e)
+                            }
+                            try {
+                                recheck.run(inst)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                Log.w("InstallWorker", "Could not deep-scan installed modpack mods", e)
+                            }
+                            scan.run(inst, job.plan, job.skip)
                         }
-                        try {
-                            recheck.run(inst)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Log.w("InstallWorker", "Could not deep-scan installed modpack mods", e)
-                        }
-                        scan.run(inst, job.plan, job.skip)
                     }
                 } catch (e: CancellationException) {
                     throw e

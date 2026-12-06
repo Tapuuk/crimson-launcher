@@ -923,7 +923,8 @@
     <string name="browser_dl_skip">Pomiń</string>
     <string name="browser_dl_hint">Pobieranie zacznie się samo albo dotknij przycisku pobierania na stronie.</string>
     <string name="browser_dl_fetching">Pobieranie</string>
-    <string name="browser_dl_watching">Nie udało się pobrać pliku. Zapisz go w innej przeglądarce; launcher przez 10 minut odbierze go z Pobranych.</string>
+    <string name="browser_dl_pick_hint">Nie udało się pobrać pliku. Zapisz go w innej przeglądarce i wybierz tutaj.</string>
+    <string name="browser_dl_pick">Wybierz plik</string>
     <string name="browser_dl_checking">Ponowne sprawdzanie paczki</string>
     <string name="browser_dl_mismatch">To nie plik wskazany przez paczkę (%1$s): %2$s. Usunięto.</string>
     <string name="browser_dl_failed">Pobieranie nieudane: %1$s</string>

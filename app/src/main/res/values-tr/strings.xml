@@ -891,7 +891,8 @@
     <string name="browser_dl_skip">Atla</string>
     <string name="browser_dl_hint">İndirme kendiliğinden başlar veya sayfadaki indirme düğmesine dokunun.</string>
     <string name="browser_dl_fetching">İndiriliyor</string>
-    <string name="browser_dl_watching">Dosya alınamadı. Başka bir tarayıcıda kaydedin; başlatıcı 10 dakika boyunca İndirilenler\'den alır.</string>
+    <string name="browser_dl_pick_hint">Dosya alınamadı. Başka bir tarayıcıda kaydedin, sonra buradan seçin.</string>
+    <string name="browser_dl_pick">Dosya seç</string>
     <string name="browser_dl_checking">Paket yeniden kontrol ediliyor</string>
     <string name="browser_dl_mismatch">Paketin belirttiği dosya değil (%1$s): %2$s. Silindi.</string>
     <string name="browser_dl_failed">İndirme başarısız: %1$s</string>

@@ -923,7 +923,8 @@
     <string name="browser_dl_skip">Прапусціць</string>
     <string name="browser_dl_hint">Спампоўванне пачнецца само, або націсніце кнопку спампоўвання на старонцы.</string>
     <string name="browser_dl_fetching">Спампоўванне</string>
-    <string name="browser_dl_watching">Не ўдалося атрымаць файл. Захавайце яго ў іншым браўзеры; лаўнчар 10 хвілін будзе шукаць яго ў «Спампоўках».</string>
+    <string name="browser_dl_pick_hint">Не ўдалося атрымаць файл. Захавайце яго ў іншым браўзеры і выберыце тут.</string>
+    <string name="browser_dl_pick">Выбраць файл</string>
     <string name="browser_dl_checking">Паўторная праверка модпака</string>
     <string name="browser_dl_mismatch">Гэта не той файл, што названы ў модпаку (%1$s): %2$s. Выдалены.</string>
     <string name="browser_dl_failed">Спампоўванне не ўдалося: %1$s</string>

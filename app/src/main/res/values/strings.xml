@@ -891,7 +891,8 @@
     <string name="browser_dl_skip">Skip</string>
     <string name="browser_dl_hint">The download starts by itself, or tap the page\'s download button.</string>
     <string name="browser_dl_fetching">Downloading</string>
-    <string name="browser_dl_watching">Couldn\'t fetch the file. Save it in another browser; the launcher picks it up from Downloads for 10 minutes.</string>
+    <string name="browser_dl_pick_hint">Couldn\'t fetch the file. Save it in another browser, then pick it here.</string>
+    <string name="browser_dl_pick">Pick file</string>
     <string name="browser_dl_checking">Checking the pack again</string>
     <string name="browser_dl_mismatch">Not the file the pack names (%1$s): %2$s. Deleted.</string>
     <string name="browser_dl_failed">The download failed: %1$s</string>

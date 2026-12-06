@@ -907,7 +907,8 @@
     <string name="browser_dl_skip">Salta</string>
     <string name="browser_dl_hint">Il download parte da solo, oppure tocca il pulsante di download della pagina.</string>
     <string name="browser_dl_fetching">Download</string>
-    <string name="browser_dl_watching">Impossibile scaricare il file. Salvalo con un altro browser; il launcher lo cerca in Download per 10 minuti.</string>
+    <string name="browser_dl_pick_hint">Impossibile scaricare il file. Salvalo con un altro browser, poi sceglilo qui.</string>
+    <string name="browser_dl_pick">Scegli file</string>
     <string name="browser_dl_checking">Nuovo controllo del modpack</string>
     <string name="browser_dl_mismatch">Non è il file indicato dal modpack (%1$s): %2$s. Eliminato.</string>
     <string name="browser_dl_failed">Download non riuscito: %1$s</string>

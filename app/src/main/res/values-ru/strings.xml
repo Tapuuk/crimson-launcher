@@ -923,7 +923,8 @@
     <string name="browser_dl_skip">Пропустить</string>
     <string name="browser_dl_hint">Загрузка начнётся сама, или нажмите кнопку загрузки на странице.</string>
     <string name="browser_dl_fetching">Загрузка</string>
-    <string name="browser_dl_watching">Не удалось получить файл. Сохраните его в другом браузере: лаунчер 10 минут будет ждать его в «Загрузках».</string>
+    <string name="browser_dl_pick_hint">Не удалось получить файл. Сохраните его в другом браузере и выберите здесь.</string>
+    <string name="browser_dl_pick">Выбрать файл</string>
     <string name="browser_dl_checking">Повторная проверка модпака</string>
     <string name="browser_dl_mismatch">Это не тот файл, что указан в модпаке (%1$s): %2$s. Удалён.</string>
     <string name="browser_dl_failed">Ошибка загрузки: %1$s</string>

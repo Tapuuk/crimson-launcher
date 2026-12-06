@@ -875,7 +875,8 @@
     <string name="browser_dl_skip">跳过</string>
     <string name="browser_dl_hint">下载会自动开始，或点按页面上的下载按钮。</string>
     <string name="browser_dl_fetching">正在下载</string>
-    <string name="browser_dl_watching">无法获取文件。请用其他浏览器保存，启动器会在 10 分钟内从“下载”文件夹中获取。</string>
+    <string name="browser_dl_pick_hint">无法获取文件。请用其他浏览器保存，然后在此选择它。</string>
+    <string name="browser_dl_pick">选择文件</string>
     <string name="browser_dl_checking">正在重新检查整合包</string>
     <string name="browser_dl_mismatch">不是整合包指定的文件（%1$s）：%2$s。已删除。</string>
     <string name="browser_dl_failed">下载失败：%1$s</string>

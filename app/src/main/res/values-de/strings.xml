@@ -891,7 +891,8 @@
     <string name="browser_dl_skip">Überspringen</string>
     <string name="browser_dl_hint">Der Download startet von selbst, oder tippe auf den Download-Button der Seite.</string>
     <string name="browser_dl_fetching">Wird geladen</string>
-    <string name="browser_dl_watching">Datei konnte nicht abgerufen werden. Speichere sie in einem anderen Browser; der Launcher holt sie 10 Minuten lang aus „Downloads“.</string>
+    <string name="browser_dl_pick_hint">Datei konnte nicht abgerufen werden. Speichere sie in einem anderen Browser und wähle sie dann hier aus.</string>
+    <string name="browser_dl_pick">Datei auswählen</string>
     <string name="browser_dl_checking">Pack wird erneut geprüft</string>
     <string name="browser_dl_mismatch">Nicht die Datei, die das Pack nennt (%1$s): %2$s. Gelöscht.</string>
     <string name="browser_dl_failed">Download fehlgeschlagen: %1$s</string>
