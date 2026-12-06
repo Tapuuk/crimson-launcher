@@ -6,6 +6,9 @@ import com.phonelauncher.core.model.VersionRange
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /** assets/engine/graphics_api.json: which options.txt key and value select the graphics API. */
 @Serializable
@@ -50,7 +53,14 @@ object OptionsTxt {
         val changed = rewrite(GameDefaults.current(gameDir, OPTIONS)?.readText(), updates, remove)
         val text = if (ifMissing.isEmpty()) changed else rewrite(changed, ifMissing.filterKeys { valueOf(changed, it) == null })
         gameDir.mkdirs()
-        File(gameDir, OPTIONS).writeText(text)
+        val tmp = File(gameDir, "$OPTIONS.tmp")
+        try {
+            tmp.writeText(text)
+            Files.move(tmp.toPath(), File(gameDir, OPTIONS).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        } catch (e: IOException) {
+            tmp.delete()
+            throw e
+        }
     }
 
     /**

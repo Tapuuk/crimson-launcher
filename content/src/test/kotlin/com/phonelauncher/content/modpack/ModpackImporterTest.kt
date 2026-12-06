@@ -907,6 +907,48 @@ class ModpackImporterTest {
     }
 
     @Test
+    fun aSystemStopKeepsTheDownloadsForTheRerun() = runTest {
+        val files = listOf(PackFile("mods/a.jar"))
+        serve(files)
+        val file = pack(index(files))
+        val plan = ready(file)
+        val fetched = java.util.concurrent.CopyOnWriteArrayList<String>()
+        // The real downloader keeps a file that is already in place with the right hash.
+        val downloader = object : com.phonelauncher.core.model.Downloader {
+            override suspend fun download(request: com.phonelauncher.core.model.DownloadRequest): File {
+                val dest = File(request.destPath)
+                if (dest.isFile) return dest
+                fetched += request.url
+                return h.downloader.download(request)
+            }
+
+            override fun downloadAll(requests: List<com.phonelauncher.core.model.DownloadRequest>, parallelism: Int) = kotlinx.coroutines.flow.flow {
+                requests.forEachIndexed { i, r ->
+                    download(r)
+                    emit(com.phonelauncher.core.model.DownloadProgress(i + 1, requests.size, 0, 0, r.url))
+                }
+            }
+        }
+        val stopped = h.importer(instances, FakeGameInstaller(instances, FakeGameInstaller.Behaviour.HANG), downloader = downloader)
+        val seen = java.util.concurrent.CopyOnWriteArrayList<InstallProgress>()
+        kotlinx.coroutines.coroutineScope {
+            val job = launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+                stopped.install(plan, file, emptySet(), InstanceSettings(), cancelledByUser = { false }).collect { seen += it.progress }
+            }
+            while (seen.none { it.stepCode == "VERSION_INFO" }) kotlinx.coroutines.delay(10)
+            job.cancel()
+            job.join()
+        }
+        assertEquals(1, File(h.paths.cacheDir, "pack-files").listFiles().orEmpty().size)
+        assertEquals(listOf(files.single().url), fetched)
+
+        val rerun = h.importer(instances, FakeGameInstaller(instances), downloader = downloader)
+        assertTrue(rerun.install(plan, file, emptySet(), InstanceSettings()).toList().last().progress.finished)
+        assertEquals("the rerun reuses the kept file", listOf(files.single().url), fetched)
+        assertTrue(h.paths.gameDir("Test Pack").resolve("mods/a.jar").isFile)
+    }
+
+    @Test
     fun installRechecksAStoredPlan() = runTest {
         val files = listOf(PackFile("mods/a.jar"))
         serve(files)

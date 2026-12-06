@@ -258,8 +258,17 @@ interface ModpackImporter {
     /** Reads a .mrpack and checks every mod in parallel; installs nothing. */
     fun inspect(pack: File, device: DeviceProfile): Flow<ModpackInspection>
 
-    /** Installs the plan minus [skip] (file paths) as a new instance. */
-    fun install(plan: ModpackPlan, pack: File, skip: Set<String>, config: InstanceSettings): Flow<ModpackInstallProgress>
+    /**
+     * Installs the plan minus [skip] (file paths) as a new instance. On a cancel, [cancelledByUser] says whether the
+     * pack is dropped; a stop by the system keeps the downloaded files for the next run.
+     */
+    fun install(
+        plan: ModpackPlan,
+        pack: File,
+        skip: Set<String>,
+        config: InstanceSettings,
+        cancelledByUser: () -> Boolean = { true },
+    ): Flow<ModpackInstallProgress>
 }
 
 @Serializable
