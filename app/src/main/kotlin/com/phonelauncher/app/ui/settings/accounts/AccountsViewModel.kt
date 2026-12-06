@@ -79,8 +79,12 @@ class AccountsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 _events.send(AccountsEvent.Refreshed(accounts.refresh(id).username))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: AuthError) {
                 _events.send(AccountsEvent.Failed(e))
+            } catch (_: Exception) {
+                _events.send(AccountsEvent.Failed(AuthError.Other(context.getString(R.string.auth_other))))
             } finally {
                 refreshing.update { it - id }
             }
@@ -118,8 +122,12 @@ class AccountsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 block()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: AuthError) {
                 _events.send(AccountsEvent.Failed(e))
+            } catch (_: Exception) {
+                _events.send(AccountsEvent.Failed(AuthError.Other(context.getString(R.string.auth_other))))
             }
         }
     }

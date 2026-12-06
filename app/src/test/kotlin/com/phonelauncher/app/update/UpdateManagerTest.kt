@@ -26,6 +26,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UpdateManagerTest {
@@ -440,5 +443,80 @@ class UpdateManagerTest {
         n.installEnded(PackageInstaller.STATUS_SUCCESS)
         assertEquals(null, store.cachedUpdate)
         assertEquals(UpdateState.Idle, manager().state.value)
+    }
+
+    @Test
+    fun startSucceedsWhileAutoScanIsInFlight() {
+        val cached = AppUpdate(1300, "test-1300", "${server.url("/download/crimson-launcher-1300.apk")}", apkSha, apkBytes.size.toLong())
+        store.cachedUpdate = cached
+        val autoScanEntered = CountDownLatch(1)
+        val releaseAutoScan = CountDownLatch(1)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when {
+                request.target.startsWith("/repos/") -> {
+                    autoScanEntered.countDown()
+                    releaseAutoScan.await(5, TimeUnit.SECONDS)
+                    releases(1300)
+                }
+                else -> apk()
+            }
+        }
+        val m = UpdateManager(
+            UpdateConfig(true, "Tapuuk/crimson-launcher", 1296, apiBase = server.url("/").toString().trimEnd('/')),
+            OkHttpClient.Builder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager).build(),
+            store, signers, installer, { gameAlive }, tmp.root.resolve("update"),
+            CoroutineScope(Dispatchers.IO), Dispatchers.IO, { now },
+        )
+        try {
+            m.checkOnSettings()
+            assertTrue("auto-scan never started", autoScanEntered.await(5, TimeUnit.SECONDS))
+            m.start()
+
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while (installer.installed.isEmpty() && System.nanoTime() < deadline) Thread.sleep(10)
+            assertEquals(1, installer.installed.size)
+            assertTrue(m.state.value is UpdateState.Installing)
+            assertFalse(m.checking.value)
+        } finally {
+            releaseAutoScan.countDown()
+        }
+    }
+
+    @Test
+    fun checkNowCancelsInFlightAutoScanAndCompletes() {
+        val autoScanEntered = CountDownLatch(1)
+        val releaseAutoScan = CountDownLatch(1)
+        val requests = AtomicInteger(0)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                return if (requests.incrementAndGet() == 1) {
+                    autoScanEntered.countDown()
+                    releaseAutoScan.await(5, TimeUnit.SECONDS)
+                    releases(1300)
+                } else {
+                    releases(1320)
+                }
+            }
+        }
+        val m = UpdateManager(
+            UpdateConfig(true, "Tapuuk/crimson-launcher", 1296, apiBase = server.url("/").toString().trimEnd('/')),
+            OkHttpClient.Builder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager).build(),
+            store, signers, installer, { gameAlive }, tmp.root.resolve("update"),
+            CoroutineScope(Dispatchers.IO), Dispatchers.IO, { now },
+        )
+        try {
+            m.checkOnSettings()
+            assertTrue("auto-scan never started", autoScanEntered.await(5, TimeUnit.SECONDS))
+            m.checkNow()
+
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while ((m.state.value as? UpdateState.Available)?.update?.versionCode != 1320 && System.nanoTime() < deadline) {
+                Thread.sleep(10)
+            }
+            assertEquals(1320, (m.state.value as UpdateState.Available).update.versionCode)
+            assertFalse(m.checking.value)
+        } finally {
+            releaseAutoScan.countDown()
+        }
     }
 }

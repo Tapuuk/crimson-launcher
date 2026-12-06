@@ -62,6 +62,7 @@ import com.phonelauncher.app.ui.components.IconBadge
 import com.phonelauncher.app.ui.components.InfoButton
 import com.phonelauncher.app.ui.components.LauncherSlider
 import com.phonelauncher.app.ui.components.LoadingBox
+import com.phonelauncher.app.ui.components.LocalLaunchCardHeight
 import com.phonelauncher.app.ui.components.PageMargin
 import com.phonelauncher.app.ui.components.PageScaffold
 import com.phonelauncher.app.ui.components.Scale
@@ -171,7 +172,7 @@ fun ControllerScreen(store: PadSettingsStore, instanceScoped: Boolean, onBack: (
                 }
                 LazyColumn(
                     state = pickListState,
-                    contentPadding = PaddingValues(start = PageMargin, end = PageMargin, bottom = Space.xl),
+                    contentPadding = PaddingValues(start = PageMargin, end = PageMargin, bottom = Space.xl + LocalLaunchCardHeight.current),
                     verticalArrangement = Arrangement.spacedBy(SegmentGap),
                     modifier = Modifier.widthIn(max = Scale.PageMaxWidth).fillMaxSize(),
                 ) {
@@ -298,7 +299,7 @@ fun ControllerScreen(store: PadSettingsStore, instanceScoped: Boolean, onBack: (
                 }
                 LazyColumn(
                     state = mainListState,
-                    contentPadding = PaddingValues(start = PageMargin, end = PageMargin, bottom = Space.xl),
+                    contentPadding = PaddingValues(start = PageMargin, end = PageMargin, bottom = Space.xl + LocalLaunchCardHeight.current),
                     verticalArrangement = Arrangement.spacedBy(SegmentGap),
                     modifier = Modifier.widthIn(max = Scale.PageMaxWidth).fillMaxSize(),
                     content = mainItems,
