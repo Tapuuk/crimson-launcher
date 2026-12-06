@@ -476,6 +476,15 @@ private fun Results(state: BrowseUiState, actions: BrowseActions, modifier: Modi
             listState.scrollToItem(0)
         }
     }
+    // Rows are keyed by project, so a new search would keep an old result in view; it starts at the top once its results land.
+    val search = "${state.source}|${state.query}|${state.sort}|${state.chosenCategories.sorted()}|${state.gameVersion}|${state.loader}"
+    var listedSearch by rememberSaveable { mutableStateOf(search) }
+    LaunchedEffect(state.all) {
+        if (search != listedSearch) {
+            listedSearch = search
+            listState.scrollToItem(0)
+        }
+    }
     if (state.canLoadMore && !state.moreFailed) {
         // Keyed on the count too, so a page that still fits on screen asks for the next one.
         LaunchedEffect(listState, state.all.size) {

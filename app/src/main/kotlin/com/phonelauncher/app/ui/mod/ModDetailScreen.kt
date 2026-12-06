@@ -360,7 +360,7 @@ private fun InstallBar(
     AnimatedContent(
         targetState = when {
             state.blocked -> 1
-            state.installedFile != null -> 2
+            state.installedFile != null && !state.switching -> 2
             else -> 3
         },
         contentAlignment = Alignment.BottomCenter,
@@ -451,7 +451,11 @@ private fun FloatingPill(padding: PaddingValues, content: @Composable RowScope.(
 private fun InstallSplitButton(state: ModDetailUiState, onSelectVersion: (String) -> Unit, onInstall: (Boolean) -> Unit) {
     val selected = state.selected
     MainSplitButton(
-        text = if (selected != null) stringResource(R.string.mod_install_version, selected.version.orEmpty()) else stringResource(R.string.mod_no_versions_short),
+        text = when {
+            state.switching -> stringResource(R.string.content_change_version)
+            selected != null -> stringResource(R.string.mod_install_version, selected.version.orEmpty())
+            else -> stringResource(R.string.mod_no_versions_short)
+        },
         icon = Icons.Filled.Download,
         onClick = { onInstall(false) },
         menuLabel = stringResource(R.string.mod_pick_version),

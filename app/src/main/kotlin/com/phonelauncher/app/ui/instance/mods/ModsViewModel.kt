@@ -345,7 +345,15 @@ class ModsViewModel @AssistedInject constructor(
         viewModelScope.launch {
             val undo = { _state.update { s -> s.copy(mods = s.mods.map { m -> before[m.fileName]?.let { m.copy(enabled = it) } ?: m }) } }
             try {
-                guarded { names.forEach { installer.setEnabled(instance, it, enabled) } }?.let { undo(); _events.send(it) }
+                val refused = guarded { names.forEach { installer.setEnabled(instance, it, enabled) } }
+                if (refused != null) {
+                    undo()
+                    _events.send(refused)
+                } else {
+                    // Verdicts depend on which mods are on, so a check made for the old set is dropped and run again.
+                    recheckJob?.cancel()
+                    refresh()
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

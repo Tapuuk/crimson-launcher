@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -66,5 +67,28 @@ class StaleVerdictRecheckTest {
         )
         advanceUntilIdle()
         assertEquals(checker.stamp(w.contexts.forInstance(instance)), w.modInfo.compatStamp(instance.id))
+    }
+
+    @Test
+    fun turningAModOffChecksTheVerdictsAgain() = runTest(dispatcher) {
+        val w = FakeWorld(tmp.root, backgroundScope, dispatcher)
+        val checker = object : CompatChecker by w.compat {
+            override fun stamp(ctx: CompatContext) = ctx.installedMods.filter { it.enabled }.map { it.fileName }.sorted().joinToString()
+        }
+        val recheck = ModRecheck(w.mods, checker, w.contexts, w.paths, w.managedPacks, w.modInfo)
+        val instance = w.instances.get(FakeData.FABRIC_ID)!!
+        val vm = ModsViewModel(
+            FakeData.FABRIC_ID, w.instances, w.mods, w.modIndex, ModLocks(w.paths, dispatcher), ModSources(listOf(w.modRepo)),
+            checker, w.contexts, w.paths, w.edits, recheck, dispatcher,
+        )
+        advanceUntilIdle()
+        val on = w.mods.installed(instance).first { it.enabled }
+
+        vm.setEnabled(on.fileName, false)
+        advanceUntilIdle()
+
+        val stamp = checker.stamp(w.contexts.forInstance(instance))
+        assertFalse(on.fileName in stamp)
+        assertEquals(stamp, w.modInfo.compatStamp(instance.id))
     }
 }

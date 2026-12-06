@@ -57,6 +57,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.phonelauncher.content.mods.ModUpdateResult
+import com.phonelauncher.content.mods.ModUpdates
 import java.io.File
 
 private data class RequiredChanges(
@@ -78,6 +80,10 @@ data class ModDetailUiState(
     val versions: List<ModMetadata> = emptyList(),
     val selectedVersionId: String? = null,
     val installedFile: String? = null,
+    /** Which of [versions] [installedFile] is, when known. */
+    val installedVersionId: String? = null,
+    /** Whether the installed file can be swapped for the selected version in place. */
+    val canSwitch: Boolean = false,
     val step: InstallStep? = null,
     /** Set when the deep scan says it won't work; the user can still install. */
     val blocked: Boolean = false,
@@ -97,6 +103,10 @@ data class ModDetailUiState(
     val dataPackTarget: DataPackTarget? = null,
 ) {
     val selected: ModMetadata? get() = versions.firstOrNull { it.versionId == selectedVersionId } ?: versions.firstOrNull()
+
+    /** A version other than the installed one is selected, so Install swaps the file instead of adding one. */
+    val switching: Boolean
+        get() = canSwitch && installedFile != null && installedVersionId != null && selected?.versionId != installedVersionId
 }
 
 @HiltViewModel(assistedFactory = ModDetailViewModel.Factory::class)
@@ -196,6 +206,13 @@ class ModDetailViewModel @AssistedInject constructor(
                     packType != null -> installedPack?.fileName
                     else -> installedMod?.fileName
                 }
+                val installedVersion = when {
+                    targets != null -> versionOf(installedFile, versions)
+                    packType != null -> installedPack?.let { p -> versions.firstOrNull { it.versionId != null && it.versionId == p.versionId } }
+                        ?: versionOf(installedFile, versions)
+                    else -> installedMod?.let { installedVersion(it, versions) }
+                }
+                val selectedVersion = installedVersion ?: versions.firstOrNull()
                 _state.update {
                     it.copy(
                         loading = false,
@@ -205,20 +222,33 @@ class ModDetailViewModel @AssistedInject constructor(
                         deepScanned = verdict.scanned,
                         history = history.outcomes(ctx.device.deviceKey, modKey).sortedByDescending { o -> o.atEpochMs },
                         versions = versions,
-                        selectedVersionId = versions.firstOrNull()?.versionId,
+                        selectedVersionId = selectedVersion?.versionId,
                         installedFile = installedFile,
+                        installedVersionId = installedVersion?.versionId,
+                        canSwitch = targets == null && packType == null && paths != null,
                         installedUnchecked = installedMod != null && installedMod.verdict == null,
                         dataPackTargets = targets,
                         dataPackTarget = target,
                     )
                 }
-                versions.firstOrNull()?.let(::loadDependencies)
+                selectedVersion?.let(::loadDependencies)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _state.update { it.copy(loading = false, error = true) }
             }
         }
+    }
+
+    /** The store version an installed mod came from: by saved version id, then file hash, then file name. */
+    private fun installedVersion(mod: InstalledMod, versions: List<ModMetadata>): ModMetadata? =
+        versions.firstOrNull { it.versionId != null && it.versionId == mod.metadata?.versionId }
+            ?: versions.firstOrNull { it.sha1 != null && it.sha1.equals(mod.sha1, ignoreCase = true) }
+            ?: versionOf(mod.fileName, versions)
+
+    private fun versionOf(fileName: String?, versions: List<ModMetadata>): ModMetadata? {
+        val name = fileName?.removeSuffix(PackFiles.DISABLED) ?: return null
+        return versions.firstOrNull { it.fileName != null && it.fileName == name }
     }
 
     private val CompatVerdict.scanned: Boolean get() = reasons.any { it.source == ReasonSource.DEEP_SCAN }
@@ -278,7 +308,8 @@ class ModDetailViewModel @AssistedInject constructor(
             val found = targets.of(instance)
             val target = _state.value.dataPackTarget?.takeIf { it in found } ?: targets.preferred(instanceId, found)
             val file = installedDataPack(target, _state.value.versions)
-            _state.update { it.copy(dataPackTargets = found, dataPackTarget = target, installedFile = file) }
+            val version = versionOf(file, _state.value.versions)?.versionId
+            _state.update { it.copy(dataPackTargets = found, dataPackTarget = target, installedFile = file, installedVersionId = version) }
         }
     }
 
@@ -288,7 +319,8 @@ class ModDetailViewModel @AssistedInject constructor(
         _state.update { it.copy(dataPackTarget = target) }
         viewModelScope.launch {
             val file = installedDataPack(target, _state.value.versions)
-            _state.update { if (it.dataPackTarget == target) it.copy(installedFile = file, installedUnchecked = false) else it }
+            val version = versionOf(file, _state.value.versions)?.versionId
+            _state.update { if (it.dataPackTarget == target) it.copy(installedFile = file, installedVersionId = version, installedUnchecked = false) else it }
         }
     }
 
@@ -311,6 +343,10 @@ class ModDetailViewModel @AssistedInject constructor(
         val into = s.dataPackTarget?.let(DataPackTargets::folder)
         val meta = (s.selected ?: return).let {
             it.copy(projectTitle = s.project?.title, iconUrl = it.iconUrl ?: s.project?.iconUrl, projectType = it.projectType ?: type)
+        }
+        if (s.switching) {
+            switchVersion(instance, s.installedFile ?: return, meta, force)
+            return
         }
         job = viewModelScope.launch {
             try {
@@ -351,7 +387,7 @@ class ModDetailViewModel @AssistedInject constructor(
                                     withContext(NonCancellable) { installer.installDataPack(file, meta, instance, into) }
                                     placed = true
                                     cached = null
-                                    _state.update { it.copy(installedFile = meta.fileName ?: file.name, installedUnchecked = false, alsoInstalls = emptyList()) }
+                                    _state.update { it.copy(installedFile = meta.fileName ?: file.name, installedVersionId = meta.versionId, installedUnchecked = false, alsoInstalls = emptyList()) }
                                 } else {
                                     val done = withContext(NonCancellable) { installer.install(file, meta, instance, scan, enabled = !scan.isControllerMod) }
                                     if (meta.projectType == ProjectType.RESOURCEPACK && paths != null) {
@@ -359,7 +395,7 @@ class ModDetailViewModel @AssistedInject constructor(
                                     }
                                     mod = done
                                     cached = null
-                                    _state.update { it.copy(installedFile = done.fileName, installedUnchecked = false, alsoInstalls = emptyList()) }
+                                    _state.update { it.copy(installedFile = done.fileName, installedVersionId = meta.versionId, installedUnchecked = false, alsoInstalls = emptyList()) }
                                 }
                             }
                         } finally {
@@ -382,10 +418,49 @@ class ModDetailViewModel @AssistedInject constructor(
                     _state.update { it.copy(blocked = true) }
                 } else {
                     cached = null
-                    _state.update { it.copy(installedFile = mod.fileName, installedUnchecked = false, alsoInstalls = emptyList()) }
+                    _state.update { it.copy(installedFile = mod.fileName, installedVersionId = meta.versionId, installedUnchecked = false, alsoInstalls = emptyList()) }
                     _installed.send(Installed(mod.fileName))
                 }
                 if (failed.isNotEmpty()) _requiredFailed.send(failed)
+            } catch (e: CancellationException) {
+                _state.update { it.copy(step = null, stepTitle = null) }
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(step = null, stepTitle = null, installFailed = true) }
+                _installFailed.trySend(Unit)
+            }
+        }
+    }
+
+    /**
+     * Puts [meta] in place of the installed [fileName], as the mods list's Change version does: same on/off state,
+     * and the old file goes only once the new one is in.
+     */
+    private fun switchVersion(instance: Instance, fileName: String, meta: ModMetadata, force: Boolean) {
+        val paths = paths ?: return
+        job = viewModelScope.launch {
+            try {
+                _state.update { it.copy(step = InstallStep.DOWNLOADING, blocked = false, installFailed = false) }
+                val result = edits.edit(instance.id) {
+                    val ctx = contexts.forInstance(instance)
+                    val old = ctx.installedMods.firstOrNull { it.fileName == fileName }
+                        ?: installer.installed(instance).first { it.fileName == fileName }
+                    ModUpdates(repo, installer, paths, io).update(instance, old, meta, force = force, scan = { jar ->
+                        _state.update { it.copy(step = InstallStep.CHECKING) }
+                        compat.deep(jar, ctx, meta).also { v -> _state.update { it.copy(verdict = v, deepScanned = true, step = InstallStep.INSTALLING) } }
+                    })
+                }
+                _state.update { it.copy(step = null, stepTitle = null) }
+                when (result) {
+                    is ModUpdateResult.Updated -> {
+                        _state.update { it.copy(installedFile = result.mod.fileName, installedVersionId = meta.versionId, installedUnchecked = false) }
+                        _installed.send(Installed(result.mod.fileName))
+                    }
+                    is ModUpdateResult.WontWork -> _state.update { it.copy(blocked = true) }
+                }
+            } catch (e: InstanceBusyException) {
+                _state.update { it.copy(step = null, stepTitle = null) }
+                _busy.send(e.gameRunning)
             } catch (e: CancellationException) {
                 _state.update { it.copy(step = null, stepTitle = null) }
                 throw e
@@ -555,7 +630,7 @@ class ModDetailViewModel @AssistedInject constructor(
                 _removeFailed.trySend(Unit)
                 return@launch
             }
-            _state.update { it.copy(installedFile = null) }
+            _state.update { it.copy(installedFile = null, installedVersionId = null) }
             _state.value.selected?.let(::loadDependencies)
         }
     }

@@ -2,6 +2,7 @@ package com.phonelauncher.app
 
 import com.phonelauncher.app.fake.FakeData
 import com.phonelauncher.app.instance.CopyParts
+import com.phonelauncher.app.instance.InstanceOps
 import com.phonelauncher.app.instance.OpsEvent
 import com.phonelauncher.app.instance.OpsResult
 import com.phonelauncher.app.launch.FailReason
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -100,6 +102,54 @@ class InstanceOpsTest {
         assertNull(w.instances.get(FakeData.FABRIC_ID))
         assertTrue(w.ops.pending.value.isEmpty())
         assertEquals(listOf(FakeData.FABRIC_ID), w.retiredShortcuts)
+    }
+
+    @Test
+    fun deleteCommitsAtTheEndOfTheUndoWindowWithoutHome() = runTest(dispatcher) {
+        val w = world()
+        assertTrue(w.ops.requestDelete(FakeData.FABRIC_ID))
+        val marker = File(w.paths.gameDir(FakeData.FABRIC_ID), ".delete-pending")
+        assertTrue(marker.exists())
+
+        advanceTimeBy(InstanceOps.UNDO_WINDOW_MS - 1)
+        runCurrent()
+        assertNotNull(w.instances.get(FakeData.FABRIC_ID))
+
+        advanceTimeBy(2)
+        runCurrent()
+        assertNull(w.instances.get(FakeData.FABRIC_ID))
+        assertTrue(w.ops.pending.value.isEmpty())
+        assertEquals(listOf(FakeData.FABRIC_ID), w.retiredShortcuts)
+    }
+
+    @Test
+    fun undoKeepsTheInstanceAndClearsTheMarker() = runTest(dispatcher) {
+        val w = world()
+        assertTrue(w.ops.requestDelete(FakeData.FABRIC_ID))
+        w.ops.undoDelete(FakeData.FABRIC_ID)
+        runCurrent()
+        advanceTimeBy(InstanceOps.UNDO_WINDOW_MS * 2)
+        runCurrent()
+        assertNotNull(w.instances.get(FakeData.FABRIC_ID))
+        assertFalse(File(w.paths.gameDir(FakeData.FABRIC_ID), ".delete-pending").exists())
+
+        w.ops.cleanUpAfterKill()
+        assertNotNull(w.instances.get(FakeData.FABRIC_ID))
+    }
+
+    @Test
+    fun startupFinishesADeleteAKillCaughtInTheUndoWindow() = runTest(dispatcher) {
+        val w = world()
+        val game = w.paths.gameDir(FakeData.FABRIC_ID).apply { mkdirs() }
+        game.resolve("options.txt").writeText("x")
+        File(game, ".delete-pending").createNewFile()
+
+        w.ops.cleanUpAfterKill()
+
+        assertNull(w.instances.get(FakeData.FABRIC_ID))
+        assertFalse(game.exists())
+        assertEquals(listOf(FakeData.FABRIC_ID), w.retiredShortcuts)
+        assertNotNull(w.instances.get(FakeData.FORGE_OLD_ID))
     }
 
     private suspend fun FakeWorld.ids() = instances.instances().first().map { it.id }

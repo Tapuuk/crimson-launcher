@@ -84,6 +84,8 @@ data class DeviceProfile(
     val screenLongSidePx: Int? = null,
     /** PowerManager.isSustainedPerformanceModeSupported. */
     val sustainedPerformanceSupported: Boolean = false,
+    /** The app build and GPU driver setup the scan ran under; a different one means scanning again. */
+    val driverKey: String = "",
 ) {
     /** Stable key for local history tables: changes when the phone or its OS build changes. */
     val deviceKey: String get() = "$manufacturer|$model|$buildFingerprint"

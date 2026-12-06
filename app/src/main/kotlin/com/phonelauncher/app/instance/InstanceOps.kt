@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -60,7 +61,7 @@ enum class OpsResult { DONE, BUSY, FAILED }
  * Rename, Copy and Delete for an instance, under [ContentEdits]' lock, so each refuses while the game runs, an install
  * runs or another change holds the instance, and Play waits for them. A copy holds its source for the whole copy and
  * is built in a staging folder, so it only becomes an instance once it is complete. Delete holds the instance from
- * [requestDelete] until the Snackbar's [undoDelete] or [commitDelete], and across the delete itself.
+ * [requestDelete] until [undoDelete], [commitDelete] or the end of the undo window, and across the delete itself.
  */
 @Singleton
 class InstanceOps @Inject constructor(
@@ -75,13 +76,13 @@ class InstanceOps @Inject constructor(
 ) {
     private val _pending = MutableStateFlow<List<PendingDelete>>(emptyList())
 
-    /** Instances deleted from the UI whose Snackbar hasn't closed yet; they stay on disk until then. */
+    /** Instances deleted from the UI that can still be undone; they stay on disk until then. */
     val pending: StateFlow<List<PendingDelete>> = _pending.asStateFlow()
 
     private val _events = MutableSharedFlow<OpsEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<OpsEvent> = _events
 
-    /** Each pending delete's answer from the Snackbar: true deletes, false undoes. */
+    /** Each pending delete's answer: true deletes, false undoes. */
     private val decisions = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
     private val activeStages: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
@@ -166,7 +167,10 @@ class InstanceOps @Inject constructor(
         scope.launch { block() }
     }
 
-    /** Hides the instance and holds it until the Snackbar answers. False when it can't be deleted right now. */
+    /**
+     * Hides the instance and holds it until Undo, [commitDelete] or the end of the undo window, whichever comes first.
+     * The window runs on the app scope, so leaving Home doesn't stop it. False when it can't be deleted right now.
+     */
     suspend fun requestDelete(instanceId: String): Boolean {
         val instance = instances.get(instanceId) ?: return false
         if (!free(instanceId)) return false
@@ -180,11 +184,15 @@ class InstanceOps @Inject constructor(
             var deleted = false
             try {
                 locked(instanceId) {
+                    val marker = File(paths.gameDir(instanceId), PENDING_MARKER)
+                    withContext(io) { runCatching { marker.parentFile?.mkdirs(); marker.createNewFile() } }
                     _pending.update { list -> list + PendingDelete(instanceId, instance.name) }
                     held.complete(true)
-                    if (decision.await()) {
+                    if (withTimeoutOrNull(UNDO_WINDOW_MS) { decision.await() } != false) {
                         delete(instanceId)
                         deleted = true
+                    } else {
+                        withContext(NonCancellable + io) { marker.delete() }
                     }
                     OpsResult.DONE
                 }
@@ -202,7 +210,7 @@ class InstanceOps @Inject constructor(
         decisions[instanceId]?.complete(false)
     }
 
-    /** Deletes for real once the Snackbar closed without Undo. Runs on the app scope so leaving the screen doesn't stop it. */
+    /** Deletes now instead of at the end of the undo window. */
     fun commitDelete(instanceId: String) {
         decisions[instanceId]?.complete(true)
     }
@@ -219,11 +227,19 @@ class InstanceOps @Inject constructor(
         }
     }
 
-    /** For startup: drops copies a kill left unfinished, and the files of deletes that removed the row but not the folder. */
+    /**
+     * For startup: drops copies a kill left unfinished, finishes deletes a kill caught inside the undo window, and
+     * removes the files of deletes that removed the row but not the folder.
+     */
     suspend fun cleanUpAfterKill() = withContext(io) {
         stagingDir().listFiles()?.filter { it.name !in activeStages }?.forEach { it.deleteRecursively() }
         for (dir in paths.instancesDir.listFiles().orEmpty()) {
             val id = dir.name
+            if (decisions.containsKey(id)) continue
+            val pending = runCatching { File(paths.gameDir(id), PENDING_MARKER) }.getOrNull()
+            if (pending != null && pending.exists() && instances.get(id) != null) {
+                if (locked(id) { delete(id); OpsResult.DONE } == OpsResult.DONE) shortcuts.retire(id)
+            }
             val marker = runCatching { File(paths.gameDir(id), DELETE_MARKER) }.getOrNull()
             if (marker == null || !marker.exists() || decisions.containsKey(id)) continue
             if (instances.get(id) != null) {
@@ -300,9 +316,13 @@ class InstanceOps @Inject constructor(
 
     internal companion object {
         const val DELETE_MARKER = ".deleting"
+        const val PENDING_MARKER = ".delete-pending"
+
+        /** As long as the Snackbar's Long duration. */
+        const val UNDO_WINDOW_MS = 10_000L
         const val SPACE_MARGIN = 64L * 1024 * 1024
 
         /** Logs, crash reports and update leftovers belong to the original; the copy writes its own instance.json. */
-        val ALWAYS_SKIPPED = setOf("logs", "crash-reports", "instance.json", "modpack-backups", "modpack-update.json", DELETE_MARKER)
+        val ALWAYS_SKIPPED = setOf("logs", "crash-reports", "instance.json", "modpack-backups", "modpack-update.json", DELETE_MARKER, PENDING_MARKER)
     }
 }

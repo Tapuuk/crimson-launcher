@@ -28,7 +28,8 @@ class DeviceProfilerImpl @Inject constructor(
             val saved = runCatching { store.load() }.getOrNull()
             val resolved = if (saved != null &&
                 saved.schemaVersion == DeviceProfile.SCHEMA_VERSION &&
-                saved.buildFingerprint == fingerprint
+                saved.buildFingerprint == fingerprint &&
+                saved.driverKey == scanner.driverKey()
             ) {
                 saved
             } else {
@@ -40,7 +41,7 @@ class DeviceProfilerImpl @Inject constructor(
     }
 
     private suspend fun scanAndSave(): DeviceProfile {
-        val profile = scanner.scan()
+        val profile = scanner.scan().copy(driverKey = scanner.driverKey())
         store.save(profile)
         return profile
     }

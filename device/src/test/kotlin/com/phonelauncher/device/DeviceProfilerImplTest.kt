@@ -18,9 +18,10 @@ class DeviceProfilerImplTest {
         }
     }
 
-    private class FakeScanner(var fingerprint: String) : DeviceScanner {
+    private class FakeScanner(var fingerprint: String, var driver: String = "") : DeviceScanner {
         var scans = 0
         override fun buildFingerprint(): String = fingerprint
+        override suspend fun driverKey(): String = driver
         override suspend fun scan(): DeviceProfile {
             scans++
             return profile(fingerprint, scannedAt = scans.toLong())
@@ -66,6 +67,18 @@ class DeviceProfilerImplTest {
         assertSame(saved, DeviceProfilerImpl(store, scanner).current())
         assertEquals(0, scanner.scans)
         assertEquals(0, store.saves)
+    }
+
+    @Test
+    fun rescansAfterADriverChangeWithoutAnOsUpdate() = runTest {
+        val store = FakeStore(profile("fp1").copy(driverKey = "app1|Adreno/V@0762.10"))
+        val scanner = FakeScanner("fp1", driver = "app1|Adreno/V@0800.5")
+        val result = DeviceProfilerImpl(store, scanner).current()
+        assertEquals(1, scanner.scans)
+        assertEquals("app1|Adreno/V@0800.5", result.driverKey)
+        assertEquals("app1|Adreno/V@0800.5", store.saved?.driverKey)
+        assertSame(result, DeviceProfilerImpl(store, scanner).current())
+        assertEquals(1, scanner.scans)
     }
 
     @Test

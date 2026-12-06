@@ -9,6 +9,7 @@ import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.Process
+import android.provider.Settings
 import android.view.Display
 import com.phonelauncher.core.model.Abi
 import com.phonelauncher.core.model.DeviceProfile
@@ -17,6 +18,8 @@ import com.phonelauncher.core.model.VulkanInfo
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
@@ -25,6 +28,9 @@ import javax.inject.Singleton
 interface DeviceScanner {
     /** The OS build fingerprint right now, compared with the saved profile's. */
     fun buildFingerprint(): String
+
+    /** The app build, GL driver strings and GPU driver settings, compared with the saved profile's. */
+    suspend fun driverKey(): String = ""
 
     suspend fun scan(): DeviceProfile
 }
@@ -37,6 +43,26 @@ class AndroidDeviceScanner @Inject constructor(
     private val probeGuard by lazy { VulkanProbeGuard(File(context.noBackupFilesDir, VulkanProbeGuard.FILE_NAME)) }
 
     override fun buildFingerprint(): String = Build.FINGERPRINT.orEmpty()
+
+    private val keyLock = Mutex()
+    @Volatile private var driverKey: String? = null
+
+    // Read once per process: an app update restarts it, and a driver or GPU mode change is picked up on the next start.
+    override suspend fun driverKey(): String = driverKey ?: keyLock.withLock {
+        driverKey ?: withContext(io) {
+            val app = runCatching {
+                val info = context.packageManager.getPackageInfo(context.packageName, 0)
+                @Suppress("DEPRECATION")
+                val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+                "$code@${info.lastUpdateTime}"
+            }.getOrDefault("")
+            val gl = GlesProbe.read()?.let { "${it.vendor}/${it.renderer}/${it.version}" }.orEmpty()
+            val settings = DRIVER_SETTINGS.map { key ->
+                runCatching { Settings.Global.getString(context.contentResolver, key) }.getOrNull().orEmpty()
+            }
+            (listOf(app, gl) + settings).joinToString("|")
+        }.also { driverKey = it }
+    }
 
     override suspend fun scan(): DeviceProfile = withContext(io) {
         val gles = async { GlesProbe.read() }
@@ -104,6 +130,20 @@ class AndroidDeviceScanner @Inject constructor(
             glesMajor = major,
             glesMinor = minor,
             glExtensions = GpuParsing.extensions(extensions),
+        )
+    }
+
+    private companion object {
+        /** Updatable driver and ANGLE choices from Developer options, which change the driver without an OS update. */
+        val DRIVER_SETTINGS = listOf(
+            "updatable_driver_all_apps",
+            "updatable_driver_production_opt_in_apps",
+            "updatable_driver_prerelease_opt_in_apps",
+            "updatable_driver_production_opt_out_apps",
+            "game_driver_all_apps",
+            "angle_gl_driver_all_angle",
+            "angle_gl_driver_selection_pkgs",
+            "angle_gl_driver_selection_values",
         )
     }
 }

@@ -158,4 +158,46 @@ class ModDetailTests {
         assertFalse(vm.state.value.blocked)
         assertNull(vm.state.value.step)
     }
+
+    private fun cullingVersion(v: String) = ModMetadata(
+        ModSource.MODRINTH, projectId = "culling", versionId = "v$v", name = "Entity Culling $v", version = v,
+        fileName = "entityculling-$v.jar", downloadUrl = "https://cdn.modrinth.com/data/culling/$v.jar", sha1 = v.padEnd(40, '0'),
+        projectType = ProjectType.MOD,
+    )
+
+    @Test
+    fun theInstalledVersionIsSelectedAndAnotherOneSwitchesTheFile() = runTest(dispatcher) {
+        val (w, game) = world()
+        val newest = cullingVersion("1.12.2")
+        val older = cullingVersion("1.12.0")
+        val repo = object : ModRepository {
+            override val source = ModSource.MODRINTH
+            override suspend fun search(query: ModSearchQuery) = ModSearchPage(listOf(packProject("culling")), 0, 1)
+            override suspend fun project(projectId: String) = packProject("culling")
+            override suspend fun versions(projectId: String, instance: Instance) = listOf(newest, older)
+            override suspend fun updates(sha1s: List<String>, instance: Instance) = emptyMap<String, ModMetadata>()
+        }
+        fun detail() = ModDetailViewModel(
+            game.id, "culling", ModSource.MODRINTH, ProjectType.MOD, w.instances, ModSources(listOf(repo)),
+            w.compat, w.compatHistory, w.contexts, w.mods, w.modIndex, w.edits, dispatcher, paths = w.paths,
+        )
+        w.mods.install(w.mods.fetch(older), older, game)
+
+        val vm = detail()
+        advanceUntilIdle()
+        assertEquals("v1.12.0", vm.state.value.selectedVersionId)
+        assertEquals("v1.12.0", vm.state.value.installedVersionId)
+        assertFalse(vm.state.value.switching)
+
+        vm.selectVersion("v1.12.2")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.switching)
+
+        vm.install()
+        advanceUntilIdle()
+        assertEquals(listOf("entityculling-1.12.2.jar"), w.mods.installed(game).map { it.fileName })
+        assertEquals("entityculling-1.12.2.jar", vm.state.value.installedFile)
+        assertEquals("v1.12.2", vm.state.value.installedVersionId)
+        assertFalse(vm.state.value.switching)
+    }
 }
