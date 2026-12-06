@@ -489,6 +489,53 @@ class ControlsViewTest {
         assertTrue("it no longer moves out of the HUD's way", !jump.clearsHud)
     }
 
+    @Test fun tappingOffAPausedToggleClearsPausedAndNeverSticksHeldInput() {
+        sprintToggles()
+        tap("sprint")
+        assertEquals(listOf("$ctrl down"), sink.take())
+
+        view.releaseAll(keepToggles = true)
+        assertEquals(listOf("$ctrl up"), sink.take())
+
+        // Tapping sprint off while paused leaves the key up and clears it from paused.
+        tap("sprint")
+        assertEquals(emptyList<String>(), sink.take())
+
+        view.resumeToggles()
+        assertEquals("a resumed pass must not re-press a toggle tapped off while paused", emptyList<String>(), sink.take())
+
+        tap("sprint")
+        assertEquals("toggling back on presses once", listOf("$ctrl down"), sink.take())
+        tap("sprint")
+        assertEquals("toggling back off releases cleanly with refcount 0", listOf("$ctrl up"), sink.take())
+    }
+
+    @Test fun yOffsetShiftsScreenTouchesAndResetsWhenCleared() {
+        sink.grabbing = false
+        view.setGrabbing(false)
+        sink.take()
+        view.yOffset = 300f
+        touch(MotionEvent.ACTION_DOWN, W / 2f, 200f)
+        touch(MotionEvent.ACTION_UP, W / 2f, 200f)
+        assertEquals(listOf("to ${W / 2},500", "mouse 0 down", "mouse 0 up"), sink.take())
+
+        view.yOffset = 0f
+        touch(MotionEvent.ACTION_DOWN, W / 2f, 200f)
+        touch(MotionEvent.ACTION_UP, W / 2f, 200f)
+        assertEquals(listOf("to ${W / 2},200", "mouse 0 down", "mouse 0 up"), sink.take())
+    }
+
+    @Test fun hotbarTapWorksWhileShortenedAndShiftedByKeyboardOffset() {
+        val k = 300
+        view.layout(0, 0, W, H - k)
+        view.yOffset = k.toFloat()
+        val (x, unshiftedY) = slot()
+        val shiftedY = unshiftedY - k
+        touch(MotionEvent.ACTION_DOWN, x, shiftedY)
+        touch(MotionEvent.ACTION_UP, x, shiftedY)
+        assertEquals(listOf("$slot1 down", "$slot1 up"), sink.take())
+    }
+
     private companion object {
         const val W = 2400
         const val H = 1080

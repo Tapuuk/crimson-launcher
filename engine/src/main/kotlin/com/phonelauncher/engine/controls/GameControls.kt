@@ -247,6 +247,8 @@ class GameControls(
             removeCallbacks(chordTick)
             chord.reset()
             release()
+        } else if (canResumeToggles()) {
+            view.resumeToggles()
         }
         updateGyro()
     }
@@ -267,6 +269,11 @@ class GameControls(
     fun setWindowScale(scale: Float) {
         view.windowScale = scale
         gyro.windowScale = scale
+    }
+
+    /** Adjusts touch-to-game cursor mapping while the game surface is shifted above the soft keyboard. */
+    fun setKeyboardOffset(offset: Int) {
+        view.yOffset = offset.toFloat()
     }
 
     private fun applySettings(s: ControlSettings) {
@@ -348,10 +355,13 @@ class GameControls(
         mouseButtons = 0
     }
 
+    private fun canResumeToggles(): Boolean =
+        !paused && !panelOpen && !padKeyboardOpen && popup == null && !view.editing
+
     /** Restores toggled keys after the window resumes when no menu or editor is open. */
     fun resume() {
         reloadPad()
-        if (!paused && !view.editing) view.resumeToggles()
+        if (canResumeToggles()) view.resumeToggles()
     }
 
     private fun onGrab(grabbing: Boolean) {
@@ -1400,7 +1410,7 @@ class GameControls(
         val grabbing = sink.grabbing
         when (e.actionMasked) {
             MotionEvent.ACTION_SCROLL -> sink.scroll(e.getAxisValue(MotionEvent.AXIS_VSCROLL))
-            else -> if (!grabbing) sink.cursorTo(e.x, e.y)
+            else -> if (!grabbing) sink.cursorTo(e.x, e.y + view.yOffset)
         }
         mouseButtons(e.buttonState)
         if (grabbing && !hasPointerCapture() && hasWindowFocus()) {

@@ -17,5 +17,15 @@ class ShadowCallbackBridge {
 
         @JvmStatic @Implementation
         fun removeGrabListener(@Suppress("UNUSED_PARAMETER") listener: GrabListener) {}
+
+        @JvmStatic @Implementation
+        fun nativeSendCursorPos(@Suppress("UNUSED_PARAMETER") x: Float, @Suppress("UNUSED_PARAMETER") y: Float) {}
+
+        @JvmStatic @Implementation
+        fun nativeSendMouseButton(
+            @Suppress("UNUSED_PARAMETER") button: Int,
+            @Suppress("UNUSED_PARAMETER") action: Int,
+            @Suppress("UNUSED_PARAMETER") mods: Int,
+        ) {}
     }
 }

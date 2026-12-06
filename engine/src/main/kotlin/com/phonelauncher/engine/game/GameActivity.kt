@@ -321,18 +321,20 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
      * the system bars the keyboard brought stay shown. While it is up, the window's visible frame says when it is gone.
      */
     private fun slideAboveKeyboard(layer: View, keyboard: Int) {
-        texture?.translationY = -keyboard.toFloat()
+        val k = keyboard.coerceAtLeast(0)
+        texture?.translationY = -k.toFloat()
         input?.let { ctrl ->
+            ctrl.setKeyboardOffset(k)
             (ctrl.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
-                if (lp.bottomMargin != keyboard) {
-                    lp.bottomMargin = keyboard
+                if (lp.bottomMargin != k) {
+                    lp.bottomMargin = k
                     ctrl.layoutParams = lp
                 }
             }
         }
         keyboardCheck?.let(layer::removeCallbacks)
         keyboardCheck = null
-        if (keyboard == 0 || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
+        if (k == 0 || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
         val check = Runnable {
             val frame = Rect().also(layer::getWindowVisibleDisplayFrame)
             val now = (layer.rootView.height - frame.bottom).coerceAtLeast(0)

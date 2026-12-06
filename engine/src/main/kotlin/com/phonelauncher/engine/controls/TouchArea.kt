@@ -23,6 +23,8 @@ class TouchArea(
     var gestures = true
     var mouseMode = false
     var mouseSpeed = 1f
+    /** Vertical shift in view pixels added when mapping screen touches onto a keyboard-shifted surface. */
+    var yOffset = 0f
     /** The cursor in mouse mode, in view pixels, kept inside [setBounds]. */
     var cursorX = 0f; private set
     var cursorY = 0f; private set
@@ -57,7 +59,7 @@ class TouchArea(
         startX = x; startY = y; lastX = x; lastY = y; finger1Y = y
         downAt = now
         state = State.PENDING
-        if (pad) sink.cursorTo(cursorX, cursorY) else if (!grabbed) sink.cursorTo(x, y)
+        if (pad) sink.cursorTo(cursorX, cursorY + yOffset) else if (!grabbed) sink.cursorTo(x, y + yOffset)
     }
 
     fun move(x: Float, y: Float, now: Long) {
@@ -79,9 +81,9 @@ class TouchArea(
             pad -> {
                 cursorX = (cursorX + (x - lastX) * mouseSpeed).coerceIn(0f, boundsW)
                 cursorY = (cursorY + (y - lastY) * mouseSpeed).coerceIn(0f, boundsH)
-                sink.cursorTo(cursorX, cursorY)
+                sink.cursorTo(cursorX, cursorY + yOffset)
             }
-            else -> sink.cursorTo(x, y)
+            else -> sink.cursorTo(x, y + yOffset)
         }
         lastX = x; lastY = y
     }

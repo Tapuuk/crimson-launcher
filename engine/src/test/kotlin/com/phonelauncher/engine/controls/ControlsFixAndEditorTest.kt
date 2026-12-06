@@ -1,21 +1,27 @@
 package com.phonelauncher.engine.controls
 
 import android.app.Activity
+import android.view.InputDevice
+import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
+import com.phonelauncher.engine.game.ControllerPanel
+import com.phonelauncher.engine.game.PadTextKeyboard
 import net.kdt.pojavlaunch.LwjglGlfwKeycode as K
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.lwjgl.glfw.CallbackBridge
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Verifies touchpad scrolling, menu shortcuts, stuck-click guards, and editor undo/redo/reset-changes. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "mdpi")
+@Config(sdk = [35], qualifiers = "mdpi", shadows = [ShadowCallbackBridge::class], instrumentedPackages = ["org.lwjgl.glfw"])
 class ControlsFixAndEditorTest {
     private fun makeControls(): Triple<Activity, GameControls, FakeSink> {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
@@ -174,6 +180,151 @@ class ControlsFixAndEditorTest {
         findTextParent(controls, ctx.getString(com.phonelauncher.engine.R.string.controls_layout_save_new))!!.performClick()
         assertTrue("still paused after saving a new layout", controls.paused)
         assertTrue("layouts sheet is open again", findTextParent(controls, ctx.getString(com.phonelauncher.engine.R.string.controls_layout_save_new)) != null)
+    }
+
+    @Test fun focusLossAndReturnRestoresTogglesOnlyWhenNoOverlayIsOpen() {
+        val (activity, controls, sink) = makeControls()
+        val ctrl = "key ${K.GLFW_KEY_LEFT_CONTROL.toInt()}"
+        val view = controls.view
+        val sprint = view.rectOf(view.layout.buttons.first { it.id == "sprint" })
+
+        fun tapAt(x: Float, y: Float) {
+            val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, x, y, 0)
+            val up = MotionEvent.obtain(0, 10, MotionEvent.ACTION_UP, x, y, 0)
+            view.onTouchEvent(down)
+            view.onTouchEvent(up)
+            down.recycle(); up.recycle()
+        }
+
+        tapAt(sprint.centerX(), sprint.centerY())
+        assertEquals(listOf("$ctrl down"), sink.take())
+
+        // Focus loss releases Ctrl; regaining focus with no overlay re-presses it.
+        controls.onWindowFocusChanged(false)
+        assertEquals(listOf("$ctrl up"), sink.take())
+        controls.onWindowFocusChanged(true)
+        assertEquals(listOf("$ctrl down"), sink.take())
+
+        // Side menu open: focus regained must keep toggles up until the menu closes.
+        controls.showSideMenu()
+        assertEquals(listOf("$ctrl up"), sink.take())
+        controls.onWindowFocusChanged(false)
+        controls.onWindowFocusChanged(true)
+        assertEquals(emptyList<String>(), sink.take())
+        assertTrue(controls.back())
+        assertEquals(listOf("$ctrl down"), sink.take())
+
+        // Controller panel open: focus regained must keep toggles up.
+        val controlsWithPanel = GameControls(activity, gameDir = activity.filesDir, windowScale = 1f, sink = sink, instanceId = "inst")
+        controlsWithPanel.measure(
+            View.MeasureSpec.makeMeasureSpec(914, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+        )
+        controlsWithPanel.layout(0, 0, 914, 411)
+        controlsWithPanel.view.setGrabbing(true)
+        controlsWithPanel.controllerPanel = ControllerPanel { a, _, _, _ ->
+            object : ControllerPanel.Handle {
+                override val view: View = View(a)
+                override fun back() = false
+                override fun close() {}
+            }
+        }
+        val sprint2 = controlsWithPanel.view.rectOf(controlsWithPanel.view.layout.buttons.first { it.id == "sprint" })
+        val d2 = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, sprint2.centerX(), sprint2.centerY(), 0)
+        val u2 = MotionEvent.obtain(0, 10, MotionEvent.ACTION_UP, sprint2.centerX(), sprint2.centerY(), 0)
+        controlsWithPanel.view.onTouchEvent(d2)
+        controlsWithPanel.view.onTouchEvent(u2)
+        d2.recycle(); u2.recycle()
+        assertEquals(listOf("$ctrl down"), sink.take())
+
+        controlsWithPanel.showSideMenu()
+        sink.take()
+        findTextParent(controlsWithPanel, activity.getString(com.phonelauncher.engine.R.string.menu_controller))!!.performClick()
+        assertTrue(controlsWithPanel.panelOpen)
+        controlsWithPanel.onWindowFocusChanged(false)
+        controlsWithPanel.onWindowFocusChanged(true)
+        assertEquals(emptyList<String>(), sink.take())
+        assertTrue(controlsWithPanel.back())
+        assertEquals(listOf("$ctrl down"), sink.take())
+
+        // Controls editor open: focus regained must not re-press toggles.
+        controls.startEditing()
+        assertEquals(listOf("$ctrl up"), sink.take())
+        controls.onWindowFocusChanged(false)
+        controls.onWindowFocusChanged(true)
+        assertEquals(emptyList<String>(), sink.take())
+        assertTrue(controls.back())
+
+        // Pad keyboard open on a menu screen with menu-shift toggled on: focus regained keeps shift up.
+        val shift = "key ${K.GLFW_KEY_LEFT_SHIFT.toInt()}"
+        controls.padTextKeyboard = PadTextKeyboard { a, _, _ ->
+            object : PadTextKeyboard.Handle {
+                override val view: View = View(a)
+                override fun key(event: KeyEvent) {}
+                override fun close() {}
+            }
+        }
+        sink.grabbing = false
+        view.setGrabbing(false)
+        sink.take()
+        val menuShift = view.rectOf(view.layout.buttons.first { it.id == "menu-shift" })
+        tapAt(menuShift.centerX(), menuShift.centerY())
+        assertEquals(listOf("$shift down"), sink.take())
+        // R3 opens the pad keyboard when not grabbing.
+        val r3Down = KeyEvent(0, 0, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_THUMBR, 0, 0, 1, 0, 0, InputDevice.SOURCE_GAMEPAD)
+        val r3Up = KeyEvent(0, 10, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_THUMBR, 0, 0, 1, 0, 0, InputDevice.SOURCE_GAMEPAD)
+        assertTrue(controls.onKey(r3Down))
+        assertTrue(controls.onKey(r3Up))
+        assertTrue(controls.padKeyboardOpen)
+        assertEquals(listOf("$shift up"), sink.take())
+        controls.onWindowFocusChanged(false)
+        controls.onWindowFocusChanged(true)
+        assertEquals(emptyList<String>(), sink.take())
+    }
+
+    @Test fun keyboardOffsetMapsTouchAndMouseToScaledGameCoordinates() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val oldScale = CallbackBridge.scaleFactor
+        try {
+            CallbackBridge.scaleFactor = 0.5f
+            CallbackBridge.mouseX = 0f
+            CallbackBridge.mouseY = 0f
+            val controls = GameControls(activity, gameDir = null, windowScale = 0.5f, sink = BridgeInput)
+            controls.measure(
+                View.MeasureSpec.makeMeasureSpec(914, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            )
+            controls.layout(0, 0, 914, 411)
+            controls.view.setGrabbing(false)
+
+            val k = 180
+            val screenY = 120f
+            controls.setKeyboardOffset(k)
+
+            val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 400f, screenY, 0)
+            val up = MotionEvent.obtain(0, 10, MotionEvent.ACTION_UP, 400f, screenY, 0)
+            controls.view.onTouchEvent(down)
+            controls.view.onTouchEvent(up)
+            down.recycle(); up.recycle()
+            assertEquals((screenY + k) * 0.5f, CallbackBridge.mouseY, 0.01f)
+
+            val mouse = MotionEvent.obtain(0, 20, MotionEvent.ACTION_HOVER_MOVE, 300f, 100f, 0).apply {
+                source = InputDevice.SOURCE_MOUSE
+            }
+            controls.onGeneric(mouse)
+            mouse.recycle()
+            assertEquals((100f + k) * 0.5f, CallbackBridge.mouseY, 0.01f)
+
+            controls.setKeyboardOffset(0)
+            val resetDown = MotionEvent.obtain(0, 30, MotionEvent.ACTION_DOWN, 400f, screenY, 0)
+            val resetUp = MotionEvent.obtain(0, 40, MotionEvent.ACTION_UP, 400f, screenY, 0)
+            controls.view.onTouchEvent(resetDown)
+            controls.view.onTouchEvent(resetUp)
+            resetDown.recycle(); resetUp.recycle()
+            assertEquals(screenY * 0.5f, CallbackBridge.mouseY, 0.01f)
+        } finally {
+            CallbackBridge.scaleFactor = oldScale
+        }
     }
 
     private fun findTextParent(root: android.view.View, text: String): android.view.View? {
