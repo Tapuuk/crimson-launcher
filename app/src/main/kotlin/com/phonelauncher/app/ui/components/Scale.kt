@@ -28,7 +28,7 @@ object Scale {
     val Chip: Dp = FilterChipDefaults.Height
 
     /** The widest a chip grows before its label is cut. */
-    val ChipMaxWidth: Dp = 200.dp
+    val ChipMaxWidth: Dp = 320.dp
 
     /** A [BottomActionBar] holding one row of buttons. */
     val BottomBar: Dp = Button + Space.m * 2

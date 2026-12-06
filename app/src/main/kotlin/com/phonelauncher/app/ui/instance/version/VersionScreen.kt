@@ -241,6 +241,7 @@ fun VersionScreen(state: VersionUiState, snackbar: SnackbarHostState, actions: V
                     step = p?.stepText() ?: stringResource(R.string.version_checking),
                     progress = p?.fraction(),
                     onCancel = actions.onCancel,
+                    onBack = actions.onBack,
                 )
             }
             when (val e = state.error) {

@@ -71,6 +71,8 @@ class IconHooks(
     val onRefreshSaved: () -> Unit = {},
     val savedIcons: List<SavedIcon> = emptyList(),
     val legacyKey: (instanceId: String) -> String? = { null },
+    /** [onFrame] gets the picked frame as is, even the loader's own, for an instance whose loader can still change. */
+    val keepPickedFrame: Boolean = false,
 )
 
 private val Tile = 56.dp
@@ -115,7 +117,7 @@ fun IconPickerSheet(instance: Instance, hooks: IconHooks, onDismiss: () -> Unit)
                     label = stringResource(frameLabel(frame)),
                     selected = effectiveFrame == frame,
                     shape = ringShape,
-                    onClick = { hooks.onFrame(instance.id, storedFrame(instance.loader, frame)) },
+                    onClick = { hooks.onFrame(instance.id, if (hooks.keepPickedFrame) frame else storedFrame(instance.loader, frame)) },
                 ) {
                     InstanceIconView(instance.id, effectiveCurrent, instance.loader, FrameTile, frame = frame)
                 }

@@ -232,7 +232,7 @@ fun DialogButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
-/** A floating main action; it counts as the screen's [MainButton]. */
+/** A floating main action; it counts as the screen's [MainButton]. [text] is its label for screen readers too, expanded or not. */
 @Composable
 fun MainFab(
     text: String,
@@ -240,14 +240,13 @@ fun MainFab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     expanded: Boolean = true,
-    iconLabel: String? = if (expanded) null else text,
 ) {
     ExtendedFloatingActionButton(
         onClick = onClick,
         expanded = expanded,
-        icon = { Icon(icon, contentDescription = iconLabel) },
+        icon = { Icon(icon, contentDescription = null) },
         text = { Text(text) },
-        modifier = modifier.focusRing(FloatingActionButtonDefaults.extendedFabShape),
+        modifier = modifier.focusRing(FloatingActionButtonDefaults.extendedFabShape).semantics { contentDescription = text },
     )
 }
 
@@ -713,7 +712,8 @@ fun BrickSheet(
 
 /**
  * A long task over the whole screen: a dimmed, blocking sheet with wavy progress (indeterminate when
- * [progress] is null), a step line and Cancel. Back, outside taps and swipes never close it.
+ * [progress] is null), a step line and Cancel. Outside taps and swipes never close it. Back closes it and runs
+ * [onBack] only when [onBack] is set, for work that keeps going after the page is left.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -722,17 +722,22 @@ fun TaskProgressSheet(
     step: String?,
     progress: Float?,
     onCancel: (() -> Unit)?,
+    onBack: (() -> Unit)? = null,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden })
+    val currentOnBack by rememberUpdatedState(onBack)
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { currentOnBack != null || it != SheetValue.Hidden },
+    )
     ModalBottomSheet(
-        onDismissRequest = {},
+        onDismissRequest = { currentOnBack?.invoke() },
         sheetState = sheetState,
         modifier = Modifier.statusBarsPadding(),
         sheetGesturesEnabled = false,
         containerColor = LauncherSurfaces.page,
         scrimColor = Color.Black.copy(alpha = 0.6f),
         dragHandle = null,
-        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false, shouldDismissOnClickOutside = false),
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = onBack != null, shouldDismissOnClickOutside = false),
     ) {
         GamepadDialogKeys()
         FocusRingHost { FocusScreen(active = true) {
@@ -833,7 +838,7 @@ fun searchFieldFocus(): Modifier = Modifier.focusRing(SearchBarDefaults.inputFie
 /** A controller reaching a field doesn't pop the keyboard up over the page; A does. */
 @Composable
 private fun fieldKeyboard(options: KeyboardOptions): KeyboardOptions =
-    if (LocalInputModeManager.current.inputMode == InputMode.Keyboard) options.copy(showKeyboardOnFocus = false) else options
+    if (GamepadKeys.navActive && LocalInputModeManager.current.inputMode == InputMode.Keyboard) options.copy(showKeyboardOnFocus = false) else options
 
 /** The one text field: filled, no underline, 20 dp corners, on the segment color; `place = Segment` on a row or card. */
 @Composable

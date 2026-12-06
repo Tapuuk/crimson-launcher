@@ -123,7 +123,7 @@ internal val LocalFocusInBar = staticCompositionLocalOf { false }
 @Composable
 fun FocusRingHost(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val state = remember { FocusRingState() }
-    val keyboard = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    val keyboard = GamepadKeys.navActive && LocalInputModeManager.current.inputMode == InputMode.Keyboard
     val motion = MaterialTheme.motionScheme
     val reduce = LocalReduceMotion.current
     val alpha by animateFloatAsState(if (keyboard && state.bounds != null) 1f else 0f, motion.fastEffectsSpec(), label = "focusRing")
@@ -395,7 +395,7 @@ fun FocusScreen(active: Boolean, modifier: Modifier = Modifier, content: @Compos
         withFrameNanos {}
         // Compose may already have moved focus into the new page on its own, landing on the back button.
         val ownPick = state.hasFocus && state.last?.inBar != true
-        if (inputMode.inputMode != InputMode.Keyboard || ownPick) {
+        if (!GamepadKeys.navActive || inputMode.inputMode != InputMode.Keyboard || ownPick) {
             state.picked = true
             return@LaunchedEffect
         }

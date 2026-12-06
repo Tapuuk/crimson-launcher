@@ -3,23 +3,34 @@ package com.phonelauncher.app.incoming
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
-import androidx.core.content.IntentCompat
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import com.phonelauncher.app.BuildConfig
 import com.phonelauncher.app.MainActivity
 import com.phonelauncher.app.R
 import com.phonelauncher.app.files.LocalFiles
+import com.phonelauncher.app.files.TooLargeException
+import com.phonelauncher.app.ui.components.TaskProgressSheet
+import com.phonelauncher.app.ui.theme.LauncherTheme
 import com.phonelauncher.core.model.IoDispatcher
 import com.phonelauncher.core.model.LauncherPaths
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
 
@@ -33,6 +44,10 @@ class ExternalIntentActivity : ComponentActivity() {
     @Inject lateinit var files: LocalFiles
     @Inject lateinit var paths: LauncherPaths
     @Inject @field:IoDispatcher lateinit var io: CoroutineDispatcher
+
+    private var receiveJob: Job? = null
+    private var copying by mutableStateOf(false)
+    private var fileName by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,9 +72,28 @@ class ExternalIntentActivity : ComponentActivity() {
                 )
                 finish()
             }
-            data.scheme == ContentResolver.SCHEME_CONTENT -> lifecycleScope.launch { receiveFile(data.toString(), intent.type) }
+            data.scheme == ContentResolver.SCHEME_CONTENT -> {
+                setContent {
+                    if (copying) {
+                        LauncherTheme {
+                            TaskProgressSheet(
+                                title = fileName ?: stringResource(R.string.import_title),
+                                step = stringResource(R.string.pack_copying),
+                                progress = null,
+                                onCancel = ::cancelReceive,
+                            )
+                        }
+                    }
+                }
+                receiveJob = lifecycleScope.launch { receiveFile(data.toString(), intent.type) }
+            }
             else -> finish()
         }
+    }
+
+    private fun cancelReceive() {
+        receiveJob?.cancel()
+        finish()
     }
 
     private suspend fun receiveFile(uri: String, mimeType: String?) {
@@ -70,6 +104,8 @@ class ExternalIntentActivity : ComponentActivity() {
             finish()
             return
         }
+        fileName = name
+        copying = true
         val dir = paths.cacheDir.resolve("incoming").resolve(UUID.randomUUID().toString())
         val copied = try {
             files.copyInto(uri, dir, MODPACK_LIMIT)
@@ -77,30 +113,46 @@ class ExternalIntentActivity : ComponentActivity() {
             withContext(NonCancellable + io) { dir.deleteRecursively() }
             throw e
         } catch (e: Exception) {
-            withContext(io) { dir.deleteRecursively() }
-            null
+            withContext(NonCancellable + io) { dir.deleteRecursively() }
+            copying = false
+            Toast.makeText(this, incomingErrorMessage(e), Toast.LENGTH_LONG).show()
+            finish()
+            return
         }
-        val kind = copied?.let { file ->
+        val kind = try {
             IncomingKind.of(
-                withContext(io) { IncomingKind.looksLikeModpack(file) },
+                withContext(io) { IncomingKind.looksLikeModpack(copied) },
                 IncomingKind.namedMrpack(name, mimeType),
                 mayBeModpack,
             )
+        } catch (e: CancellationException) {
+            withContext(NonCancellable + io) { dir.deleteRecursively() }
+            throw e
         }
         if (kind != IncomingKind.MODPACK) {
-            copied?.let { withContext(io) { it.parentFile?.deleteRecursively() } }
+            withContext(NonCancellable + io) { dir.deleteRecursively() }
             val message = if (kind == IncomingKind.DAMAGED_MODPACK) R.string.incoming_modpack_damaged else R.string.incoming_not_supported
+            copying = false
             Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             finish()
             return
         }
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .setAction(ACTION_INCOMING_MODPACK)
-                .putExtra(EXTRA_FILE, copied?.path)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
-        )
-        finish()
+        // Android blocks activity starts from the background, so a copy that ends there waits for the user to come back.
+        try {
+            lifecycle.withStarted {
+                copying = false
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .setAction(ACTION_INCOMING_MODPACK)
+                        .putExtra(EXTRA_FILE, copied.path)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+                )
+                finish()
+            }
+        } catch (e: CancellationException) {
+            withContext(NonCancellable + io) { dir.deleteRecursively() }
+            throw e
+        }
     }
 
     companion object {
@@ -115,4 +167,10 @@ class ExternalIntentActivity : ComponentActivity() {
         /** Path of the copied file, or absent when it could not be read. */
         const val EXTRA_FILE = "file"
     }
+}
+
+@StringRes
+internal fun incomingErrorMessage(error: Throwable): Int = when (error) {
+    is TooLargeException -> R.string.import_link_too_large
+    else -> R.string.incoming_not_supported
 }

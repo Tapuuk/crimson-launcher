@@ -218,8 +218,7 @@ fun rememberFabVisibility(): Pair<NestedScrollConnection, Boolean> {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PageFab(text: String, icon: ImageVector, visible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    // The expressive extended FAB hides its text from accessibility, so the icon carries the name.
-    MainFab(text, icon, onClick, modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd), iconLabel = text)
+    MainFab(text, icon, onClick, modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd))
 }
 
 /** One text field and a confirm button, for names. */
