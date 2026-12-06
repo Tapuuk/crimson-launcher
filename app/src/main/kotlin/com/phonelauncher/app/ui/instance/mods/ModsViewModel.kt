@@ -210,6 +210,7 @@ class ModsViewModel @AssistedInject constructor(
 
     private var refreshJob: Job? = null
     private var iconJob: Job? = null
+    private var versionsJob: Job? = null
     private val resetSha1s = ConcurrentHashMap.newKeySet<String>()
     private val pendingTrash = mutableMapOf<ContentTrash.Batch, Set<String>>()
 
@@ -562,19 +563,29 @@ class ModsViewModel @AssistedInject constructor(
         val projectId = meta.projectId ?: return
         clearSelection()
         _state.update { it.copy(versionPick = VersionPick(fileName, s.nameOf(mod), meta.versionId)) }
-        viewModelScope.launch {
+        versionsJob?.cancel()
+        versionsJob = viewModelScope.launch {
             try {
                 val versions = sources.of(meta.source).versions(projectId, instance)
-                _state.update { st -> st.copy(versionPick = st.versionPick?.takeIf { it.fileName == fileName }?.copy(versions = versions)) }
+                _state.update { st ->
+                    val pick = st.versionPick?.takeIf { it.fileName == fileName } ?: return@update st
+                    st.copy(versionPick = pick.copy(versions = versions, failed = false))
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { st -> st.copy(versionPick = st.versionPick?.copy(failed = true)) }
+                _state.update { st ->
+                    val pick = st.versionPick?.takeIf { it.fileName == fileName } ?: return@update st
+                    st.copy(versionPick = pick.copy(failed = true))
+                }
             }
         }
     }
 
-    fun closeVersions() = _state.update { it.copy(versionPick = null) }
+    fun closeVersions() {
+        versionsJob?.cancel()
+        _state.update { it.copy(versionPick = null) }
+    }
 
     /** The user picked this version, so a scan that says it won't work doesn't stop it; the chip will show it. */
     fun changeVersion(meta: ModMetadata) {

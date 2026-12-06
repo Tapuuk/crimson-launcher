@@ -514,6 +514,45 @@ class ViewModelTests {
     )
 
     @Test
+    fun lateVersionLoadFailureForOneModDoesNotBreakAnotherModsSheet() = runTest(dispatcher) {
+        val w = world()
+        val releaseFirst = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val firstVersions = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val instance = w.instances.get(FakeData.FABRIC_ID)!!
+        val installed = w.mods.installed(instance).filter { it.metadata?.projectId != null }
+        val modA = installed[0]
+        val modB = installed[1]
+        val expectedB = w.modRepo.versions(modB.metadata!!.projectId!!, instance)
+        val repo = object : com.phonelauncher.core.model.ModRepository by w.modRepo {
+            override suspend fun versions(projectId: String, instance: Instance): List<ModMetadata> {
+                if (projectId == modA.metadata?.projectId) {
+                    firstVersions.complete(Unit)
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { releaseFirst.await() }
+                    throw java.io.IOException("timeout")
+                }
+                return expectedB
+            }
+        }
+        val vm = ModsViewModel(
+            FakeData.FABRIC_ID, w.instances, w.mods, w.modIndex, ModLocks(w.paths, dispatcher), ModSources(listOf(repo)),
+            w.compat, w.contexts, w.paths, w.edits, w.recheck, dispatcher,
+        )
+        advanceUntilIdle()
+
+        vm.openVersions(modA.fileName)
+        firstVersions.await()
+        vm.openVersions(modB.fileName)
+        advanceUntilIdle()
+        releaseFirst.complete(Unit)
+        advanceUntilIdle()
+
+        val pick = vm.state.value.versionPick!!
+        assertEquals(modB.fileName, pick.fileName)
+        assertFalse(pick.failed)
+        assertEquals(expectedB, pick.versions)
+    }
+
+    @Test
     fun playRefusesAnInstanceAnInterruptedUpdateLeftBroken() = runTest(dispatcher) {
         val w = world()
         recordLaunch(w)

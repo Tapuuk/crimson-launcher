@@ -1,7 +1,9 @@
 package com.phonelauncher.app.ui.mod
 
 import com.phonelauncher.app.domain.dependenciesFirst
+import com.phonelauncher.app.ui.content.ContentKind
 import com.phonelauncher.app.ui.instance.packs.PackFiles
+import com.phonelauncher.app.ui.instance.packs.ResourcePacks
 import com.phonelauncher.app.launch.ContentEdits
 import com.phonelauncher.app.launch.InstanceBusyException
 import androidx.lifecycle.ViewModel
@@ -23,6 +25,7 @@ import com.phonelauncher.core.model.DependencyKind
 import com.phonelauncher.core.model.Instance
 import com.phonelauncher.core.model.InstalledMod
 import com.phonelauncher.core.model.IoDispatcher
+import com.phonelauncher.core.model.LauncherPaths
 import com.phonelauncher.core.model.ModIndex
 import com.phonelauncher.core.model.InstanceRepository
 import com.phonelauncher.core.model.Level
@@ -112,6 +115,7 @@ class ModDetailViewModel @AssistedInject constructor(
     private val edits: ContentEdits,
     @param:IoDispatcher private val io: CoroutineDispatcher,
     private val dataPackTargets: DataPackTargets? = null,
+    private val paths: LauncherPaths? = null,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -185,7 +189,13 @@ class ModDetailViewModel @AssistedInject constructor(
                 val modKey = meta.modId ?: projectId
                 val targets = if (type == ProjectType.DATAPACK) dataPackTargets?.of(instance).orEmpty() else null
                 val target = targets?.let { t -> _state.value.dataPackTarget?.takeIf { it in t } ?: dataPackTargets?.preferred(instanceId, t) }
-                val installedFile = if (targets != null) installedDataPack(target, versions) else installedMod?.fileName
+                val packType = (type ?: meta.projectType)?.takeIf { it == ProjectType.RESOURCEPACK || it == ProjectType.SHADER }
+                val installedPack = packType?.let { installer.packs(instance, it).firstOrNull { p -> p.projectId == projectId } }
+                val installedFile = when {
+                    targets != null -> installedDataPack(target, versions)
+                    packType != null -> installedPack?.fileName
+                    else -> installedMod?.fileName
+                }
                 _state.update {
                     it.copy(
                         loading = false,
@@ -299,7 +309,9 @@ class ModDetailViewModel @AssistedInject constructor(
         val instance = s.instance ?: return
         if (s.dataPackTargets != null && s.dataPackTarget == null) return
         val into = s.dataPackTarget?.let(DataPackTargets::folder)
-        val meta = (s.selected ?: return).let { it.copy(projectTitle = s.project?.title, iconUrl = it.iconUrl ?: s.project?.iconUrl) }
+        val meta = (s.selected ?: return).let {
+            it.copy(projectTitle = s.project?.title, iconUrl = it.iconUrl ?: s.project?.iconUrl, projectType = it.projectType ?: type)
+        }
         job = viewModelScope.launch {
             try {
                 _state.update { it.copy(step = InstallStep.DOWNLOADING, blocked = false, installFailed = false) }
@@ -342,6 +354,9 @@ class ModDetailViewModel @AssistedInject constructor(
                                     _state.update { it.copy(installedFile = meta.fileName ?: file.name, installedUnchecked = false, alsoInstalls = emptyList()) }
                                 } else {
                                     val done = withContext(NonCancellable) { installer.install(file, meta, instance, scan, enabled = !scan.isControllerMod) }
+                                    if (meta.projectType == ProjectType.RESOURCEPACK && paths != null) {
+                                        withContext(NonCancellable + io) { ResourcePacks.enableAdded(paths, instance, done.fileName) }
+                                    }
                                     mod = done
                                     cached = null
                                     _state.update { it.copy(installedFile = done.fileName, installedUnchecked = false, alsoInstalls = emptyList()) }
@@ -483,6 +498,7 @@ class ModDetailViewModel @AssistedInject constructor(
         job?.cancel()
         cached?.delete()
         cached = null
+        _state.update { it.copy(blocked = false, step = null, stepTitle = null) }
     }
 
     private var removing: Job? = null
@@ -503,6 +519,20 @@ class ModDetailViewModel @AssistedInject constructor(
                         }
                         target != null && dataPackTargets != null ->
                             withContext(io) { PackFiles.fileOf(dataPackTargets.dir(instance.id, target), file)?.delete() ?: true }
+                        (type ?: _state.value.selected?.projectType).let { it == ProjectType.RESOURCEPACK || it == ProjectType.SHADER } && paths != null -> {
+                            val folder = if ((type ?: _state.value.selected?.projectType) == ProjectType.RESOURCEPACK) {
+                                ContentKind.RESOURCE_PACKS.folder
+                            } else {
+                                ContentKind.SHADER_PACKS.folder
+                            }
+                            val packFile = withContext(io) { PackFiles.fileOf(File(paths.gameDir(instance.id), folder), file) }
+                            if (packFile != null) {
+                                withContext(io) { packFile.deleteRecursively() }
+                            } else {
+                                installer.remove(instance, file)
+                                true
+                            }
+                        }
                         else -> {
                             installer.remove(instance, file)
                             true

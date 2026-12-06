@@ -1,6 +1,8 @@
 package com.phonelauncher.app.ui.browse
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Public
@@ -23,6 +25,7 @@ import com.phonelauncher.app.ui.components.ExpressiveMenu
 import com.phonelauncher.app.ui.components.GroupHeader
 import com.phonelauncher.app.ui.components.MenuEntry
 import com.phonelauncher.app.ui.components.Seg
+import com.phonelauncher.app.ui.components.SegmentGap
 import com.phonelauncher.app.ui.components.SegmentedRow
 import com.phonelauncher.app.ui.components.Space
 
@@ -35,49 +38,51 @@ fun DataPackTargetRow(
     header: String = stringResource(R.string.datapack_install_into),
     onOpen: () -> Unit = {},
 ) {
-    GroupHeader(header)
-    if (targets.isEmpty()) {
-        Text(
-            stringResource(R.string.datapack_no_world),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(vertical = Space.s),
-        )
-        return
-    }
-    var open by remember { mutableStateOf(false) }
-    val many = targets.size > 1
-    val folders = targets.count { it is DataPackTarget.AllWorlds } > 1
-    Box {
-        SegmentedRow(
-            seg = Seg(0, 1),
-            headline = { Text(chosen?.let { title(it, folders) }.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            supporting = chosen?.let { { Text(body(it), maxLines = 2, overflow = TextOverflow.Ellipsis) } },
-            leading = { Icon(if (chosen is DataPackTarget.AllWorlds) Icons.Filled.Public else Icons.Filled.Terrain, null) },
-            trailing = if (many) {
-                { Icon(Icons.Filled.UnfoldMore, null) }
-            } else {
-                null
-            },
-            onClick = if (many) {
-                {
-                    onOpen()
-                    open = true
-                }
-            } else {
-                null
-            },
-        )
-        ExpressiveMenu(
-            expanded = open,
-            onDismissRequest = { open = false },
-            entries = targets.map { t ->
-                MenuEntry(title(t, folders), selected = t == chosen) {
-                    open = false
-                    onChoose(t)
-                }
-            },
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
+        GroupHeader(header)
+        if (targets.isEmpty()) {
+            Text(
+                stringResource(R.string.datapack_no_world),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(vertical = Space.s),
+            )
+            return@Column
+        }
+        var open by remember { mutableStateOf(false) }
+        val many = targets.size > 1
+        val folders = targets.count { it is DataPackTarget.AllWorlds } > 1
+        Box {
+            SegmentedRow(
+                seg = Seg(0, 1),
+                headline = { Text(chosen?.let { title(it, folders) }.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                supporting = chosen?.let { { Text(body(it), maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+                leading = { Icon(if (chosen is DataPackTarget.AllWorlds) Icons.Filled.Public else Icons.Filled.Terrain, null) },
+                trailing = if (many) {
+                    { Icon(Icons.Filled.UnfoldMore, null) }
+                } else {
+                    null
+                },
+                onClick = if (many) {
+                    {
+                        onOpen()
+                        open = true
+                    }
+                } else {
+                    null
+                },
+            )
+            ExpressiveMenu(
+                expanded = open,
+                onDismissRequest = { open = false },
+                entries = targets.map { t ->
+                    MenuEntry(title(t, folders), selected = t == chosen) {
+                        open = false
+                        onChoose(t)
+                    }
+                },
+            )
+        }
     }
 }
 

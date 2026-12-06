@@ -121,6 +121,7 @@ import com.phonelauncher.app.ui.components.IconPlace
 import com.phonelauncher.app.ui.components.IconToggle
 import com.phonelauncher.app.ui.components.InlineIcon
 import com.phonelauncher.app.ui.components.MainButton
+import com.phonelauncher.app.ui.components.RowButton
 import com.phonelauncher.app.ui.components.SecondaryButton
 import com.phonelauncher.app.ui.components.Space
 import com.phonelauncher.app.ui.components.rememberHideAndRun
@@ -475,7 +476,7 @@ private fun Results(state: BrowseUiState, actions: BrowseActions, modifier: Modi
             listState.scrollToItem(0)
         }
     }
-    if (state.canLoadMore) {
+    if (state.canLoadMore && !state.moreFailed) {
         // Keyed on the count too, so a page that still fits on screen asks for the next one.
         LaunchedEffect(listState, state.all.size) {
             snapshotFlow { listState.layoutInfo.let { it.totalItemsCount > 0 && (it.visibleItemsInfo.lastOrNull()?.index ?: 0) >= it.totalItemsCount - LOAD_MORE_AHEAD } }
@@ -538,6 +539,14 @@ private fun Results(state: BrowseUiState, actions: BrowseActions, modifier: Modi
                     if (state.loadingMore) {
                         item(key = "loading-more") {
                             Box(Modifier.fillMaxWidth().padding(Space.s), contentAlignment = Alignment.Center) { LoadingIndicator(Modifier.size(Scale.RowIcon)) }
+                        }
+                    } else if (state.moreFailed) {
+                        item(key = "more-failed") {
+                            SegmentedRow(
+                                seg = Seg.Single,
+                                title = stringResource(R.string.browse_error),
+                                trailing = { RowButton(stringResource(R.string.try_again), actions.onLoadMore) },
+                            )
                         }
                     }
                 }

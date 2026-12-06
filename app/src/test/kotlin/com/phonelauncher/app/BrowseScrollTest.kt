@@ -132,4 +132,19 @@ class BrowseScrollTest {
         uiState = uiState.copy(categories = emptyList(), categoriesLoading = false)
         compose.onNodeWithText("Categories").assertDoesNotExist()
     }
+
+    @Test fun failedLoadMoreShowsRetryRowThatCallsLoadMore() {
+        var retries = 0
+        var uiState by mutableStateOf(BrowseUiState(loading = false, all = mods, canLoadMore = true, moreFailed = true))
+        compose.setContent {
+            LauncherTheme(dynamicColor = false, reduceMotion = true) {
+                BrowseScreen(uiState, BrowseActions(onBack = {}, onOpen = {}, onLoadMore = { retries++ }))
+            }
+        }
+        scrollTo("Try again")
+        compose.onNodeWithText("Couldn't search. Check your internet.").assertIsDisplayed()
+        org.junit.Assert.assertEquals(0, retries)
+        compose.onNodeWithText("Try again").assertIsDisplayed().performClick()
+        org.junit.Assert.assertEquals(1, retries)
+    }
 }

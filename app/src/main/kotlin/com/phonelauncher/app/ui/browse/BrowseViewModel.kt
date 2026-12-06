@@ -15,6 +15,7 @@ import com.phonelauncher.app.domain.dependenciesFirst
 import com.phonelauncher.app.domain.RequiredMods
 import com.phonelauncher.app.domain.toMetadata
 import com.phonelauncher.core.model.CompatChecker
+import com.phonelauncher.core.model.CompatContext
 import com.phonelauncher.core.model.CompatVerdict
 import com.phonelauncher.core.model.ContentCategory
 import com.phonelauncher.core.model.Instance
@@ -104,6 +105,7 @@ data class BrowseUiState(
     /** The search has results past the ones listed. */
     val canLoadMore: Boolean = false,
     val loadingMore: Boolean = false,
+    val moreFailed: Boolean = false,
     /** Where chosen data packs can go; null until loaded, and for other types. */
     val dataPackTargets: List<DataPackTarget>? = null,
     val dataPackTarget: DataPackTarget? = null,
@@ -166,6 +168,7 @@ class BrowseViewModel @AssistedInject constructor(
     private val retry = MutableStateFlow(0)
     private var reviewJob: Job? = null
     private var moreJob: Job? = null
+    private var refreshJob: Job? = null
 
     /** The search the list shows, and the offset of its next page: hits returned so far, before duplicates are dropped. */
     private var shown: ModSearchQuery? = null
@@ -186,9 +189,7 @@ class BrowseViewModel @AssistedInject constructor(
                     val running = _state.value.batch?.finished == false
                     _state.update { it.copy(batch = batch) }
                     if (running && batch?.finished != false) {
-                        hitVerdicts.clear()
-                        verdicts.clear()
-                        retry.value++
+                        refreshInstalled(clearCaches = true)
                     }
                 }
             }
@@ -245,12 +246,17 @@ class BrowseViewModel @AssistedInject constructor(
         retry.value++
     }
 
-    /** Updates installed badges for listed results after returning from a detail page without resetting scroll. */
-    fun refreshInstalled() {
+    /** Updates installed badges and verdicts for listed results without resetting scroll or paging. */
+    fun refreshInstalled(clearCaches: Boolean = false) {
+        if (clearCaches) {
+            hitVerdicts.clear()
+            verdicts.clear()
+        }
         val id = instanceId ?: return
         val s = _state.value
         if (s.all.isEmpty()) return
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             val instance = instances.get(id) ?: return@launch
             val ctx = contexts.forInstance(instance)
             val installed = if (type == ProjectType.MOD) {
@@ -264,9 +270,18 @@ class BrowseViewModel @AssistedInject constructor(
                 hitVerdicts.clear()
                 verdicts.clear()
             }
+            val listed = _state.value.takeIf { it.source == s.source }?.all ?: return@launch
+            val refreshed = verdictsFor(sources.of(s.source), listed.map { it.project }, ctx)
             _state.update { st ->
                 if (st.source != s.source) st
-                else st.copy(all = st.all.map { item -> item.copy(installed = item.project.projectId in installed) })
+                else st.copy(
+                    all = st.all.map { item ->
+                        item.copy(
+                            verdict = refreshed[hitKey(item.project)] ?: item.verdict,
+                            installed = item.project.projectId in installed,
+                        )
+                    },
+                )
             }
         }
     }
@@ -427,8 +442,9 @@ class BrowseViewModel @AssistedInject constructor(
 
     private suspend fun search(text: String) {
         moreJob?.cancel()
+        refreshJob?.cancel()
         val instance = instanceId?.let { instances.get(it) ?: return }
-        _state.update { it.copy(loading = true, error = false, busyMinutes = null, loadingMore = false) }
+        _state.update { it.copy(loading = true, error = false, busyMinutes = null, loadingMore = false, moreFailed = false) }
         try {
             val s = _state.value
             val query = ModSearchQuery(
@@ -461,7 +477,7 @@ class BrowseViewModel @AssistedInject constructor(
         val query = shown ?: return
         if (!s.canLoadMore || s.loading || moreJob?.isActive == true) return
         moreJob = viewModelScope.launch {
-            _state.update { it.copy(loadingMore = true) }
+            _state.update { it.copy(loadingMore = true, moreFailed = false) }
             try {
                 val repo = sources.of(s.source)
                 // A page of results already listed adds no rows, so nothing on screen would ask for the next one.
@@ -477,13 +493,13 @@ class BrowseViewModel @AssistedInject constructor(
                         val listed = st.all.map { it.project.projectId }.toSet()
                         val added = items.filter { it.project.projectId !in listed }.distinctBy { it.project.projectId }
                         addedAny = added.isNotEmpty()
-                        st.copy(all = st.all + added, loadingMore = more && !addedAny, canLoadMore = more)
+                        st.copy(all = st.all + added, loadingMore = more && !addedAny, canLoadMore = more, moreFailed = false)
                     }
                 } while (more && !addedAny)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(loadingMore = false, canLoadMore = false) }
+                if (shown === query) _state.update { it.copy(loadingMore = false, moreFailed = true) }
             }
         }
     }
@@ -507,9 +523,14 @@ class BrowseViewModel @AssistedInject constructor(
             hitVerdicts.clear()
             verdicts.clear()
         }
-        val cached = HashMap<String, CompatVerdict>(page.hits.size)
+        val cached = verdictsFor(repo, page.hits, ctx)
+        return page.hits.map { p -> BrowseItem(p, cached[hitKey(p)] ?: CompatVerdict.UNKNOWN, p.projectId in installed) }
+    }
+
+    private suspend fun verdictsFor(repo: ModRepository, projects: List<ModProject>, ctx: CompatContext): Map<String, CompatVerdict> {
+        val cached = HashMap<String, CompatVerdict>(projects.size)
         val missing = mutableListOf<ModProject>()
-        for (p in page.hits) {
+        for (p in projects) {
             val v = hitVerdicts[hitKey(p)]
             if (v != null) cached[hitKey(p)] = v else missing.add(p)
         }
@@ -521,7 +542,7 @@ class BrowseViewModel @AssistedInject constructor(
                 hitVerdicts[k] = v
             }
         }
-        return page.hits.map { p -> BrowseItem(p, cached[hitKey(p)] ?: CompatVerdict.UNKNOWN, p.projectId in installed) }
+        return cached
     }
 
     private fun hitKey(p: ModProject) = "${p.source}:${p.projectId}"
