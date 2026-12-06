@@ -184,4 +184,13 @@ class AtlauncherImportTest {
         val last = inspect(packFile("""{"minecraft":"1.18.2","mods":[${mod("Evil", "../evil.jar", md5 = "0".repeat(32))}]}"""))
         assertTrue("$last", last is ModpackInspection.Failed)
     }
+
+    @Test
+    fun configZipsWithWindowsSeparatorsAreWrittenWithForwardSlashes() {
+        val configs = zipOf(File(tmp.root, "configs.zip"), listOf("config\\x.cfg" to "x=1".toByteArray(), "config\\" to ByteArray(0)))
+        val target = File(tmp.root, "pack.zip")
+        AtlauncherFormat.write(target, "{}".toByteArray(), configs, emptyList())
+        val names = java.util.zip.ZipFile(target).use { z -> z.entries().toList().map { it.name } }
+        assertEquals(listOf(AtlauncherFormat.PACK_JSON, AtlauncherFormat.OVERRIDES + "config/x.cfg"), names)
+    }
 }

@@ -93,19 +93,25 @@ internal object TechnicFormat {
 
     /**
      * Puts a Solder build's mod zips together into one Technic zip. The Technic launcher unpacks them in order over each
-     * other, so for a path in several zips the last one wins.
+     * other, so for a path in several zips the last one wins. Windows `\` separators are written as `/`.
      */
     fun merge(target: File, zips: List<File>) {
         val owner = HashMap<String, Int>()
         zips.forEachIndexed { i, zip ->
-            ZipFile(zip).use { z -> for (e in z.entries()) if (!e.isDirectory && !isZipJunk(e.name)) owner[SafePaths.relative(e.name, "Technic file path")] = i }
+            ZipFile(zip).use { z ->
+                for (e in z.entries()) {
+                    val name = e.name.replace('\\', '/')
+                    if (!e.isDirectory && !name.endsWith('/') && !isZipJunk(name)) owner[SafePaths.relative(name, "Technic file path")] = i
+                }
+            }
         }
         ZipOutputStream(target.outputStream().buffered()).use { out ->
             zips.forEachIndexed { i, zip ->
                 ZipFile(zip).use { z ->
                     for (e in z.entries()) {
-                        if (e.isDirectory || owner[e.name] != i) continue
-                        out.putNextEntry(ZipEntry(e.name))
+                        val name = e.name.replace('\\', '/')
+                        if (e.isDirectory || name.endsWith('/') || owner[name] != i) continue
+                        out.putNextEntry(ZipEntry(name))
                         z.getInputStream(e).use { it.copyTo(out) }
                         out.closeEntry()
                     }

@@ -55,9 +55,10 @@ internal class MissingFromPack(private val api: ModrinthApi, private val allowed
         return byProject.map { (id, names) -> Need(id, names.toList()) }
     }
 
-    /** The newest version built for this game and loader, as a plan entry; null when Modrinth has none the launcher can download. */
+    /** The newest version built for this game and a loader whose mods it runs, as a plan entry; null when Modrinth has none the launcher can download. */
     suspend fun resolve(need: Need, minecraft: String, loader: Loader, taken: Set<String>): ModpackEntry? {
-        val versions = quietly { api.projectVersions(need.projectId, listOf(minecraft), listOf(loader.name.lowercase())) } ?: return null
+        val loaders = ModrinthRepository.loaderNames(loader, minecraft) ?: listOf(loader.name.lowercase())
+        val versions = quietly { api.projectVersions(need.projectId, listOf(minecraft), loaders) } ?: return null
         val version = versions.filter { it.versionType == "release" }.ifEmpty { versions }.maxByOrNull { it.datePublished.orEmpty() } ?: return null
         val file = version.files.firstOrNull { it.primary } ?: version.files.firstOrNull() ?: return null
         val sha1 = file.hashes["sha1"]?.lowercase()

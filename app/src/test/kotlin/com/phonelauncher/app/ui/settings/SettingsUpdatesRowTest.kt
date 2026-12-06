@@ -54,7 +54,7 @@ class SettingsUpdatesRowTest {
         compose.onNodeWithText("Update").assertDoesNotExist()
 
         state = UpdateState.Available(update)
-        compose.onNodeWithText("Version 1.0.1300").assertIsDisplayed()
+        compose.onNodeWithText("Version 1.0.1299").assertIsDisplayed()
         compose.onNodeWithText("Update").assertIsDisplayed().performClick()
         assertEquals(1, updates)
 

@@ -18,7 +18,7 @@ data class MinecraftVersion(val parts: List<Int>, val qualifier: String?) : Comp
             qualifier == other.qualifier -> 0
             qualifier == null -> 1
             other.qualifier == null -> -1
-            else -> qualifier.compareTo(other.qualifier)
+            else -> compareQualifiers(qualifier, other.qualifier)
         }
     }
 
@@ -26,6 +26,33 @@ data class MinecraftVersion(val parts: List<Int>, val qualifier: String?) : Comp
 
     companion object {
         private val RELEASE = Regex("""^(\d+(?:\.\d+)+)(?:[-\s_](.+))?$""")
+        private val TRAILING_NUMBER = Regex("""(\d+)$""")
+
+        /** Snapshots, then pre-releases, then release candidates; other words sort first. Same kinds compare by their number. */
+        private fun compareQualifiers(a: String, b: String): Int {
+            val qa = a.lowercase()
+            val qb = b.lowercase()
+            kindOf(qa).compareTo(kindOf(qb)).let { if (it != 0) return it }
+            val na = TRAILING_NUMBER.find(qa)
+            val nb = TRAILING_NUMBER.find(qb)
+            val stemA = na?.let { qa.substring(0, it.range.first) } ?: qa
+            val stemB = nb?.let { qb.substring(0, it.range.first) } ?: qb
+            if (kindOf(qa) == OTHER) stemA.compareTo(stemB).let { if (it != 0) return it }
+            val numA = na?.value?.trimStart('0')?.ifEmpty { "0" }.orEmpty()
+            val numB = nb?.value?.trimStart('0')?.ifEmpty { "0" }.orEmpty()
+            numA.length.compareTo(numB.length).let { if (it != 0) return it }
+            numA.compareTo(numB).let { if (it != 0) return it }
+            return a.compareTo(b)
+        }
+
+        private const val OTHER = 0
+
+        private fun kindOf(q: String): Int = when {
+            q.startsWith("snapshot") -> 1
+            q.startsWith("pre") -> 2
+            q.startsWith("rc") -> 3
+            else -> OTHER
+        }
 
         fun parseOrNull(id: String): MinecraftVersion? {
             val m = RELEASE.matchEntire(id.trim()) ?: return null
