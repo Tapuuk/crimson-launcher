@@ -36,11 +36,11 @@ class BrowserSignInTest {
         val browser = BrowserSignIn(accounts, scope)
         browser.complete("app://auth?code=a&state=s")
         scope.advanceUntilIdle()
-        assertEquals(BrowserSignIn.State.Done, browser.state.value)
+        assertEquals(BrowserSignIn.State.Done(BrowserSignIn.COLD_START), browser.state.value)
 
         browser.complete("app://auth?code=a&state=s")
         scope.advanceUntilIdle()
-        assertEquals(BrowserSignIn.State.Done, browser.state.value)
+        assertEquals(BrowserSignIn.State.Done(BrowserSignIn.COLD_START), browser.state.value)
         assertEquals(1, accounts.calls)
 
         browser.expect()

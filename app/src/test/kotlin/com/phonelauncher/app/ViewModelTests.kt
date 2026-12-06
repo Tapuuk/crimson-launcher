@@ -652,9 +652,11 @@ class ViewModelTests {
         val vm = FirstRunViewModel(w.accounts, w.profiler, w.autoSetup, w.heap, w.settings, w.browserSignIn, w.firstRunProgress, dispatcher)
         advanceUntilIdle()
         var done = 0
-        vm.finish { done++ }
-        vm.finish { done++ }
+        val screen = launch { vm.finished.collect { done++ } }
+        vm.finish()
+        vm.finish()
         advanceUntilIdle()
+        screen.cancel()
         assertEquals(1, done)
         assertTrue(w.settings.settings.first().firstRunDone)
     }
