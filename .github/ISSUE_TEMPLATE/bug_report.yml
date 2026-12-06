@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a crash or unexpected behavior
+labels:
+  - bug
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: Write a short description of the problem.
+    validations:
+      required: true
+  - type: input
+    id: launcher_version
+    attributes:
+      label: Launcher version
+      placeholder: "1.0.123"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Android version, device, and GPU
+      placeholder: "Android 15, Pixel 8, Mali-G715"
+    validations:
+      required: true
+  - type: input
+    id: minecraft_info
+    attributes:
+      label: Minecraft version and mod loader
+      description: Optional. Include the game version and loader if the bug happens in-game.
+      placeholder: "1.21.4, Fabric 0.16.10"
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open...
+        2. Tap...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs actual behavior
+      description: State what you expected to happen and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Crash log or diagnostics export
+      description: Paste the crash log or attach a diagnostics export if you have one.
+    validations:
+      required: false

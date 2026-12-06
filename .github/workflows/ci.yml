@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    name: Build, test and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      # Full history: versionCode is the commit count of HEAD.
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-android-env
+        with:
+          gradle-cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Gate
+        run: >-
+          ./gradlew --no-daemon --stacktrace --continue
+          testDebugUnitTest :core:model:test assembleDebug :app:compileDebugAndroidTestKotlin
+          lintDebug assembleRelease -PdebugSignedRelease=true
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload lint reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: |
+            **/build/reports/lint-results-*.html
+            **/build/reports/lint-results-*.xml
+            **/build/reports/lint-results-*.sarif
+          if-no-files-found: ignore
+          retention-days: 14
