@@ -875,7 +875,8 @@
     <string name="browser_dl_skip">スキップ</string>
     <string name="browser_dl_hint">ダウンロードは自動で始まります。始まらない場合はページのダウンロードボタンをタップしてください。</string>
     <string name="browser_dl_fetching">ダウンロード中</string>
-    <string name="browser_dl_watching">ファイルを取得できませんでした。別のブラウザで保存してください。ランチャーが10分間「ダウンロード」フォルダから取り込みます。</string>
+    <string name="browser_dl_pick_hint">ファイルを取得できませんでした。別のブラウザで保存してから、ここで選択してください。</string>
+    <string name="browser_dl_pick">ファイルを選択</string>
     <string name="browser_dl_checking">パックを再確認中</string>
     <string name="browser_dl_mismatch">パックで指定されたファイル（%1$s）ではありません: %2$s。削除しました。</string>
     <string name="browser_dl_failed">ダウンロードに失敗しました: %1$s</string>

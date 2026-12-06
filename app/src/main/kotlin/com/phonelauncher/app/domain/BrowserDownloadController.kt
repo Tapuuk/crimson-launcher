@@ -1,5 +1,6 @@
 package com.phonelauncher.app.domain
 
+import com.phonelauncher.app.launch.ContentEdits
 import com.phonelauncher.core.model.InstanceRepository
 import com.phonelauncher.core.model.IoDispatcher
 import com.phonelauncher.core.model.LauncherPaths
@@ -15,7 +16,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.UUID
 import javax.inject.Inject
 
@@ -36,7 +37,11 @@ sealed interface BrowserProblem {
     data class Failed(val message: String?) : BrowserProblem
 }
 
-enum class BrowserPhase { PAGE, FETCHING, WATCHING, CHECKING }
+/** [PICK]: the launcher couldn't fetch the file, so the player saves it in another browser and picks it. */
+enum class BrowserPhase { PAGE, FETCHING, PICK, CHECKING }
+
+/** A file the player picked: its shown name and a way to read it, both called off the main thread. Null from [open] when it can't be read. */
+class PickedFile(val name: () -> String?, val open: () -> InputStream?)
 
 /** The in-app browser's progress through [files]: [index] is the one on screen. */
 data class BrowserRun(
@@ -58,7 +63,8 @@ data class BrowserOutcome(val fetched: Set<String>, val report: ScanReport?)
 /**
  * Takes a list of browser-only pack files one by one: the page of each loads in the WebView, whatever download it catches is fetched
  * with the WebView's cookies and user agent, checked against the pack's hash or name, put in the instance, and the next file follows.
- * When the launcher can't fetch it, it also watches the public Downloads folder for ten minutes for the file saved from another browser.
+ * When the launcher can't fetch it, the player saves it in another browser and picks it, and the same check applies.
+ * The install scan at the end runs with the instance locked, so Play waits for it.
  */
 class BrowserDownloadController internal constructor(
     private val fetch: suspend (BrowserRequest, File, (Long, Long?) -> Unit) -> BrowserFetched,
@@ -67,6 +73,7 @@ class BrowserDownloadController internal constructor(
     private val instances: InstanceRepository,
     private val rescan: suspend (Instance, ModpackPlan, Set<String>) -> ScanReport,
     private val io: CoroutineDispatcher,
+    private val lock: suspend (String, suspend () -> ScanReport?) -> ScanReport?,
 ) {
     @Inject constructor(
         fetcher: BrowserFetcher,
@@ -75,15 +82,14 @@ class BrowserDownloadController internal constructor(
         instances: InstanceRepository,
         scan: InstallScan,
         @IoDispatcher io: CoroutineDispatcher,
-    ) : this({ request, into, progress -> fetcher.fetch(request, into, onProgress = progress) }, installer, paths, instances, { i, p, s -> scan.run(i, p, s) }, io)
+        edits: ContentEdits,
+    ) : this(
+        { request, into, progress -> fetcher.fetch(request, into, onProgress = progress) }, installer, paths, instances,
+        { i, p, s -> scan.run(i, p, s) }, io, { id, block -> edits.install(id, block) },
+    )
 
     private val _run = MutableStateFlow<BrowserRun?>(null)
     val run: StateFlow<BrowserRun?> = _run.asStateFlow()
-
-    /** The public Downloads folder; replaced in tests. */
-    var downloadsDir: () -> File = { android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS) }
-    var watchPollMs = 3_000L
-    var watchMs = DownloadsMatch.WATCH_MS
 
     private var scope: CoroutineScope? = null
     private var plan: ModpackPlan? = null
@@ -91,7 +97,6 @@ class BrowserDownloadController internal constructor(
     private var onFinished: (BrowserOutcome) -> Unit = {}
     private val fetched = LinkedHashSet<String>()
     private var job: Job? = null
-    private var watch: Job? = null
 
     fun start(scope: CoroutineScope, instanceId: String, plan: ModpackPlan, skipped: Set<String>, files: List<BrowserFile>, onFinished: (BrowserOutcome) -> Unit) {
         if (files.isEmpty()) return
@@ -107,7 +112,6 @@ class BrowserDownloadController internal constructor(
     /** The page leaves the run where it is; what was fetched stays in the instance. */
     fun stop() {
         job?.cancel()
-        watch?.cancel()
         _run.value = null
     }
 
@@ -115,12 +119,11 @@ class BrowserDownloadController internal constructor(
         val run = _run.value ?: return
         if (run.phase == BrowserPhase.CHECKING) return
         job?.cancel()
-        watch?.cancel()
         advance(run)
     }
 
     fun retry() {
-        watch?.cancel()
+        job?.cancel()
         _run.update { it?.copy(problem = null, phase = BrowserPhase.PAGE, progress = null, reload = it.reload + 1) }
     }
 
@@ -139,8 +142,7 @@ class BrowserDownloadController internal constructor(
                         File(cache, safeName(file.fileName)),
                     ) { done, total -> _run.update { r -> if (r?.index == run.index) r.copy(progress = total?.let { done / it.toFloat() }) else r } }
                 } catch (e: IOException) {
-                    _run.update { r -> if (r?.index == run.index) r.copy(problem = BrowserProblem.Failed(e.message), phase = BrowserPhase.WATCHING, progress = null) else r }
-                    watchDownloads(run, file)
+                    _run.update { r -> if (r?.index == run.index) r.copy(problem = null, phase = BrowserPhase.PICK, progress = null) else r }
                     return@launch
                 }
                 val offered = listOfNotNull(com.phonelauncher.core.net.dispositionNameOf(caught.contentDisposition)) + got.offeredNames
@@ -151,17 +153,51 @@ class BrowserDownloadController internal constructor(
         }
     }
 
-    private suspend fun placeOrFail(run: BrowserRun, file: BrowserFile, downloaded: File, offered: List<String>): Boolean = try {
-        place(run, file, downloaded, offered)
-        true
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        setProblem(run, BrowserProblem.Failed(e.message))
-        false
+    /**
+     * Takes the file the player picked after saving it in another browser. A null [picked] is a cancelled picker and changes nothing.
+     * A copy saved twice, `name (1).jar`, counts as the pack's name.
+     */
+    fun onPicked(picked: PickedFile?) {
+        picked ?: return
+        val run = _run.value ?: return
+        val file = run.current ?: return
+        if (run.phase != BrowserPhase.PICK) return
+        _run.value = run.copy(phase = BrowserPhase.FETCHING, progress = null, problem = null)
+        job = scope?.launch {
+            val cache = File(paths.cacheDir, "browser/${UUID.randomUUID()}").apply { withContext(io) { mkdirs() } }
+            val copy = File(cache, safeName(file.fileName))
+            try {
+                val name = try {
+                    withContext(io) {
+                        val input = picked.open() ?: throw IOException("The file can't be read")
+                        input.use { from -> copy.outputStream().use { from.copyTo(it) } }
+                        runCatching { picked.name() }.getOrNull()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    setProblem(run, BrowserProblem.Failed(e.message), BrowserPhase.PICK)
+                    return@launch
+                }
+                val offered = listOfNotNull(name?.let { if (BrowserCheck.savedCopyOf(it, file.fileName)) file.fileName else it })
+                placeOrFail(run, file, copy, offered, BrowserPhase.PICK)
+            } finally {
+                withContext(NonCancellable + io) { cache.deleteRecursively() }
+            }
+        }
     }
 
-    private suspend fun place(run: BrowserRun, file: BrowserFile, downloaded: File, offered: List<String>) {
+    private suspend fun placeOrFail(run: BrowserRun, file: BrowserFile, downloaded: File, offered: List<String>, retryPhase: BrowserPhase = BrowserPhase.PAGE) {
+        try {
+            place(run, file, downloaded, offered, retryPhase)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            setProblem(run, BrowserProblem.Failed(e.message), retryPhase)
+        }
+    }
+
+    private suspend fun place(run: BrowserRun, file: BrowserFile, downloaded: File, offered: List<String>, retryPhase: BrowserPhase) {
         val check = withContext(io) { BrowserCheck.verify(downloaded, file, offered) }
         when (check) {
             is FileCheck.Ok -> {
@@ -184,45 +220,17 @@ class BrowserDownloadController internal constructor(
             }
             is FileCheck.HashMismatch -> {
                 withContext(io) { downloaded.delete() }
-                setProblem(run, BrowserProblem.Mismatch(file.fileName, "${check.algorithm} ${check.actual}, the pack says ${check.expected}"))
+                setProblem(run, BrowserProblem.Mismatch(file.fileName, "${check.algorithm} ${check.actual}, the pack says ${check.expected}"), retryPhase)
             }
             is FileCheck.NameMismatch -> {
                 withContext(io) { downloaded.delete() }
-                setProblem(run, BrowserProblem.Mismatch(file.fileName, check.offered.firstOrNull() ?: "no name"))
+                setProblem(run, BrowserProblem.Mismatch(file.fileName, check.offered.firstOrNull() ?: "no name"), retryPhase)
             }
         }
     }
 
-    private fun setProblem(run: BrowserRun, problem: BrowserProblem) =
-        _run.update { r -> if (r?.index == run.index) r.copy(problem = problem, phase = BrowserPhase.PAGE, progress = null) else r }
-
-    private fun watchDownloads(run: BrowserRun, file: BrowserFile) {
-        val since = System.currentTimeMillis()
-        watch?.cancel()
-        watch = scope?.launch {
-            val deadline = since + watchMs
-            while (System.currentTimeMillis() < deadline) {
-                delay(watchPollMs)
-                val found = withContext(io) { DownloadsMatch.find(downloadsDir().listFiles().orEmpty().toList(), file, since) } ?: continue
-                val cache = File(paths.cacheDir, "browser/${UUID.randomUUID()}").apply { withContext(io) { mkdirs() } }
-                val copy = File(cache, safeName(file.fileName))
-                try {
-                    val copied = try {
-                        withContext(io) { found.copyTo(copy, overwrite = true) }
-                        true
-                    } catch (e: IOException) {
-                        setProblem(run, BrowserProblem.Failed(e.message))
-                        false
-                    }
-                    if (copied && placeOrFail(run, file, copy, listOf(found.name, file.fileName)) && file.path in fetched) withContext(io) { found.delete() }
-                    return@launch
-                } finally {
-                    withContext(NonCancellable + io) { cache.deleteRecursively() }
-                }
-            }
-            _run.update { r -> if (r?.index == run.index) r.copy(phase = BrowserPhase.PAGE) else r }
-        }
-    }
+    private fun setProblem(run: BrowserRun, problem: BrowserProblem, phase: BrowserPhase = BrowserPhase.PAGE) =
+        _run.update { r -> if (r?.index == run.index) r.copy(problem = problem, phase = phase, progress = null) else r }
 
     private fun advance(run: BrowserRun) {
         val next = run.index + 1
@@ -233,7 +241,8 @@ class BrowserDownloadController internal constructor(
         _run.value = run.copy(phase = BrowserPhase.CHECKING, progress = null, problem = null)
         scope?.launch {
             val report = try {
-                instances.get(run.instanceId)?.let { instance -> plan?.let { rescan(instance, it, skipped) } }
+                val plan = plan
+                if (plan == null) null else lock(run.instanceId) { instances.get(run.instanceId)?.let { rescan(it, plan, skipped) } }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

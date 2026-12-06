@@ -8,7 +8,8 @@ import com.phonelauncher.app.domain.BrowserPhase
 import com.phonelauncher.app.domain.BrowserProblem
 import com.phonelauncher.app.domain.CaughtDownload
 import com.phonelauncher.app.domain.DirectFile
-import com.phonelauncher.app.domain.DownloadsMatch
+import com.phonelauncher.app.domain.BrowserOutcome
+import com.phonelauncher.app.domain.PickedFile
 import com.phonelauncher.app.domain.FileCheck
 import com.phonelauncher.app.domain.ScanReport
 import com.phonelauncher.core.model.InstalledMod
@@ -97,18 +98,11 @@ class BrowserDownloadsTest {
     }
 
     @Test
-    fun theDownloadsFolderMatchIsByHashOrByName() {
-        val since = 1_000_000L
-        val bytes = "jar".toByteArray()
-        val dir = tmp.newFolder("dl")
-        val named = File(dir, "journeymap (1).jar").apply { writeBytes(bytes); setLastModified(since + 5_000) }
-        val old = File(dir, "journeymap.jar").apply { writeBytes(bytes); setLastModified(since - 60_000) }
-        val partial = File(dir, "journeymap.jar.crdownload").apply { writeBytes(bytes); setLastModified(since + 5_000) }
-        assertEquals(named, DownloadsMatch.find(listOf(named, old, partial), file("mods/journeymap.jar"), since))
-        assertNull(DownloadsMatch.find(listOf(old), file("mods/journeymap.jar"), since))
-        val hashed = File(dir, "renamed.jar").apply { writeBytes(bytes); setLastModified(since + 1_000) }
-        assertEquals(hashed, DownloadsMatch.find(listOf(hashed), file("mods/journeymap.jar", md5 = md("MD5", bytes)), since))
-        assertNull(DownloadsMatch.find(listOf(hashed), file("mods/journeymap.jar", md5 = "0".repeat(32)), since))
+    fun aSecondSavedCopyCountsAsTheSameName() {
+        assertTrue(BrowserCheck.savedCopyOf("journeymap.jar", "journeymap.jar"))
+        assertTrue(BrowserCheck.savedCopyOf("JourneyMap (2).jar", "journeymap.jar"))
+        assertFalse(BrowserCheck.savedCopyOf("journeymap (1).zip", "journeymap.jar"))
+        assertFalse(BrowserCheck.savedCopyOf("other.jar", "journeymap.jar"))
     }
 
     private val plan = ModpackPlan("Pack", "1", "1.12.2", Loader.FORGE, null, emptyList(), 0)
@@ -121,7 +115,9 @@ class BrowserDownloadsTest {
         val offered = mutableListOf("journeymap.jar")
         var fetchFails = false
         var fetchDelay = 0L
-        val downloads: File = tmp.newFolder("downloads")
+        var locked = false
+        var busy = false
+        val lockedScans = mutableListOf<Boolean>()
     }
 
     private fun controller(rig: Rig, instance: Instance): BrowserDownloadController {
@@ -166,9 +162,14 @@ class BrowserDownloadsTest {
             instances = object : com.phonelauncher.core.model.InstanceRepository by instances {
                 override suspend fun get(id: String) = real
             },
-            rescan = { _, _, _ -> ScanReport(emptyList(), emptyList()) },
+            rescan = { _, _, _ -> rig.lockedScans += rig.locked; ScanReport(emptyList(), emptyList()) },
             io = dispatcher,
-        ).apply { downloadsDir = { rig.downloads }; watchPollMs = 10 }
+            lock = { _, block ->
+                if (rig.busy) throw com.phonelauncher.app.launch.InstanceBusyException(gameRunning = true)
+                rig.locked = true
+                try { block() } finally { rig.locked = false }
+            },
+        )
     }
 
     private fun caught() = CaughtDownload("https://cdn.example.com/journeymap.jar", "UA", "a=b", "https://example.com/jm")
@@ -235,39 +236,114 @@ class BrowserDownloadsTest {
         assertEquals(1, c.run.value?.index)
     }
 
-    @Test
-    fun aRenamedCopyInDownloadsIsTakenWhenThePackGivesNoHash() = runTest {
-        val rig = Rig(this, tmp, "jar".toByteArray()).also { it.fetchFails = true }
-        val c = controller(rig, instance)
-        var outcome: com.phonelauncher.app.domain.BrowserOutcome? = null
-        c.start(this, "i1", plan, emptySet(), listOf(file("mods/journeymap.jar"))) { outcome = it }
+    private fun picked(name: String?, bytes: ByteArray?) = PickedFile({ name }, { bytes?.inputStream() })
+
+    private fun TestScope.failedFetch(rig: Rig, c: BrowserDownloadController, files: List<BrowserFile>, onFinished: (BrowserOutcome) -> Unit = {}) {
+        rig.fetchFails = true
+        c.start(this, "i1", plan, emptySet(), files, onFinished)
         c.onCaught(caught())
-        testScheduler.advanceTimeBy(50)
-        testScheduler.runCurrent()
-        assertEquals(BrowserPhase.WATCHING, c.run.value?.phase)
-        File(rig.downloads, "journeymap (1).jar").writeBytes(rig.bytes)
         advanceUntilIdle()
-        assertEquals(1, rig.installs.size)
-        assertEquals(setOf("mods/journeymap.jar"), outcome?.fetched)
+        assertEquals(BrowserPhase.PICK, c.run.value?.phase)
     }
 
     @Test
-    fun retryStopsTheOldDownloadsWatcherSoTheFileGoesInOnce() = runTest {
-        val rig = Rig(this, tmp, "jar".toByteArray()).also { it.fetchFails = true }
+    fun aPickedFileWithTheRightHashIsInstalledAndTheRunEnds() = runTest {
+        val bytes = "jar".toByteArray()
+        val rig = Rig(this, tmp, bytes)
         val c = controller(rig, instance)
-        var finished = 0
-        c.start(this, "i1", plan, emptySet(), listOf(file("mods/journeymap.jar"))) { finished++ }
-        c.onCaught(caught())
-        testScheduler.advanceTimeBy(50)
-        testScheduler.runCurrent()
-        c.retry()
-        c.onCaught(caught())
-        testScheduler.advanceTimeBy(50)
-        testScheduler.runCurrent()
-        File(rig.downloads, "journeymap.jar").writeBytes(rig.bytes)
+        var outcome: BrowserOutcome? = null
+        failedFetch(rig, c, listOf(file("mods/journeymap.jar", sha1 = md("SHA-1", bytes)))) { outcome = it }
+        c.onPicked(picked("download.bin", bytes))
         advanceUntilIdle()
         assertEquals(1, rig.installs.size)
-        assertEquals(1, finished)
+        assertEquals(md("SHA-1", bytes), rig.installs[0].second.sha1)
+        assertEquals(setOf("mods/journeymap.jar"), outcome?.fetched)
+        assertTrue(rig.cache.walkTopDown().none { it.isFile })
+    }
+
+    @Test
+    fun aPickedSecondCopyIsTakenWhenThePackGivesNoHash() = runTest {
+        val rig = Rig(this, tmp, "jar".toByteArray())
+        val c = controller(rig, instance)
+        failedFetch(rig, c, listOf(file("mods/journeymap.jar")))
+        c.onPicked(picked("journeymap (1).jar", rig.bytes))
+        advanceUntilIdle()
+        assertEquals(1, rig.installs.size)
+    }
+
+    @Test
+    fun aPickedFileWithTheWrongHashIsRefusedAndAnotherCanBePicked() = runTest {
+        val rig = Rig(this, tmp, "jar".toByteArray())
+        val c = controller(rig, instance)
+        failedFetch(rig, c, listOf(file("mods/journeymap.jar", sha1 = md("SHA-1", "jar".toByteArray()))))
+        c.onPicked(picked("journeymap.jar", "other".toByteArray()))
+        advanceUntilIdle()
+        assertTrue(c.run.value?.problem is BrowserProblem.Mismatch)
+        assertEquals(BrowserPhase.PICK, c.run.value?.phase)
+        assertTrue(rig.installs.isEmpty())
+        assertFalse(File(rig.game, "mods").exists())
+        assertTrue(rig.cache.walkTopDown().none { it.isFile })
+        c.onPicked(picked("journeymap.jar", rig.bytes))
+        advanceUntilIdle()
+        assertEquals(1, rig.installs.size)
+    }
+
+    @Test
+    fun aCancelledPickChangesNothingAndAnUnreadableOneShowsTheError() = runTest {
+        val rig = Rig(this, tmp, "jar".toByteArray())
+        val c = controller(rig, instance)
+        failedFetch(rig, c, listOf(file("mods/journeymap.jar")))
+        c.onPicked(null)
+        advanceUntilIdle()
+        assertEquals(BrowserPhase.PICK, c.run.value?.phase)
+        assertNull(c.run.value?.problem)
+        c.onPicked(picked("journeymap.jar", null))
+        advanceUntilIdle()
+        assertTrue(c.run.value?.problem is BrowserProblem.Failed)
+        assertEquals(BrowserPhase.PICK, c.run.value?.phase)
+        c.onPicked(PickedFile({ "journeymap.jar" }, { throw java.io.FileNotFoundException("gone") }))
+        advanceUntilIdle()
+        assertEquals("gone", (c.run.value?.problem as BrowserProblem.Failed).message)
+        assertTrue(rig.installs.isEmpty())
+        assertTrue(rig.cache.walkTopDown().none { it.isFile })
+    }
+
+    @Test
+    fun aPickIsIgnoredWhileThePageCanStillCatchTheDownload() = runTest {
+        val rig = Rig(this, tmp, "jar".toByteArray())
+        val c = controller(rig, instance)
+        c.start(this, "i1", plan, emptySet(), listOf(file("mods/journeymap.jar"))) {}
+        c.onPicked(picked("journeymap.jar", rig.bytes))
+        advanceUntilIdle()
+        assertEquals(BrowserPhase.PAGE, c.run.value?.phase)
+        assertTrue(rig.installs.isEmpty())
+    }
+
+    @Test
+    fun theFinalScanRunsWithTheInstanceLocked() = runTest {
+        val rig = Rig(this, tmp, "jar".toByteArray())
+        val c = controller(rig, instance)
+        var outcome: BrowserOutcome? = null
+        c.start(this, "i1", plan, emptySet(), listOf(file("mods/journeymap.jar"))) { outcome = it }
+        c.onCaught(caught())
+        advanceUntilIdle()
+        assertEquals(listOf(true), rig.lockedScans)
+        assertFalse(rig.locked)
+        assertTrue(outcome?.report != null)
+    }
+
+    @Test
+    fun theFinalScanIsLeftOutWhileTheGameRuns() = runTest {
+        val rig = Rig(this, tmp, "jar".toByteArray()).also { it.busy = true }
+        val c = controller(rig, instance)
+        var outcome: BrowserOutcome? = null
+        c.start(this, "i1", plan, emptySet(), listOf(file("mods/journeymap.jar"))) { outcome = it }
+        c.onCaught(caught())
+        advanceUntilIdle()
+        assertTrue(rig.lockedScans.isEmpty())
+        assertEquals(setOf("mods/journeymap.jar"), outcome?.fetched)
+        assertNull(outcome?.report)
+        assertNull(c.run.value)
     }
 
     @Test
@@ -318,4 +394,5 @@ fun idleBrowser(w: FakeWorld) = BrowserDownloadController(
     instances = w.instances,
     rescan = { _, _, _ -> ScanReport(emptyList(), emptyList()) },
     io = kotlinx.coroutines.Dispatchers.Unconfined,
+    lock = { id, block -> w.edits.install(id, block) },
 )

@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.FocusEventModifierNode
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusRequesterModifierNode
 import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.requestFocus
@@ -52,6 +53,7 @@ import androidx.compose.ui.node.ObserverModifierNode
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -342,6 +344,26 @@ internal val LocalFocusScreen = staticCompositionLocalOf<FocusScreenState?> { nu
 
 /** False inside a [FocusScreen] that is animating away, so its Start action and L1 and R1 tabs stop listening. */
 internal val LocalFocusScreenActive = compositionLocalOf { true }
+
+/**
+ * A page with another drawn over it. While [covered], controller and keyboard focus can't move into it, focus already in it
+ * is let go, and its Start action and L1 and R1 tabs stop listening.
+ */
+@Composable
+fun CoveredPage(covered: Boolean, content: @Composable () -> Unit) {
+    var hasFocus by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    LaunchedEffect(covered, hasFocus) { if (covered && hasFocus) focus.clearFocus(force = true) }
+    CompositionLocalProvider(LocalFocusScreenActive provides (!covered && LocalFocusScreenActive.current)) {
+        Box(
+            Modifier
+                .onFocusChanged { hasFocus = it.hasFocus }
+                .focusProperties { onEnter = { if (covered) cancelFocusChange() } }
+                .focusGroup(),
+            propagateMinConstraints = true,
+        ) { content() }
+    }
+}
 
 /**
  * One page, or a sheet, for controller focus. When it opens while a controller or keyboard is in use, focus goes to

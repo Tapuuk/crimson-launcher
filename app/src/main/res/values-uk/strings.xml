@@ -923,7 +923,8 @@
     <string name="browser_dl_skip">Пропустити</string>
     <string name="browser_dl_hint">Завантаження почнеться саме, або натисніть кнопку завантаження на сторінці.</string>
     <string name="browser_dl_fetching">Завантаження</string>
-    <string name="browser_dl_watching">Не вдалося отримати файл. Збережіть його в іншому браузері; лаунчер підхопить його з «Завантажень» протягом 10 хвилин.</string>
+    <string name="browser_dl_pick_hint">Не вдалося отримати файл. Збережіть його в іншому браузері й виберіть тут.</string>
+    <string name="browser_dl_pick">Вибрати файл</string>
     <string name="browser_dl_checking">Повторна перевірка модпака</string>
     <string name="browser_dl_mismatch">Не той файл, що вказано в модпаку (%1$s): %2$s. Видалено.</string>
     <string name="browser_dl_failed">Не вдалося завантажити: %1$s</string>

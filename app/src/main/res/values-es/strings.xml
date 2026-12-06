@@ -907,7 +907,8 @@
     <string name="browser_dl_skip">Omitir</string>
     <string name="browser_dl_hint">La descarga empieza sola, o toca el botón de descarga de la página.</string>
     <string name="browser_dl_fetching">Descargando</string>
-    <string name="browser_dl_watching">No se pudo obtener el archivo. Guárdalo con otro navegador; el launcher lo recoge de Descargas durante 10 minutos.</string>
+    <string name="browser_dl_pick_hint">No se pudo obtener el archivo. Guárdalo con otro navegador y luego elígelo aquí.</string>
+    <string name="browser_dl_pick">Elegir archivo</string>
     <string name="browser_dl_checking">Revisando el pack de nuevo</string>
     <string name="browser_dl_mismatch">No es el archivo que indica el pack (%1$s): %2$s. Eliminado.</string>
     <string name="browser_dl_failed">Falló la descarga: %1$s</string>

@@ -7,7 +7,11 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
@@ -42,8 +47,10 @@ import com.phonelauncher.app.domain.BrowserProblem
 import com.phonelauncher.app.domain.BrowserRun
 import com.phonelauncher.app.domain.CaughtDownload
 import com.phonelauncher.app.domain.DirectFile
+import com.phonelauncher.app.domain.PickedFile
 import com.phonelauncher.app.ui.components.BackButton
 import com.phonelauncher.app.ui.components.BarTitle
+import com.phonelauncher.app.ui.components.MainButton
 import com.phonelauncher.app.ui.components.PageMargin
 import com.phonelauncher.app.ui.components.SecondaryButton
 import com.phonelauncher.app.ui.components.Space
@@ -57,6 +64,10 @@ fun BrowserDownloadScreen(run: BrowserRun, controller: BrowserDownloadController
     val file = run.current
     val shownIndex = (run.index + 1).coerceIn(0, run.files.size)
     BackHandler { controller.stop() }
+    val resolver = LocalContext.current.contentResolver
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        controller.onPicked(uri?.let { PickedFile({ displayName(resolver, it) }, { resolver.openInputStream(it) }) })
+    }
     Scaffold(
         containerColor = LauncherSurfaces.page,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -85,10 +96,10 @@ fun BrowserDownloadScreen(run: BrowserRun, controller: BrowserDownloadController
                 val problem = run.problem
                 val text = when {
                     problem is BrowserProblem.Mismatch -> stringResource(R.string.browser_dl_mismatch, problem.fileName, problem.detail)
-                    problem is BrowserProblem.Failed && run.phase != BrowserPhase.WATCHING -> stringResource(R.string.browser_dl_failed, problem.message ?: "")
+                    problem is BrowserProblem.Failed -> stringResource(R.string.browser_dl_failed, problem.message ?: "")
                     run.phase == BrowserPhase.PAGE -> stringResource(R.string.browser_dl_hint)
                     run.phase == BrowserPhase.FETCHING -> stringResource(R.string.browser_dl_fetching)
-                    run.phase == BrowserPhase.WATCHING -> stringResource(R.string.browser_dl_watching)
+                    run.phase == BrowserPhase.PICK -> stringResource(R.string.browser_dl_pick_hint)
                     else -> stringResource(R.string.browser_dl_checking)
                 }
                 Text(
@@ -96,7 +107,12 @@ fun BrowserDownloadScreen(run: BrowserRun, controller: BrowserDownloadController
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (problem is BrowserProblem.Mismatch) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (problem is BrowserProblem.Mismatch) SecondaryButton(stringResource(R.string.browser_dl_retry), controller::retry)
+                if (run.phase == BrowserPhase.PICK) {
+                    MainButton(stringResource(R.string.browser_dl_pick), { picker.launch(arrayOf("*/*")) })
+                    SecondaryButton(stringResource(R.string.browser_dl_retry), controller::retry)
+                } else if (problem is BrowserProblem.Mismatch) {
+                    SecondaryButton(stringResource(R.string.browser_dl_retry), controller::retry)
+                }
             }
             if (file != null && run.phase != BrowserPhase.CHECKING) {
                 key(run.index, run.reload) { PageView(file, controller, Modifier.weight(1f).fillMaxWidth()) }
@@ -158,6 +174,9 @@ private fun PageView(file: BrowserFile, controller: BrowserDownloadController, m
         )
     }
 }
+
+private fun displayName(resolver: android.content.ContentResolver, uri: Uri): String? =
+    resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
 private fun caught(web: WebView, url: String, disposition: String?) =
     CaughtDownload(url, web.settings.userAgentString, CookieManager.getInstance().getCookie(url), web.url, disposition)

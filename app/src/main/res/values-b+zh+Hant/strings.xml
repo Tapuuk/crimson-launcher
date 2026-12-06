@@ -875,7 +875,8 @@
     <string name="browser_dl_skip">略過</string>
     <string name="browser_dl_hint">下載會自動開始，或輕觸頁面上的下載按鈕。</string>
     <string name="browser_dl_fetching">下載中</string>
-    <string name="browser_dl_watching">無法取得檔案。請用其他瀏覽器儲存，啟動器會在 10 分鐘內從「下載」資料夾取得。</string>
+    <string name="browser_dl_pick_hint">無法取得檔案。請用其他瀏覽器儲存，然後在這裡選取。</string>
+    <string name="browser_dl_pick">選取檔案</string>
     <string name="browser_dl_checking">正在重新檢查模組包</string>
     <string name="browser_dl_mismatch">不是模組包指定的檔案（%1$s）：%2$s。已刪除。</string>
     <string name="browser_dl_failed">下載失敗：%1$s</string>

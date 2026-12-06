@@ -66,6 +66,8 @@ import com.phonelauncher.app.domain.WontStart
 import com.phonelauncher.app.ui.components.BottomActionBar
 import com.phonelauncher.app.ui.components.BrickCard
 import com.phonelauncher.app.ui.components.BrickDialog
+import com.phonelauncher.app.ui.components.CoveredPage
+import com.phonelauncher.app.ui.components.FocusScreen
 import com.phonelauncher.app.ui.components.BrickField
 import com.phonelauncher.app.ui.components.DialogButton
 import com.phonelauncher.app.ui.components.EmptyState
@@ -165,30 +167,32 @@ fun ModpackImportRoute(
     val back = { if (state.stage !is PackStage.StartingUpdate) leave() }
     val run by vm.browser.run.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize()) {
-        ModpackImportScreen(
-            state,
-            ModpackActions(
-                onBack = back,
-                onPick = { picker.launch(arrayOf("application/x-modrinth-modpack+zip", "application/zip", "application/octet-stream")) },
-                onSkipBroken = vm::setSkipBroken,
-                onToggle = vm::toggleEntry,
-                onSwitchMode = vm::setSwitchMode,
-                onInstall = vm::install,
-                onCancel = vm::cancel,
-                onReset = vm::reset,
-                onDone = onDone,
-                onSignIn = onSignIn,
-                onLink = vm::fromUrl,
-                onUpdateExisting = vm::updateExisting,
-                onReviewNew = vm::reviewNew,
-                onBrowserDownloads = vm::getAllFromBrowser,
-                onRetry = vm::retryInstall,
-                onShowLog = onShowLog,
-                onCopyLog = { log?.copy() },
-            ),
-            snackbar = snackbar,
-        )
-        run?.let { BrowserDownloadScreen(it, vm.browser) }
+        CoveredPage(covered = run != null) {
+            ModpackImportScreen(
+                state,
+                ModpackActions(
+                    onBack = back,
+                    onPick = { picker.launch(arrayOf("application/x-modrinth-modpack+zip", "application/zip", "application/octet-stream")) },
+                    onSkipBroken = vm::setSkipBroken,
+                    onToggle = vm::toggleEntry,
+                    onSwitchMode = vm::setSwitchMode,
+                    onInstall = vm::install,
+                    onCancel = vm::cancel,
+                    onReset = vm::reset,
+                    onDone = onDone,
+                    onSignIn = onSignIn,
+                    onLink = vm::fromUrl,
+                    onUpdateExisting = vm::updateExisting,
+                    onReviewNew = vm::reviewNew,
+                    onBrowserDownloads = vm::getAllFromBrowser,
+                    onRetry = vm::retryInstall,
+                    onShowLog = onShowLog,
+                    onCopyLog = { log?.copy() },
+                ),
+                snackbar = snackbar,
+            )
+        }
+        run?.let { FocusScreen(active = true) { BrowserDownloadScreen(it, vm.browser) } }
     }
 }
 

@@ -907,7 +907,8 @@
     <string name="browser_dl_skip">Passer</string>
     <string name="browser_dl_hint">Le téléchargement démarre seul, sinon touchez le bouton de téléchargement de la page.</string>
     <string name="browser_dl_fetching">Téléchargement</string>
-    <string name="browser_dl_watching">Impossible de récupérer le fichier. Enregistrez-le dans un autre navigateur, le launcher le récupère dans Téléchargements pendant 10 minutes.</string>
+    <string name="browser_dl_pick_hint">Impossible de récupérer le fichier. Enregistrez-le dans un autre navigateur, puis choisissez-le ici.</string>
+    <string name="browser_dl_pick">Choisir le fichier</string>
     <string name="browser_dl_checking">Nouvelle vérification du pack</string>
     <string name="browser_dl_mismatch">Pas le fichier indiqué par le pack (%1$s) : %2$s. Supprimé.</string>
     <string name="browser_dl_failed">Échec du téléchargement : %1$s</string>

@@ -907,7 +907,8 @@
     <string name="browser_dl_skip">Saltar</string>
     <string name="browser_dl_hint">A transferência começa sozinha, ou toca no botão de transferência da página.</string>
     <string name="browser_dl_fetching">A transferir</string>
-    <string name="browser_dl_watching">Não foi possível obter o ficheiro. Guarda-o noutro navegador; o launcher apanha-o das Transferências durante 10 minutos.</string>
+    <string name="browser_dl_pick_hint">Não foi possível obter o ficheiro. Guarda-o noutro navegador e escolhe-o aqui.</string>
+    <string name="browser_dl_pick">Escolher ficheiro</string>
     <string name="browser_dl_checking">A verificar o pack novamente</string>
     <string name="browser_dl_mismatch">Não é o ficheiro indicado pelo pack (%1$s): %2$s. Eliminado.</string>
     <string name="browser_dl_failed">A transferência falhou: %1$s</string>

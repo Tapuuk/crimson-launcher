@@ -875,7 +875,8 @@
     <string name="browser_dl_skip">건너뛰기</string>
     <string name="browser_dl_hint">다운로드가 자동으로 시작됩니다. 시작되지 않으면 페이지의 다운로드 버튼을 탭하세요.</string>
     <string name="browser_dl_fetching">다운로드 중</string>
-    <string name="browser_dl_watching">파일을 가져오지 못했습니다. 다른 브라우저에서 저장하세요. 런처가 10분 동안 다운로드 폴더에서 파일을 찾습니다.</string>
+    <string name="browser_dl_pick_hint">파일을 가져오지 못했습니다. 다른 브라우저에서 저장한 다음 여기에서 선택하세요.</string>
+    <string name="browser_dl_pick">파일 선택</string>
     <string name="browser_dl_checking">팩 다시 확인 중</string>
     <string name="browser_dl_mismatch">팩에 지정된 파일(%1$s)이 아닙니다: %2$s. 삭제했습니다.</string>
     <string name="browser_dl_failed">다운로드 실패: %1$s</string>

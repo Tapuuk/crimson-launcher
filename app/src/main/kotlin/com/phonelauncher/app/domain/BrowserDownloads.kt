@@ -70,6 +70,15 @@ object BrowserCheck {
 
     fun sameName(offered: String, expected: String) = offered.trim().equals(expected.trim(), ignoreCase = true)
 
+    /** Whether [actual] is [expected] as a browser saves it: the same name, or `name (1).jar` for a second copy. */
+    fun savedCopyOf(actual: String, expected: String): Boolean {
+        if (sameName(actual, expected)) return true
+        val dot = expected.lastIndexOf('.')
+        val stem = if (dot > 0) expected.substring(0, dot) else expected
+        val ext = if (dot > 0) expected.substring(dot) else ""
+        return Regex("^" + Regex.escape(stem) + """ \(\d+\)""" + Regex.escape(ext) + "$", RegexOption.IGNORE_CASE).matches(actual.trim())
+    }
+
     fun digest(file: File, algorithm: String): String {
         val md = MessageDigest.getInstance(algorithm)
         file.inputStream().use { input ->
@@ -82,33 +91,6 @@ object BrowserCheck {
         }
         return md.digest().joinToString("") { "%02x".format(Locale.ROOT, it) }
     }
-}
-
-/** Prism's way: the file the player saved from an ordinary browser, found in the public Downloads folder. */
-object DownloadsMatch {
-    const val WATCH_MS = 10 * 60 * 1000L
-
-    /**
-     * The file in [files] saved at or after [since] that is [want]: by hash when the pack gives one, otherwise by name. A browser
-     * renames a second copy `name (1).jar`, so that counts as the name too.
-     */
-    fun find(files: List<File>, want: BrowserFile, since: Long): File? =
-        files.filter { it.isFile && it.lastModified() >= since - SLACK_MS && !it.name.endsWith(".crdownload") && !it.name.endsWith(".part") }
-            .sortedByDescending { it.lastModified() }
-            .firstOrNull { f ->
-                val named = nameMatches(f.name, want.fileName)
-                if (want.md5 != null || want.sha1 != null) BrowserCheck.verify(f, want, emptyList()) is FileCheck.Ok else named
-            }
-
-    internal fun nameMatches(actual: String, expected: String): Boolean {
-        if (BrowserCheck.sameName(actual, expected)) return true
-        val dot = expected.lastIndexOf('.')
-        val stem = if (dot > 0) expected.substring(0, dot) else expected
-        val ext = if (dot > 0) expected.substring(dot) else ""
-        return Regex("^" + Regex.escape(stem) + """ \(\d+\)""" + Regex.escape(ext) + "$", RegexOption.IGNORE_CASE).matches(actual)
-    }
-
-    private const val SLACK_MS = 2_000L
 }
 
 object DirectFile {

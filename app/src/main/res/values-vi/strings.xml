@@ -875,7 +875,8 @@
     <string name="browser_dl_skip">Bỏ qua</string>
     <string name="browser_dl_hint">Tệp sẽ tự tải, hoặc nhấn nút tải xuống trên trang.</string>
     <string name="browser_dl_fetching">Đang tải</string>
-    <string name="browser_dl_watching">Không lấy được tệp. Hãy lưu bằng trình duyệt khác; launcher sẽ nhận tệp từ thư mục Tải xuống trong 10 phút.</string>
+    <string name="browser_dl_pick_hint">Không lấy được tệp. Hãy lưu bằng trình duyệt khác rồi chọn tệp ở đây.</string>
+    <string name="browser_dl_pick">Chọn tệp</string>
     <string name="browser_dl_checking">Đang kiểm tra lại gói</string>
     <string name="browser_dl_mismatch">Không phải tệp gói yêu cầu (%1$s): %2$s. Đã xoá.</string>
     <string name="browser_dl_failed">Tải thất bại: %1$s</string>

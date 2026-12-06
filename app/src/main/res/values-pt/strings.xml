@@ -907,7 +907,8 @@
     <string name="browser_dl_skip">Pular</string>
     <string name="browser_dl_hint">O download começa sozinho, ou toque no botão de download da página.</string>
     <string name="browser_dl_fetching">Baixando</string>
-    <string name="browser_dl_watching">Não foi possível baixar o arquivo. Salve-o em outro navegador; o launcher o pega em Downloads por 10 minutos.</string>
+    <string name="browser_dl_pick_hint">Não foi possível baixar o arquivo. Salve-o em outro navegador e escolha-o aqui.</string>
+    <string name="browser_dl_pick">Escolher arquivo</string>
     <string name="browser_dl_checking">Verificando o pacote de novo</string>
     <string name="browser_dl_mismatch">Não é o arquivo indicado pelo pacote (%1$s): %2$s. Apagado.</string>
     <string name="browser_dl_failed">O download falhou: %1$s</string>

@@ -12,6 +12,10 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.workDataOf
 import com.phonelauncher.app.domain.InstallScan
+import com.phonelauncher.app.launch.InstanceBusyException
+import com.phonelauncher.core.model.InstalledMod
+import com.phonelauncher.core.model.Instance
+import com.phonelauncher.core.model.ModInstaller
 import com.phonelauncher.app.fake.FakeModpackImporter
 import com.phonelauncher.app.files.GameFilesChanges
 import com.phonelauncher.app.incoming.IncomingKind
@@ -72,7 +76,7 @@ class Qa2FixesTest {
         File(dir, InstallWork.PACK_FILE).writeBytes(ByteArray(0))
     }
 
-    private fun worker(w: FakeWorld, dir: File, importer: ModpackImporter): ModpackInstallWorker {
+    private fun worker(w: FakeWorld, dir: File, importer: ModpackImporter, mods: ModInstaller = w.mods): ModpackInstallWorker {
         val changes = GameFilesChanges(context)
         val startup = Startup(
             w.paths, w.settings, w.sessions, Provider { error("not used") }, Provider { error("not used") },
@@ -87,11 +91,12 @@ class Qa2FixesTest {
                     ModpackInstallWorker(
                         appContext, workerParameters, startup, changes, w.gate, importer, w.instances,
                         InstallScan(
-                            w.mods, ModDepsReader(JarModIndex(w.paths, JarScanner(ScanClock { System.nanoTime() }), Dispatchers.IO), w.paths),
+                            mods, ModDepsReader(JarModIndex(w.paths, JarScanner(ScanClock { System.nanoTime() }), Dispatchers.IO), w.paths),
                             com.phonelauncher.app.domain.NewerBuilds(com.phonelauncher.app.domain.ModSources(listOf(w.modRepo)), w.mods, w.modIndex),
                             com.phonelauncher.app.domain.UnobtainableMods(com.phonelauncher.app.domain.ModSources(listOf(w.modRepo))), w.phoneSafe,
                         ),
                         w.recheck,
+                        w.edits,
                     )
             })
             .build()
@@ -164,6 +169,59 @@ class Qa2FixesTest {
         assertEquals(done.id, (result as ListenableWorker.Result.Success).outputData.getString("instanceId"))
         assertNotNull(runBlocking { w.instances.get(done.id) })
         assertEquals(before, games(w).size)
+    }
+
+    /** Notes whether the instance lock is held each time the install scan lists the mods, and fails the scan as told. */
+    private class WatchedMods(private val w: FakeWorld, private val fail: Throwable? = null) : ModInstaller by w.mods {
+        val held = mutableListOf<Boolean>()
+        var refusedEdit = false
+
+        override suspend fun installed(instance: Instance): List<InstalledMod> {
+            held += w.edits.isHeld(instance.id)
+            refusedEdit = runCatching { w.edits.edit(instance.id) {} }.exceptionOrNull() is InstanceBusyException
+            fail?.let { throw it }
+            return w.mods.installed(instance)
+        }
+    }
+
+    @Test
+    fun theChecksAfterAModpackInstallHoldTheInstanceLock() {
+        val w = world()
+        val mods = WatchedMods(w)
+        val result = runBlocking { worker(w, workDir("Pack"), w.importer, mods).doWork() }
+
+        assertTrue(result is ListenableWorker.Result.Success)
+        val id = (result as ListenableWorker.Result.Success).outputData.getString("instanceId")!!
+        assertTrue(mods.held.isNotEmpty())
+        assertTrue(mods.held.all { it })
+        assertTrue(mods.refusedEdit)
+        assertFalse(w.edits.isHeld(id))
+    }
+
+    @Test
+    fun aFailedCheckAfterAModpackInstallLetsTheLockGo() {
+        val w = world()
+        val mods = WatchedMods(w, IllegalStateException("scan broke"))
+        val result = runBlocking { worker(w, workDir("Pack"), w.importer, mods).doWork() }
+
+        assertTrue(result is ListenableWorker.Result.Success)
+        val id = (result as ListenableWorker.Result.Success).outputData.getString("instanceId")!!
+        assertEquals(listOf(true), mods.held)
+        assertFalse(w.edits.isHeld(id))
+    }
+
+    @Test
+    fun aCancelledCheckAfterAModpackInstallLetsTheLockGo() {
+        val w = world()
+        val mods = WatchedMods(w, kotlinx.coroutines.CancellationException("stopped"))
+        val before = games(w).map { it.id }.toSet()
+        val thrown = runCatching { runBlocking { worker(w, workDir("Pack"), w.importer, mods).doWork() } }.exceptionOrNull()
+
+        assertTrue(thrown is kotlinx.coroutines.CancellationException)
+        assertEquals(listOf(true), mods.held)
+        val made = games(w).map { it.id }.filter { it !in before }
+        assertTrue(made.isNotEmpty())
+        made.forEach { assertFalse(w.edits.isHeld(it)) }
     }
 
     @Test
