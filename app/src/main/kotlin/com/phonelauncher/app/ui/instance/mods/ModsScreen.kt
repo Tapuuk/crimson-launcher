@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -262,6 +263,23 @@ fun ModsScreen(state: ModsUiState, snackbar: SnackbarHostState, actions: ModsAct
     val single = chosen.singleOrNull()
     val anyLocked = chosen.any { it.lockKey in state.locked }
     val busy = state.busy
+    val latestMods by rememberUpdatedState(state.mods)
+    val latestActions by rememberUpdatedState(actions)
+    val latestHandlers by rememberUpdatedState(handlers)
+    // The parent builds new handlers on every state change; rows given new actions would all recompose with it.
+    val rowActions = remember(busy) {
+        ContentListActions(
+            onToggle = { key, on -> latestHandlers.onToggle(key, on) },
+            onOpen = { key ->
+                val meta = latestMods.firstOrNull { it.fileName == key }?.metadata
+                val id = meta?.projectId
+                if (id != null && meta.source in latestActions.sources) latestActions.onOpenMod(id, meta.source) else local = key
+            },
+            onSelect = { latestHandlers.onSelect(it) },
+            onWarning = { why = it },
+            canToggle = !busy,
+        )
+    }
     ContentPage(
         bars = ContentPageBars(
             title = stringResource(R.string.content_mods),
@@ -355,22 +373,7 @@ fun ModsScreen(state: ModsUiState, snackbar: SnackbarHostState, actions: ModsAct
                             )
                         }
                     }
-                    contentRows(
-                        visible.map(state::item),
-                        ContentKind.MODS,
-                        state.selected,
-                        ContentListActions(
-                            onToggle = handlers.onToggle,
-                            onOpen = { key ->
-                                val meta = state.mods.firstOrNull { it.fileName == key }?.metadata
-                                val id = meta?.projectId
-                                if (id != null && meta.source in actions.sources) actions.onOpenMod(id, meta.source) else local = key
-                            },
-                            onSelect = handlers.onSelect,
-                            onWarning = { why = it },
-                            canToggle = !busy,
-                        ),
-                    )
+                    contentRows(visible.map(state::item), ContentKind.MODS, state.selected, rowActions)
                 }
             }
         }

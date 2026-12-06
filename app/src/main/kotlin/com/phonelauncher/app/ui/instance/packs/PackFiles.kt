@@ -37,11 +37,11 @@ object PackFiles {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** A name present both on and off is listed once, as the turned-on pack the game loads. */
-    fun list(dir: File): List<Pack> = dir.listFiles().orEmpty()
+    fun list(dir: File, icons: Boolean = true): List<Pack> = dir.listFiles().orEmpty()
         .filter { isPack(it) }
         .sortedBy { it.name.endsWith(DISABLED) }
         .distinctBy { it.name.removeSuffix(DISABLED) }
-        .map { read(it) }
+        .map { read(it, icons) }
         .sortedBy { it.fileName.lowercase() }
 
     fun isPack(f: File): Boolean {
@@ -50,15 +50,15 @@ object PackFiles {
         return if (f.isDirectory) true else f.isFile && name.endsWith(".zip", ignoreCase = true)
     }
 
-    fun read(f: File): Pack {
-        val (mcmeta, icon) = try {
+    /** Without [icon], [Pack.icon] stays null and `pack.png` is never read. */
+    fun read(f: File, icon: Boolean = true): Pack {
+        val (mcmeta, png) = try {
             if (f.isDirectory) {
-                File(f, "pack.mcmeta").takeIf { it.isFile }?.readText() to File(f, "pack.png").takeIf { it.isFile && it.length() <= MAX_ICON_BYTES }?.readBytes()
+                File(f, "pack.mcmeta").takeIf { it.isFile }?.readText() to (if (icon) iconBytes(f) else null)
             } else {
                 ZipFile(f).use { zip ->
                     val meta = zip.getEntry("pack.mcmeta")?.let { e -> zip.getInputStream(e).use { String(it.readBytes()) } }
-                    val png = zip.getEntry("pack.png")?.takeIf { it.size in 1..MAX_ICON_BYTES.toLong() }?.let { e -> zip.getInputStream(e).use { it.readBytes() } }
-                    meta to png
+                    meta to (if (icon) iconOf(zip) else null)
                 }
             }
         } catch (_: IOException) {
@@ -68,12 +68,23 @@ object PackFiles {
             fileName = f.name.removeSuffix(DISABLED),
             enabled = !f.name.endsWith(DISABLED),
             description = mcmeta?.let(::description),
-            icon = icon,
+            icon = png,
             sizeBytes = if (f.isFile) f.length() else 0,
             formats = mcmeta?.let(PackFormat::parse),
             modifiedEpochMs = f.lastModified().takeIf { it > 0 },
         )
     }
+
+    /** The pack's `pack.png`, or null when it has none or it is too big to be an icon. */
+    fun iconBytes(f: File): ByteArray? = try {
+        if (f.isDirectory) File(f, "pack.png").takeIf { it.isFile && it.length() <= MAX_ICON_BYTES }?.readBytes()
+        else ZipFile(f).use(::iconOf)
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun iconOf(zip: ZipFile): ByteArray? =
+        zip.getEntry("pack.png")?.takeIf { it.size in 1..MAX_ICON_BYTES.toLong() }?.let { e -> zip.getInputStream(e).use { it.readBytes() } }
 
     /** The plain text of `pack.description`, a string or a chat component; null when there is none. */
     fun description(mcmeta: String): String? {

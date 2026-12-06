@@ -136,11 +136,12 @@ class BrowserDownloadController internal constructor(
         job = scope?.launch {
             val cache = File(paths.cacheDir, "browser/${UUID.randomUUID()}").apply { withContext(io) { mkdirs() } }
             try {
+                val throttle = ProgressThrottle()
                 val got = try {
                     fetch(
                         BrowserRequest(caught.url, caught.userAgent, caught.cookies, caught.referer),
                         File(cache, safeName(file.fileName)),
-                    ) { done, total -> _run.update { r -> if (r?.index == run.index) r.copy(progress = total?.let { done / it.toFloat() }) else r } }
+                    ) { done, total -> if (throttle.pass(finished(done, total))) _run.update { r -> if (r?.index == run.index) r.copy(progress = total?.let { done / it.toFloat() }) else r } }
                 } catch (e: IOException) {
                     _run.update { r -> if (r?.index == run.index) r.copy(problem = null, phase = BrowserPhase.PICK, progress = null) else r }
                     return@launch

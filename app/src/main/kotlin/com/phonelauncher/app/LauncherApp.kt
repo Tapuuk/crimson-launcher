@@ -1,6 +1,8 @@
 package com.phonelauncher.app
 
 import android.app.Application
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration as AndroidConfiguration
 import android.os.Build
 import com.phonelauncher.app.log.FileLauncherLog
 import com.phonelauncher.core.model.LauncherLog
@@ -10,6 +12,7 @@ import androidx.work.Configuration
 import com.phonelauncher.app.startup.DebugStrictMode
 import com.phonelauncher.app.startup.Startup
 import com.phonelauncher.app.startup.isMainProcess
+import com.phonelauncher.app.ui.icons.ImageMemory
 import com.phonelauncher.app.work.InstallNotifications
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -44,6 +47,19 @@ class LauncherApp : Application(), Configuration.Provider, SingletonImageLoader.
         }
         LauncherLog.i("app", "Launcher ${BuildConfig.VERSION_NAME} started on Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         InstallNotifications.createChannel(this)
+        registerComponentCallbacks(TrimImages)
         startup.start()
+    }
+
+    /** The launcher stays alive behind a running game, so its decoded images go once its screens are hidden. */
+    private object TrimImages : ComponentCallbacks2 {
+        override fun onTrimMemory(level: Int) {
+            if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) ImageMemory.clear()
+        }
+
+        override fun onConfigurationChanged(newConfig: AndroidConfiguration) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun onLowMemory() = ImageMemory.clear()
     }
 }

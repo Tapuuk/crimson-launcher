@@ -57,6 +57,16 @@ class WorldsTest {
     }
 
     @Test
+    fun aListWithoutSizesSkipsTheWalkAndSizeOfDoesIt() {
+        val store = WorldStore(tmp.root)
+        world263(store)
+        val w = store.list(sizes = false).single()
+        assertEquals("Fixture World", w.name)
+        assertNull(w.sizeBytes)
+        assertEquals(store.list().single().sizeBytes, store.sizeOf(w.folder))
+    }
+
+    @Test
     fun readsNameModeSeedAndVersionFrom26World() {
         val store = WorldStore(tmp.root)
         world263(store)
@@ -68,7 +78,7 @@ class WorldsTest {
         assertEquals("26.3", w.versionName)
         assertFalse(w.hardcore)
         assertTrue(w.lastPlayedEpochMs!! > 1_700_000_000_000)
-        assertTrue(w.sizeBytes > 4096)
+        assertTrue(w.sizeBytes!! > 4096)
         assertNull(w.icon)
     }
 

@@ -9,5 +9,7 @@ import java.io.File
 internal object HeapExhausted {
     private val FULL = Regex("java\\.lang\\.OutOfMemoryError: (?:Java heap space|GC overhead limit exceeded)")
 
-    fun thrown(log: File, since: Long): Boolean = ForgeLoadingError.tailOf(log, since)?.let { FULL.containsMatchIn(it) } == true
+    fun thrown(log: File, since: Long): Boolean = ForgeLoadingError.tailOf(log, since)?.let(::thrownIn) == true
+
+    fun thrownIn(tail: String): Boolean = FULL.containsMatchIn(tail)
 }

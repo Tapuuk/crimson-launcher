@@ -40,7 +40,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
-private val FileIconCache = LruCache<String, ImageBitmap>(64)
+private val FileIconCache = LruCache<String, ImageBitmap>(64).also { cache -> ImageMemory.register { cache.evictAll() } }
 private val PixelIconCache = ConcurrentHashMap<String, ImageBitmap>()
 
 /** Resolves an instance's icon file by instance id and icon key; the app root provides the real one. */

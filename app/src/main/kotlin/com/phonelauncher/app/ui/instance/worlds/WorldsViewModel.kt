@@ -28,6 +28,8 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,16 +102,17 @@ class WorldsViewModel @AssistedInject constructor(
         viewModelScope.launch {
             try {
                 val instance = instances.get(instanceId)
-                val (worlds, backups) = withContext(io) { store.list() to store.backups() }
+                val (worlds, backups) = withContext(io) { store.list(sizes = false) to store.backups() }
                 _state.update {
                     it.copy(
                         loading = false,
                         instanceName = instance?.name.orEmpty(),
                         canJoin = instance == null || LaunchArgs.hasQuickPlay(instance.minecraftVersion),
-                        worlds = worlds,
+                        worlds = withKnownSizes(it.worlds, worlds),
                         backups = backups,
                     )
                 }
+                measureSizes(worlds)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -144,7 +147,7 @@ class WorldsViewModel @AssistedInject constructor(
     /** Zips the world to a file the user picked, which survives uninstalling the launcher. */
     fun saveBackup(folder: String, uri: String) {
         run {
-            val world = store.list().firstOrNull { it.folder == folder } ?: return@run WorldsEvent.Failed
+            val world = runCatching { store.read(folder, sizes = false) }.getOrNull() ?: return@run WorldsEvent.Failed
             val zip = exported(world)
             try {
                 files.writeTo(uri) { out -> zip.inputStream().use { it.copyTo(out) } }
@@ -194,7 +197,7 @@ class WorldsViewModel @AssistedInject constructor(
                 copy.delete()
             }
             reload()
-            WorldsEvent.Imported(store.read(folder)?.name ?: folder)
+            WorldsEvent.Imported(store.read(folder, sizes = false)?.name ?: folder)
         }
     }
 
@@ -211,8 +214,31 @@ class WorldsViewModel @AssistedInject constructor(
     }
 
     private suspend fun reload() {
-        val (worlds, backups) = store.list() to store.backups()
-        _state.update { it.copy(worlds = worlds, backups = backups) }
+        val (worlds, backups) = store.list(sizes = false) to store.backups()
+        _state.update { it.copy(worlds = withKnownSizes(it.worlds, worlds), backups = backups) }
+        measureSizes(worlds)
+    }
+
+    private var sizesJob: Job? = null
+
+    /** Sizes take a walk over every file of every world, so the list shows first and keeps the sizes it had until then. */
+    private fun withKnownSizes(shown: List<WorldInfo>, fresh: List<WorldInfo>): List<WorldInfo> {
+        val known = shown.associate { it.folder to it.sizeBytes }
+        return fresh.map { w -> known[w.folder]?.let { w.copy(sizeBytes = it) } ?: w }
+    }
+
+    private fun measureSizes(worlds: List<WorldInfo>) {
+        sizesJob?.cancel()
+        sizesJob = viewModelScope.launch {
+            val sizes = withContext(io) {
+                val context = coroutineContext
+                worlds.associate { w ->
+                    context.ensureActive()
+                    w.folder to runCatching { store.sizeOf(w.folder) }.getOrNull()
+                }
+            }
+            _state.update { s -> s.copy(worlds = s.worlds.map { w -> sizes[w.folder]?.let { w.copy(sizeBytes = it) } ?: w }) }
+        }
     }
 
     /** Runs one operation at a time, turning away the next until it ends; its result event goes out only after the next one would be accepted. */

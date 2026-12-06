@@ -268,11 +268,13 @@ internal fun copyToClipboard(context: Context, text: String, sensitive: Boolean 
 fun LogBody(lines: List<LogLine>, view: LogViewState, live: Boolean, onCopyLine: (LogLine) -> Unit, modifier: Modifier = Modifier) {
     val list = view.list
     val scope = rememberCoroutineScope()
-    val found by produceState(Found("", emptyList(), emptyList()), lines, view.query) {
+    val searched by produceState(Found("", emptyList(), emptyList()), lines, view.query) {
         val q = view.query
-        value = Found(q, lines, withContext(Dispatchers.Default) { LogSearch.find(lines, q) })
+        val previous = value.takeIf { it.query == q }?.let { LogSearch.Previous(it.lines, it.matches) }
+        value = Found(q, lines, withContext(Dispatchers.Default) { LogSearch.find(lines, q, previous) })
     }
-    val matches = if (found.lines === lines) found.matches else emptyList()
+    val found = remember(searched, lines) { searched.carriedTo(lines) }
+    val matches = found.matches
     val clampedIndex = view.current.coerceIn(0, (matches.size - 1).coerceAtLeast(0))
     val current = matches.getOrNull(clampedIndex)
 
@@ -337,7 +339,18 @@ fun LogBody(lines: List<LogLine>, view: LogViewState, live: Boolean, onCopyLine:
     }
 }
 
-internal class Found(val query: String, val lines: List<LogLine>, val matches: List<LogMatch>)
+internal class Found(val query: String, val lines: List<LogLine>, val matches: List<LogMatch>) {
+    /**
+     * These matches moved onto [next] while its own search runs, so highlights stay up as a live log grows; none
+     * when [next] doesn't continue [lines].
+     */
+    fun carriedTo(next: List<LogLine>): Found {
+        if (next === lines) return this
+        val dropped = linesDroppedSince(lines, next) ?: return Found(query, next, emptyList())
+        val moved = if (dropped == 0) matches else matches.mapNotNull { m -> if (m.line < dropped) null else m.copy(line = m.line - dropped) }
+        return Found(query, next, moved)
+    }
+}
 
 @Composable
 private fun SearchRow(view: LogViewState, count: Int, onPrevious: () -> Unit, onNext: () -> Unit) {

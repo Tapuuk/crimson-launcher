@@ -405,7 +405,7 @@ private fun WorldSheet(
             Column(Modifier.weight(1f)) {
                 Text(world.name, style = MaterialTheme.typography.titleLargeEmphasized, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    listOfNotNull(worldLine(world), world.versionName?.let { stringResource(R.string.world_version, it) }, formatBytes(world.sizeBytes))
+                    listOfNotNull(worldLine(world), world.versionName?.let { stringResource(R.string.world_version, it) }, world.sizeBytes?.let { formatBytes(it) })
                         .filter { it.isNotEmpty() }.joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

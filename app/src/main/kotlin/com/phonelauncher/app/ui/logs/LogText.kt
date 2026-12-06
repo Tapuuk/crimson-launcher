@@ -87,10 +87,26 @@ data class LogMatch(val line: Int, val start: Int, val end: Int)
 object LogSearch {
     const val MAX_MATCHES = 10_000
 
-    fun find(lines: List<LogLine>, query: String): List<LogMatch> {
+    class Previous(val lines: List<LogLine>, val matches: List<LogMatch>)
+
+    /**
+     * Matches of [query] in [lines]. With the [previous] matches of the same query in an older snapshot that [lines]
+     * continues, only the lines added since are searched.
+     */
+    fun find(lines: List<LogLine>, query: String, previous: Previous? = null): List<LogMatch> {
         if (query.isEmpty()) return emptyList()
         val out = ArrayList<LogMatch>()
-        for ((i, line) in lines.withIndex()) {
+        var first = 0
+        if (previous != null && previous.matches.size < MAX_MATCHES) {
+            val dropped = linesDroppedSince(previous.lines, lines)
+            if (dropped != null) {
+                previous.matches.mapNotNullTo(out) { m -> if (m.line < dropped) null else m.copy(line = m.line - dropped) }
+                if (out.size >= MAX_MATCHES) return out
+                first = (previous.lines.size - dropped).coerceAtLeast(0)
+            }
+        }
+        for (i in first until lines.size) {
+            val line = lines[i]
             var from = 0
             while (true) {
                 val at = line.text.indexOf(query, from, ignoreCase = true)
@@ -110,7 +126,8 @@ object LogSearch {
  * again from the start and the batch says [Batch.reset].
  */
 class LogTail(private val file: File) {
-    class Batch(val lines: List<String>, val reset: Boolean)
+    /** [more]: the read stopped at its size limit before the end of the file. */
+    class Batch(val lines: List<String>, val reset: Boolean, val more: Boolean = false)
 
     private var offset = 0L
     private val partial = ByteArrayOutputStream()
@@ -160,7 +177,7 @@ class LogTail(private val file: File) {
                 event.setLength(0)
             }
         }
-        return Batch(out, reset)
+        return Batch(out, reset, more = !eof)
     }
 
     /** Holds at most a line's worth of bytes; [cut] marks the line when more arrived. */
@@ -194,28 +211,70 @@ class LogTail(private val file: File) {
     }
 }
 
+/**
+ * The newest [maxLines] lines. A [snapshot] is a view, not a copy: lines are only ever written past the end of every
+ * view handed out, and dropping or clearing lines moves to a new array, so a view never changes.
+ */
 class LogBuffer(private val maxLines: Int = MAX_LINES) {
-    private val lines = ArrayDeque<LogLine>()
+    private var items = arrayOfNulls<LogLine>(INITIAL)
+    private var start = 0
+    private var end = 0
     private var level = LogLevel.UNKNOWN
 
     fun add(texts: List<String>) {
         for (t in texts) {
             level = LogLevels.detect(t, level)
-            lines.addLast(LogLine(t, level))
-            if (lines.size > maxLines) lines.removeFirst()
+            if (end == items.size) grow()
+            items[end++] = LogLine(t, level)
+            if (end - start > maxLines) start++
         }
     }
 
+    private fun grow() {
+        val count = end - start
+        val next = arrayOfNulls<LogLine>(maxOf(INITIAL, count * 2))
+        System.arraycopy(items, start, next, 0, count)
+        items = next
+        start = 0
+        end = count
+    }
+
     fun clear() {
-        lines.clear()
+        items = arrayOfNulls(INITIAL)
+        start = 0
+        end = 0
         level = LogLevel.UNKNOWN
     }
 
-    fun snapshot(): List<LogLine> = lines.toList()
+    fun snapshot(): List<LogLine> = LinesView(items, start, end - start)
 
     companion object {
         const val MAX_LINES = 100_000
+        private const val INITIAL = 1024
     }
+}
+
+private class LinesView(val items: Array<LogLine?>, val from: Int, override val size: Int) : AbstractList<LogLine>(), RandomAccess {
+    override fun get(index: Int): LogLine {
+        if (index !in 0 until size) throw IndexOutOfBoundsException("$index of $size")
+        return items[from + index]!!
+    }
+
+    override fun equals(other: Any?): Boolean =
+        (other is LinesView && other.items === items && other.from == from && other.size == size) || super.equals(other)
+
+    override fun hashCode(): Int = super.hashCode()
+}
+
+/**
+ * How many lines [next] dropped from the front of [prev] when [next] is [prev] with lines dropped from the front and
+ * added at the end, as two snapshots of one [LogBuffer] are; null when that can't be told cheaply.
+ */
+fun linesDroppedSince(prev: List<LogLine>, next: List<LogLine>): Int? {
+    if (prev === next) return 0
+    if (prev !is LinesView || next !is LinesView || prev.items !== next.items) return null
+    val dropped = next.from - prev.from
+    return dropped.takeIf { it >= 0 && next.from + next.size >= prev.from + prev.size }
 }
 
 object LogFiles {

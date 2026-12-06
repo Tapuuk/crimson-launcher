@@ -18,6 +18,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import com.phonelauncher.app.files.GameFilesProvider
 import com.phonelauncher.app.ui.components.ExpressiveMenu
+import com.phonelauncher.app.ui.icons.Downsample
+import com.phonelauncher.app.ui.icons.ImageMemory
 import com.phonelauncher.app.ui.components.MenuEntry
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -71,14 +73,21 @@ private object ImageCache {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
     val latestKeys = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    init {
+        ImageMemory.register { cache.evictAll() }
+    }
 }
 
-/** Decodes [file] off the main thread, downsampled to about [maxPx] on its short side. */
+/**
+ * Decodes [file] off the main thread with its short side at most [maxPx]. Only [cached] images go into the shared
+ * cache, so one big image such as a full-screen viewer page can't push out a grid of thumbnails.
+ */
 @Composable
-fun rememberImage(file: File?, maxPx: Int): ImageBitmap? {
+fun rememberImage(file: File?, maxPx: Int, cached: Boolean = true): ImageBitmap? {
     val pathKey = file?.let { "${it.path}:$maxPx" }
     val initial = remember(pathKey) {
-        pathKey?.let { ImageCache.latestKeys[it] }?.let { ImageCache.cache.get(it)?.asImageBitmap() }
+        pathKey?.takeIf { cached }?.let { ImageCache.latestKeys[it] }?.let { ImageCache.cache.get(it)?.asImageBitmap() }
     }
     val state by produceState(initial, pathKey) {
         if (file == null || pathKey == null) {
@@ -86,22 +95,15 @@ fun rememberImage(file: File?, maxPx: Int): ImageBitmap? {
             return@produceState
         }
         val decoded = withContext(Dispatchers.IO) {
+            if (!cached) return@withContext Downsample.file(file, maxPx)
             val key = "${file.path}:${file.lastModified()}:$maxPx"
             ImageCache.latestKeys[pathKey] = key
-            ImageCache.cache.get(key) ?: decode(file, maxPx)?.also { ImageCache.cache.put(key, it) }
+            ImageCache.cache.get(key) ?: Downsample.file(file, maxPx)?.also { ImageCache.cache.put(key, it) }
         }
         value = decoded?.asImageBitmap()
     }
     return state
 }
-
-private fun decode(file: File, maxPx: Int): Bitmap? = runCatching {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeFile(file.path, bounds)
-    var sample = 1
-    while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxPx) sample *= 2
-    BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
-}.getOrNull()
 
 /** Decodes a server icon only when its bounds fit [ServerIcon.MAX_SIZE]; call it off the main thread. */
 fun decodeIcon(bytes: ByteArray?): ImageBitmap? {

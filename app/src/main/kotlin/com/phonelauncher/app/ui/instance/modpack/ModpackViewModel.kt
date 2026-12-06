@@ -1,5 +1,7 @@
 package com.phonelauncher.app.ui.instance.modpack
 
+import com.phonelauncher.app.domain.ProgressThrottle
+import com.phonelauncher.app.domain.finished
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phonelauncher.app.domain.SignInNeededException
@@ -264,9 +266,10 @@ class ModpackViewModel @AssistedInject constructor(
         val file = File(dir, target.fileName)
         val limit = ExternalIntentActivity.MODPACK_LIMIT
         try {
+            val throttle = ProgressThrottle()
             downloader.downloadAll(listOf(DownloadRequest(target.url, file.path)), parallelism = 1).collect { p ->
                 if (p.doneBytes > limit || (p.totalBytes ?: 0L) > limit) throw TooLargeException(limit)
-                _state.update { it.copy(updating = InstallProgress("MODPACK_DOWNLOAD", "", p.doneBytes, p.totalBytes, 0, null)) }
+                if (throttle.pass(p.doneFiles == p.totalFiles)) _state.update { it.copy(updating = InstallProgress("MODPACK_DOWNLOAD", "", p.doneBytes, p.totalBytes, 0, null)) }
             }
         } catch (e: CancellationException) {
             throw e
