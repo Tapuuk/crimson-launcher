@@ -8,6 +8,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -101,6 +102,43 @@ class WorldsTest {
         assertEquals(42L, w.seed)
         assertEquals(GameMode.CREATIVE, w.gameMode)
         assertNull(w.versionName)
+    }
+
+    @Test
+    fun aWorldWithAnUnreadableLevelDatStillCopies() {
+        val store = WorldStore(tmp.root)
+        File(store.savesDir, "Broken/region").mkdirs()
+        File(store.savesDir, "Broken/level.dat").writeText("nope")
+        File(store.savesDir, "Broken/region/r.0.0.mca").writeBytes(byteArrayOf(1, 2, 3))
+        val folder = store.copy("Broken", "Broken copy")
+        assertEquals("Broken copy", folder)
+        assertEquals("nope", File(store.savesDir, "Broken copy/level.dat").readText())
+        assertArrayEquals(byteArrayOf(1, 2, 3), File(store.savesDir, "Broken copy/region/r.0.0.mca").readBytes())
+        assertEquals("Broken copy", store.read("Broken copy")!!.name)
+    }
+
+    @Test
+    fun backupRefusesAWorldARestoreCouldNotTakeBack() {
+        val many = WorldStore(tmp.root, maxEntries = 5)
+        world263(many)
+        assertThrows(WorldTooLargeException::class.java) { many.backup("Fixture World") }
+        assertTrue(many.backups().isEmpty())
+
+        val big = WorldStore(tmp.root, maxUnzippedBytes = 1024)
+        assertThrows(WorldTooLargeException::class.java) { big.backup("Fixture World") }
+        assertTrue(big.backups().isEmpty())
+
+        // Region files barely compress, so only writing the zip shows it is over the zip limit.
+        File(tmp.root, "saves/Fixture World/region/r.0.0.mca").writeBytes(ByteArray(4096).also { java.util.Random(1).nextBytes(it) })
+        val bigZip = WorldStore(tmp.root, maxZipBytes = 1024)
+        assertThrows(WorldTooLargeException::class.java) { bigZip.backup("Fixture World") }
+        assertTrue(bigZip.backups().isEmpty())
+        assertTrue(bigZip.launcherBackupsDir.listFiles().orEmpty().isEmpty())
+
+        val fits = WorldStore(tmp.root)
+        val backup = fits.backup("Fixture World")
+        fits.delete("Fixture World")
+        assertEquals("Fixture World", fits.restore(backup))
     }
 
     @Test

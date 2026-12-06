@@ -126,6 +126,7 @@ fun WorldsContent(vm: WorldsViewModel, onBack: () -> Unit, onDataPacks: () -> Un
                 WorldsEvent.ImportFailed -> res.getString(R.string.world_import_failed)
                 WorldsEvent.Failed -> res.getString(R.string.world_action_failed)
                 WorldsEvent.NoSpace -> res.getString(R.string.pages_no_space)
+                WorldsEvent.TooBigToBackUp -> res.getString(R.string.world_too_big_to_back_up)
                 is WorldsEvent.Busy -> res.getString(if (e.gameRunning) R.string.pages_game_running else R.string.content_instance_busy)
                 is WorldsEvent.ShareReady -> {
                     if (!Share.file(context, e.file)) res.getString(R.string.world_action_failed) else null

@@ -269,7 +269,7 @@ class InstanceOps @Inject constructor(
 
     private fun skipped(parts: CopyParts) = buildSet {
         addAll(ALWAYS_SKIPPED)
-        if (!parts.worlds) add("saves")
+        if (!parts.worlds) addAll(listOf("saves", "backups"))
         if (!parts.gameOptions) addAll(listOf("options.txt", "optionsof.txt", "optionsshaders.txt"))
         if (!parts.resourcePacks) add("resourcepacks")
         if (!parts.shaderPacks) add("shaderpacks")

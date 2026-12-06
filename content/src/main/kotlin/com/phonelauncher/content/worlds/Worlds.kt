@@ -47,6 +47,9 @@ class WorldFormatException(message: String) : IOException(message)
 
 class NotEnoughSpaceException : IOException("Not enough free space")
 
+/** The world is over what a restore or import accepts, so a zip of it could never be put back. */
+class WorldTooLargeException : IOException("The world is too large to back up")
+
 /** The game has this world open: it holds a lock on the world's session.lock. */
 class WorldInUseException : IOException("The world is open in the game")
 
@@ -65,7 +68,13 @@ private class LimitedInput(input: InputStream, private var left: Long) : java.io
  * The worlds of one instance: `saves/` plus `backups/`, the folder the game's own "Make backup" writes to.
  * All calls do disk work; run them off the main thread.
  */
-class WorldStore(private val gameDir: File, private val clock: () -> Long = System::currentTimeMillis) {
+class WorldStore(
+    private val gameDir: File,
+    private val maxEntries: Int = MAX_ENTRIES,
+    private val maxUnzippedBytes: Long = MAX_UNZIPPED_BYTES,
+    private val maxZipBytes: Long = MAX_ZIP_BYTES,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
     val savesDir = File(gameDir, "saves")
     val backupsDir = File(gameDir, "backups")
     val launcherBackupsDir = File(backupsDir, LAUNCHER_BACKUPS)
@@ -80,7 +89,7 @@ class WorldStore(private val gameDir: File, private val clock: () -> Long = Syst
     private fun read(dir: File): WorldInfo {
         val size = walkWorld(dir).filter { it.isFile }.sumOf { it.length() }
         val icon = File(dir, ICON).takeIf { it.isFile }
-        val data = runCatching { Nbt.readFile(File(dir, LEVEL_DAT)).tag.compound("Data") }.getOrNull()
+        val data = readLevel(dir)
             ?: return WorldInfo(dir.name, dir.name, null, false, null, null, null, size, icon, readable = false)
         val hardcore = data.long("hardcore") ?: data.compound("difficulty_settings")?.long("hardcore")
         return WorldInfo(
@@ -95,6 +104,8 @@ class WorldStore(private val gameDir: File, private val clock: () -> Long = Syst
             icon = icon,
         )
     }
+
+    private fun readLevel(dir: File): Tag.Compound? = runCatching { Nbt.readFile(File(dir, LEVEL_DAT)).tag.compound("Data") }.getOrNull()
 
     /** Before 1.16 `Data.RandomSeed`; 1.16 to 1.21 `Data.WorldGenSettings.seed`; 26.x moved it to its own file. */
     private fun seedOf(dir: File, data: Tag.Compound): Long? =
@@ -123,7 +134,7 @@ class WorldStore(private val gameDir: File, private val clock: () -> Long = Syst
                 val out = File(target, f.relativeTo(source).path)
                 if (f.isDirectory) out.mkdirs() else f.copyTo(out)
             }
-            if (File(target, LEVEL_DAT).isFile) rename(target.name, newName)
+            if (readLevel(target) != null) rename(target.name, newName)
         } catch (e: IOException) {
             removeTree(target)
             throw e
@@ -163,8 +174,9 @@ class WorldStore(private val gameDir: File, private val clock: () -> Long = Syst
         val source = dir(folder)
         if (!source.isDirectory) throw IOException("No world $folder")
         checkNotInUse(folder)
+        val size = checkRestorable(folder)
         launcherBackupsDir.mkdirs()
-        ensureSpace(launcherBackupsDir, walkWorld(source).filter { it.isFile }.sumOf { it.length() })
+        ensureSpace(launcherBackupsDir, size)
         var time = clock()
         var target = File(launcherBackupsDir, "${stampOf(time)}_$folder.zip")
         while (target.exists()) {
@@ -174,12 +186,29 @@ class WorldStore(private val gameDir: File, private val clock: () -> Long = Syst
         val tmp = File(launcherBackupsDir, ".${target.name}.tmp")
         try {
             tmp.outputStream().use { zip(source, it) }
+            if (tmp.length() > maxZipBytes) throw WorldTooLargeException()
             if (!tmp.renameTo(target)) throw IOException("Could not write $target")
         } finally {
             tmp.delete()
         }
         prunable(backups(), folder, target, keep).drop(KEEP_BACKUPS - 1).forEach { it.file.delete() }
         return WorldBackup(target, time, target.length(), byLauncher = true)
+    }
+
+    /**
+     * Throws [WorldTooLargeException] when a zip of the world would hold more files or bytes than [restore] and
+     * [import] accept. Returns the world's size in bytes.
+     */
+    fun checkRestorable(folder: String): Long {
+        var entries = 0
+        var bytes = 0L
+        walkWorld(dir(folder)).forEach { f ->
+            if (f.name == SESSION_LOCK) return@forEach
+            entries++
+            if (f.isFile) bytes += f.length()
+        }
+        if (entries > maxEntries || bytes > maxUnzippedBytes) throw WorldTooLargeException()
+        return bytes
     }
 
     /** The game's backups and the launcher's, newest first. */
@@ -297,14 +326,14 @@ class WorldStore(private val gameDir: File, private val clock: () -> Long = Syst
         val staging = File(savesDir, "$STAGING_PREFIX${clock()}-${System.nanoTime()}")
         val root = File(staging, STAGED_ROOT).apply { mkdirs() }
         val rootPath = root.canonicalPath + File.separator
-        val limit = minOf(MAX_UNZIPPED_BYTES, savesDir.usableSpace - FREE_SPACE_RESERVE)
+        val limit = minOf(maxUnzippedBytes, savesDir.usableSpace - FREE_SPACE_RESERVE)
         var total = 0L
         var entries = 0
         try {
-            ZipInputStream(LimitedInput(input, MAX_ZIP_BYTES).buffered()).use { zip ->
+            ZipInputStream(LimitedInput(input, maxZipBytes).buffered()).use { zip ->
                 while (true) {
                     val e = zip.nextEntry ?: break
-                    if (++entries > MAX_ENTRIES) throw WorldFormatException("The zip has more than $MAX_ENTRIES files")
+                    if (++entries > maxEntries) throw WorldFormatException("The zip has more than $maxEntries files")
                     val out = File(root, e.name)
                     if (!out.canonicalPath.startsWith(rootPath) && out.canonicalPath + File.separator != rootPath) {
                         throw WorldFormatException("Unsafe path in zip: ${e.name}")
@@ -319,7 +348,7 @@ class WorldStore(private val gameDir: File, private val clock: () -> Long = Syst
                                 val r = zip.read(buf)
                                 if (r < 0) break
                                 total += r
-                                if (total > MAX_UNZIPPED_BYTES) throw WorldFormatException("World is larger than ${MAX_UNZIPPED_BYTES shr 30} GB")
+                                if (total > maxUnzippedBytes) throw WorldFormatException("World is larger than ${maxUnzippedBytes shr 30} GB")
                                 if (total > limit) throw NotEnoughSpaceException()
                                 o.write(buf, 0, r)
                             }

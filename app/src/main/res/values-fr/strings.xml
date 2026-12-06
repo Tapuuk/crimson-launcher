@@ -985,6 +985,7 @@
     <string name="world_data_pack_too_deep">pack.mcmeta est dans %1$s/. Compressez le contenu de ce dossier.</string>
     <string name="world_data_pack_disabled_in_game">Désactivé dans le jeu</string>
     <string name="world_action_failed">Ça n’a pas marché. Réessayez.</string>
+    <string name="world_too_big_to_back_up">Ce monde est trop gros pour être sauvegardé.</string>
     <string name="world_backup_delete_body">La sauvegarde est supprimée de ce téléphone.</string>
     <string name="pages_no_space">Pas assez d’espace libre sur ce téléphone</string>
     <string name="pages_game_running">Fermez d’abord le jeu. Il utilise ces fichiers.</string>

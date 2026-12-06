@@ -951,6 +951,7 @@
     <string name="world_data_pack_too_deep">pack.mcmeta nằm trong %1$s/. Hãy nén phần bên trong thư mục đó.</string>
     <string name="world_data_pack_disabled_in_game">Đã tắt trong trò chơi</string>
     <string name="world_action_failed">Không thực hiện được. Thử lại.</string>
+    <string name="world_too_big_to_back_up">Thế giới này quá lớn để sao lưu.</string>
     <string name="world_backup_delete_body">Bản sao lưu sẽ bị xoá khỏi điện thoại này.</string>
     <string name="pages_no_space">Điện thoại không đủ dung lượng trống</string>
     <string name="pages_game_running">Hãy đóng trò chơi trước. Nó đang dùng các tệp này.</string>

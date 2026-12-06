@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.instance.settings
 
+import com.phonelauncher.core.model.JvmArgsText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -342,7 +343,7 @@ private fun EnvDialog(oldName: String?, oldValue: String, onSave: (String, Strin
 /** Space-separated Java arguments; [onChange] gets the raw text on every keystroke. */
 @Composable
 fun JavaArgsField(initial: List<String>, label: String, hint: String, onChange: (String) -> Unit) {
-    var text by rememberSaveable { mutableStateOf(initial.joinToString(" ")) }
+    var text by rememberSaveable { mutableStateOf(JvmArgsText.join(initial)) }
     BrickField(
         value = text,
         onValueChange = {
@@ -359,4 +360,4 @@ fun JavaArgsField(initial: List<String>, label: String, hint: String, onChange: 
     )
 }
 
-fun splitArgs(text: String): List<String> = text.split(Regex("\\s+")).filter { it.isNotBlank() }
+fun splitArgs(text: String): List<String> = JvmArgsText.split(text)

@@ -6,10 +6,14 @@ import java.net.InetAddress
 /** The A and AAAA records of one DNS answer and the shortest TTL among them. */
 internal class DnsAnswer(val addresses: List<InetAddress>, val ttlSeconds: Long)
 
-/** Just enough of RFC 1035 for a DNS-over-HTTPS lookup of IPv4 and IPv6 addresses. */
+/** One SRV record (RFC 2782). */
+internal data class SrvRecord(val priority: Int, val weight: Int, val port: Int, val target: String)
+
+/** Just enough of RFC 1035 for a DNS-over-HTTPS lookup of IPv4 and IPv6 addresses, and for SRV answers. */
 internal object DnsMessage {
     const val TYPE_A = 1
     const val TYPE_AAAA = 28
+    const val TYPE_SRV = 33
     private const val CLASS_IN = 1
 
     fun encodeQuery(host: String, type: Int = TYPE_A): ByteArray {
@@ -56,6 +60,64 @@ internal object DnsMessage {
             return if (found.isEmpty()) null else DnsAnswer(found, ttl)
         } catch (_: IndexOutOfBoundsException) {
             return null
+        }
+    }
+
+    /** The SRV records of a successful answer; empty when there are none or [data] is malformed. */
+    fun decodeSrv(data: ByteArray): List<SrvRecord> {
+        try {
+            if (data.size < 12) return emptyList()
+            val flags = u16(data, 2)
+            if (flags and 0x8000 == 0 || flags and 0x000F != 0) return emptyList()
+            var pos = 12
+            repeat(u16(data, 4)) { pos = skipName(data, pos) + 4 }
+            val found = mutableListOf<SrvRecord>()
+            repeat(u16(data, 6)) {
+                pos = skipName(data, pos)
+                val type = u16(data, pos)
+                val cls = u16(data, pos + 2)
+                val length = u16(data, pos + 8)
+                pos += 10
+                if (pos + length > data.size) return emptyList()
+                if (cls == CLASS_IN && type == TYPE_SRV && length >= 7) {
+                    val target = readName(data, pos + 6)
+                    if (target != null) found += SrvRecord(u16(data, pos), u16(data, pos + 2), u16(data, pos + 4), target)
+                }
+                pos += length
+            }
+            return found
+        } catch (_: IndexOutOfBoundsException) {
+            return emptyList()
+        }
+    }
+
+    /** The record a client should try first: lowest priority, then highest weight. Null for the "." no-service target. */
+    fun pickSrv(records: List<SrvRecord>): SrvRecord? =
+        records.filter { it.target.isNotEmpty() && it.port != 0 }
+            .minWithOrNull(compareBy<SrvRecord> { it.priority }.thenByDescending { it.weight })
+
+    /** The dotted name at [start], following compression pointers; null on a pointer loop or an overlong name. */
+    private fun readName(data: ByteArray, start: Int): String? {
+        val labels = mutableListOf<String>()
+        var pos = start
+        var jumps = 0
+        var total = 0
+        while (true) {
+            val len = data[pos].toInt() and 0xFF
+            when {
+                len == 0 -> return labels.joinToString(".")
+                len and 0xC0 == 0xC0 -> {
+                    if (++jumps > 32) return null
+                    pos = ((len and 0x3F) shl 8) or (data[pos + 1].toInt() and 0xFF)
+                }
+                len and 0xC0 != 0 -> return null
+                else -> {
+                    total += len + 1
+                    if (total > 255) return null
+                    labels += String(data, pos + 1, len, Charsets.US_ASCII)
+                    pos += len + 1
+                }
+            }
         }
     }
 

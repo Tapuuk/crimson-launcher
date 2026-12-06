@@ -244,6 +244,17 @@ class PrismImportTest {
     }
 
     @Test
+    fun quotedJavaArgumentsSurviveImportAndExport() {
+        val cfg = PrismFormat.parseCfg("OverrideJavaArgs=true\nJvmArgs=-Dfoo=\\\"a b\\\" -Xss4M\n")
+        val settings = PrismFormat.settingsOf(cfg)
+        assertEquals(listOf("-Dfoo=a b", "-Xss4M"), settings.extraJvmArgs)
+        for (args in listOf(listOf("-Dfoo=a b", "-Xss4M"), listOf("-Dfoo=a b"), listOf("-Dpath=C:\\x y", "it's"), listOf("\"-Done=two words\""))) {
+            val written = PrismFormat.settingsCfg(InstanceSettings(extraJvmArgs = args)).joinToString("\n")
+            assertEquals(args, PrismFormat.settingsOf(PrismFormat.parseCfg(written)).extraJvmArgs)
+        }
+    }
+
+    @Test
     fun overridesNeverWriteTheLaunchersOwnFiles() = runBlocking {
         val reserved = listOf("launch-profile.json", "launch-profile.base.json", "mod-info.json", "modpack.json", "modpack-backups/1.zip", "modpack-update/x", "icon.png")
         val kept = listOf("config/icon.png", "options.txt")

@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.instance
 
+import com.phonelauncher.core.model.JvmArgsText
 import android.text.format.DateUtils
 import com.phonelauncher.app.ui.components.RowButton
 import com.phonelauncher.app.ui.components.ToolbarIcon
@@ -1277,7 +1278,7 @@ private fun AdvancedBody(ui: InstanceSettingsUi, onApi: (GraphicsApi?) -> Unit, 
             if (ui.settings.overridesJvmArgs) {
                 JavaArgsField(ui.settings.extraJvmArgs, stringResource(R.string.instance_extra_flags), stringResource(R.string.instance_extra_flags_hint), onJvmArgs)
             } else {
-                GlobalValues(ui.defaults.jvmArgs.joinToString(" "))
+                GlobalValues(JvmArgsText.join(ui.defaults.jvmArgs))
             }
             Text(stringResource(R.string.instance_env), style = MaterialTheme.typography.titleSmallEmphasized, modifier = Modifier.padding(top = Space.s))
             OverrideGlobal(ui.settings.overridesEnv, launch.onEnvOverride)

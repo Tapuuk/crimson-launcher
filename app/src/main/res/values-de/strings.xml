@@ -968,6 +968,7 @@
     <string name="world_data_pack_too_deep">pack.mcmeta liegt in %1$s/. Packe den Inhalt dieses Ordners in die .zip.</string>
     <string name="world_data_pack_disabled_in_game">Im Spiel deaktiviert</string>
     <string name="world_action_failed">Das hat nicht geklappt. Versuch es erneut.</string>
+    <string name="world_too_big_to_back_up">Diese Welt ist zu groß zum Sichern.</string>
     <string name="world_backup_delete_body">Die Sicherung wird von diesem Handy gelöscht.</string>
     <string name="pages_no_space">Nicht genug freier Platz auf diesem Handy</string>
     <string name="pages_game_running">Schließe erst das Spiel. Es nutzt diese Dateien.</string>

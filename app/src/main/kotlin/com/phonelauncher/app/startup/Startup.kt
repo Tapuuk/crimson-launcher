@@ -1,5 +1,6 @@
 package com.phonelauncher.app.startup
 
+import com.phonelauncher.app.share.ShareFiles
 import android.util.Log
 import com.phonelauncher.app.di.AppScope
 import com.phonelauncher.app.di.DemoFakes
@@ -79,6 +80,7 @@ class Startup @Inject constructor(
                 step("incoming files") { dropStaleIncoming() }
                 step("scan cache") { dropStaleScanCache() }
                 step("world staging") { sweepWorldStaging() }
+                step("share folder") { ShareFiles.prune(paths.cacheDir.resolve("share"), System.currentTimeMillis()) }
             }
             maintenance.complete(Unit)
         }

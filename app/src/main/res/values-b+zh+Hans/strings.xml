@@ -951,6 +951,7 @@
     <string name="world_data_pack_too_deep">pack.mcmeta 位于 %1$s/ 内。请压缩该文件夹内的内容。</string>
     <string name="world_data_pack_disabled_in_game">已在游戏中禁用</string>
     <string name="world_action_failed">操作失败。请重试。</string>
+    <string name="world_too_big_to_back_up">此世界太大，无法备份。</string>
     <string name="world_backup_delete_body">此备份将从此手机删除。</string>
     <string name="pages_no_space">此手机的可用空间不足</string>
     <string name="pages_game_running">请先关闭游戏，它正在使用这些文件。</string>
