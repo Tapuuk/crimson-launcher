@@ -12,6 +12,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -165,7 +167,6 @@ import com.phonelauncher.app.ui.components.levelColors
 import com.phonelauncher.app.ui.components.InfoButton
 import com.phonelauncher.app.ui.components.WhySheet
 import com.phonelauncher.app.ui.components.launcherTopBarScroll
-import com.phonelauncher.app.ui.components.rememberHideAndRun
 import com.phonelauncher.app.ui.components.rememberHideSheet
 import com.phonelauncher.app.ui.components.reportHeight
 import com.phonelauncher.app.ui.components.shortWindow
@@ -293,8 +294,9 @@ fun InstanceRoute(vm: InstanceViewModel, importVm: FileImportViewModel, initialT
     actions.ops?.takeIf { actions.showOpsMessages }?.let { ops -> LaunchedEffect(ops) { ops.messages.collect { msg -> launch { snackbar.showSnackbar(msg) } } } }
     val back by rememberUpdatedState(actions.onBack)
     actions.ops?.let { ops -> LaunchedEffect(ops, vm) { ops.hidden.collect { id -> if (id == vm.instanceId) back?.invoke() } } }
+    var resumedBefore by remember(vm) { mutableStateOf(false) }
     LifecycleResumeEffect(vm) {
-        vm.refreshControlsLayouts()
+        if (resumedBefore) vm.refresh() else resumedBefore = true
         onPauseOrDispose {}
     }
     val pages = actions.contentPages?.let {
@@ -511,43 +513,51 @@ fun InstanceScreen(
                         val away = remember { ScrollAway() }
                         val motion = MaterialTheme.motionScheme
                         LaunchedEffect(pager.settledPage) { away.animateReset(motion.defaultSpatialSpec()) }
-                        Column(Modifier.fillMaxSize().nestedScroll(away.connection)) {
-                            val expand = AppMotion.expandIn()
-                            val collapse = AppMotion.collapseOut()
-                            Column(Modifier.scrollAway(away)) {
-                                AnimatedVisibility(state.phoneSafeNotice, enter = expand, exit = collapse) {
-                                    PhoneSafeNotice(state.phoneSafe, state.phoneSafeBusy, phoneSafe, Modifier.padding(horizontal = PageMargin).padding(top = Space.xs))
-                                }
-                                var lastShortfall by remember { mutableStateOf(state.memoryShortfall) }
-                                state.memoryShortfall?.let { lastShortfall = it }
-                                AnimatedVisibility(state.memoryShortfall != null, enter = expand, exit = collapse) {
-                                    lastShortfall?.let { shortfall ->
-                                        NoticeCard(Icons.Filled.Warning, memoryWarningText(shortfall), Modifier.padding(horizontal = PageMargin).padding(top = Space.xs), tone = Tone.Error)
+                        BoxWithConstraints(Modifier.fillMaxSize()) {
+                            val maxHeaderHeight = maxHeight * 0.45f
+                            Column(Modifier.fillMaxSize()) {
+                                val expand = AppMotion.expandIn()
+                                val collapse = AppMotion.collapseOut()
+                                Column(
+                                    Modifier
+                                        .scrollAway(away)
+                                        .heightIn(max = maxHeaderHeight)
+                                        .verticalScroll(rememberScrollState()),
+                                ) {
+                                    AnimatedVisibility(state.phoneSafeNotice, enter = expand, exit = collapse) {
+                                        PhoneSafeNotice(state.phoneSafe, state.phoneSafeBusy, phoneSafe, Modifier.padding(horizontal = PageMargin).padding(top = Space.xs))
+                                    }
+                                    var lastShortfall by remember { mutableStateOf(state.memoryShortfall) }
+                                    state.memoryShortfall?.let { lastShortfall = it }
+                                    AnimatedVisibility(state.memoryShortfall != null, enter = expand, exit = collapse) {
+                                        lastShortfall?.let { shortfall ->
+                                            NoticeCard(Icons.Filled.Warning, memoryWarningText(shortfall), Modifier.padding(horizontal = PageMargin).padding(top = Space.xs), tone = Tone.Error)
+                                        }
                                     }
                                 }
-                            }
-                            val baseViewConfig = LocalViewConfiguration.current
-                            val pagerSlop = maxOf(baseViewConfig.touchSlop * 3.5f, with(density) { 32.dp.toPx() })
-                            val pagerViewConfig = remember(baseViewConfig, pagerSlop) {
-                                object : ViewConfiguration by baseViewConfig {
-                                    override val touchSlop: Float get() = pagerSlop
+                                val baseViewConfig = LocalViewConfiguration.current
+                                val pagerSlop = maxOf(baseViewConfig.touchSlop * 3.5f, with(density) { 32.dp.toPx() })
+                                val pagerViewConfig = remember(baseViewConfig, pagerSlop) {
+                                    object : ViewConfiguration by baseViewConfig {
+                                        override val touchSlop: Float get() = pagerSlop
+                                    }
                                 }
-                            }
-                            CompositionLocalProvider(LocalViewConfiguration provides pagerViewConfig) {
-                                HorizontalPager(pager, Modifier.weight(1f)) { t ->
-                                    CompositionLocalProvider(LocalViewConfiguration provides baseViewConfig) {
-                                        when (t) {
-                                            0 -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                                                val hasPhoneSafeOff = instance?.loader != Loader.VANILLA && state.phoneSafe.any { it.kind == PhoneSafeKind.OFF }
-                                                AnimatedVisibility(hasPhoneSafeOff, enter = expand, exit = collapse) {
-                                                    PhoneSafeSection(state.phoneSafe, state.phoneSafeOpen, state.phoneSafeBusy, phoneSafe, Modifier.widthIn(max = Scale.PageMaxWidth))
+                                CompositionLocalProvider(LocalViewConfiguration provides pagerViewConfig) {
+                                    HorizontalPager(pager, Modifier.weight(1f).nestedScroll(away.connection)) { t ->
+                                        CompositionLocalProvider(LocalViewConfiguration provides baseViewConfig) {
+                                            when (t) {
+                                                0 -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                                    val hasPhoneSafeOff = instance?.loader != Loader.VANILLA && state.phoneSafe.any { it.kind == PhoneSafeKind.OFF }
+                                                    AnimatedVisibility(hasPhoneSafeOff, enter = expand, exit = collapse) {
+                                                        PhoneSafeSection(state.phoneSafe, state.phoneSafeOpen, state.phoneSafeBusy, phoneSafe, Modifier.widthIn(max = Scale.PageMaxWidth))
+                                                    }
+                                                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                                                        actions.contentPages?.let { it(bottomSpace) } ?: ModsTab(state, actions, onToggleMod, bottomSpace)
+                                                    }
                                                 }
-                                                Box(Modifier.weight(1f).fillMaxWidth()) {
-                                                    actions.contentPages?.let { it(bottomSpace) } ?: ModsTab(state, actions, onToggleMod, bottomSpace)
-                                                }
+                                                2 -> actions.gamePage?.invoke(bottomSpace, { msg -> messageScope.launch { snackbar.showSnackbar(msg) } }, onRetry)
+                                                else -> SettingsTab(state, bottomSpace, onRenderer, onApi, onHeapAuto, onHeap, onJvmArgs, onUndoFix, launchActions, actions.onVersion, onJoinOnLaunch, launch, performance, phoneSafe)
                                             }
-                                            2 -> actions.gamePage?.invoke(bottomSpace, { msg -> messageScope.launch { snackbar.showSnackbar(msg) } }, onRetry)
-                                            else -> SettingsTab(state, bottomSpace, onRenderer, onApi, onHeapAuto, onHeap, onJvmArgs, onUndoFix, launchActions, actions.onVersion, onJoinOnLaunch, launch, performance, phoneSafe)
                                         }
                                     }
                                 }
@@ -680,9 +690,8 @@ private fun AddFromFilesButton(mods: Boolean, onPick: (PackKind?) -> Unit) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ImportReviewSheet(review: FileImportUi, files: FileImportHooks) {
-    BrickSheet(files.onDismiss, title = stringResource(R.string.import_review_title), verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
+    BrickSheet(files.onDismiss, title = stringResource(R.string.import_review_title), dismissible = !review.adding, verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
         val hide = rememberHideSheet()
-        val hideAndRun = rememberHideAndRun()
         Text(
             stringResource(R.string.import_review_body),
             style = MaterialTheme.typography.bodyMedium,
@@ -698,7 +707,7 @@ internal fun ImportReviewSheet(review: FileImportUi, files: FileImportHooks) {
             )
         }
         review.items.forEachIndexed { i, item ->
-            val enabled = !item.failed && !item.scanning
+            val enabled = !item.failed && !item.scanning && !review.adding
             SegmentedCheckRow(
                 seg = Seg(i, review.items.size),
                 checked = item.selected,
@@ -720,10 +729,10 @@ internal fun ImportReviewSheet(review: FileImportUi, files: FileImportHooks) {
         }
         if (review.adding) LinearWavyProgressIndicator(Modifier.fillMaxWidth().padding(Space.s))
         val cancel = @Composable { m: Modifier ->
-            SecondaryButton(stringResource(R.string.cancel), hide, m)
+            SecondaryButton(stringResource(R.string.cancel), hide, m, enabled = !review.adding)
         }
         val add = @Composable { m: Modifier ->
-            MainButton(pluralStringResource(R.plurals.import_add_n, review.chosen.size, review.chosen.size), { hideAndRun(files.onAdd) }, m, enabled = review.ready && review.chosen.isNotEmpty())
+            MainButton(pluralStringResource(R.plurals.import_add_n, review.chosen.size, review.chosen.size), files.onAdd, m, enabled = review.ready && review.chosen.isNotEmpty())
         }
         if (LocalDensity.current.fontScale > 1.3f) {
             Column(verticalArrangement = Arrangement.spacedBy(Space.s), modifier = Modifier.fillMaxWidth().padding(top = Space.l)) {
@@ -905,7 +914,7 @@ private fun SettingsTab(
     LazyColumn(
         contentPadding = PaddingValues(start = PageMargin, end = PageMargin, top = Space.xs, bottom = bottomSpace),
         verticalArrangement = Arrangement.spacedBy(SegmentGap),
-        modifier = Modifier.widthIn(max = Scale.PageMaxWidth).fillMaxSize(),
+        modifier = Modifier.widthIn(max = Scale.PageMaxWidth).fillMaxSize().imePadding(),
     ) {
         item(key = "version") {
             SegmentedRow(
