@@ -55,7 +55,7 @@ class InstanceTabsInsetTest {
         tap(name, 20_000)
         val failures = mutableListOf<String>()
         for (tab in listOf("Mods", "Settings", "Game")) {
-            tap(tab, 10_000)
+            tapTab(tab, 10_000)
             device.waitForIdle()
             shot("$tab-start")
             repeat(30) { device.swipe(device.displayWidth / 2, device.displayHeight * 7 / 10, device.displayWidth / 2, device.displayHeight * 3 / 10, 40); device.waitForIdle() }
@@ -69,6 +69,12 @@ class InstanceTabsInsetTest {
             if (lowest != null && lowest.second.bottom > toolbarTop) failures += "$tab: '${lowest.first}' ends at ${lowest.second.bottom}, the toolbar starts at $toolbarTop"
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    /** The tab row sits above the tab's content, which can hold a row with the same text, such as the Mods row on Mods. */
+    private fun tapTab(text: String, timeoutMs: Long) {
+        assertNotNull("no '$text'", device.wait(Until.findObject(By.text(text)), timeoutMs))
+        device.findObjects(By.text(text)).minBy { it.visibleBounds.top }.click()
     }
 
     private fun tap(text: String, timeoutMs: Long) {

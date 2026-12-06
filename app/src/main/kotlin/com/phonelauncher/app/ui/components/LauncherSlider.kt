@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.components
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
@@ -15,6 +16,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,7 +53,9 @@ fun LauncherSlider(
         interactionSource = source,
         thumb = { SliderDefaults.Thumb(interactionSource = source, thumbSize = DpSize(4.dp, 48.dp)) },
         // The slider takes all four arrows; up and down move on so a controller can leave it.
+        // A locked slider still takes the drag, so it doesn't fall through to the tab pager and switch tabs.
         modifier = modifier
+            .then(if (enabled) Modifier else Modifier.pointerInput(Unit) { detectHorizontalDragGestures { change, _ -> change.consume() } })
             .focusRing(CircleShape)
             .onPreviewKeyEvent {
                 when (it.key) {

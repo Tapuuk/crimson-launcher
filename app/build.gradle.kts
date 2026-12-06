@@ -263,4 +263,7 @@ val segvProbe = tasks.register<Exec>("segvProbe") {
             "-Wl,-z,max-page-size=16384", "-o", out.path) + sources.map { it.path } + listOf("-ldl"),
     )
 }
-tasks.matching { it.name == "mergeDebugAndroidTestAssets" }.configureEach { dependsOn(segvProbe) }
+// Lint reads the androidTest asset folders too.
+tasks.matching {
+    it.name == "mergeDebugAndroidTestAssets" || it.name == "generateDebugAndroidTestLintModel" || it.name == "lintAnalyzeDebugAndroidTest"
+}.configureEach { dependsOn(segvProbe) }

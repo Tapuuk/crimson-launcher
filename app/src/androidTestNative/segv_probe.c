@@ -99,3 +99,26 @@ JNIEXPORT jint JNICALL Java_com_phonelauncher_app_CrashHandlerProbe_abortHandOff
     }
     return pid < 0 ? -2 : wait_child(pid);
 }
+
+static void handler_front(int sig, siginfo_t *info, void *uc) { handler_a(sig, info, uc); }
+
+/* The last step of the hand-off with no crash_capture.c code in it: a handler with the flags ours takes from A,
+ * which calls A, then a raised SIGABRT. Bits: 1 A did not run once, 2 the default action was not left in place. */
+JNIEXPORT jint JNICALL Java_com_phonelauncher_app_CrashHandlerProbe_resetHandControlInChild(JNIEnv *env, jclass cls) {
+    pid_t pid = fork();
+    if (pid == 0) {
+        int bad = 0;
+        struct sigaction front, now;
+        memset(&front, 0, sizeof(front));
+        front.sa_sigaction = handler_front;
+        front.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_RESETHAND | SA_NODEFER;
+        sigemptyset(&front.sa_mask);
+        sigaction(SIGABRT, &front, NULL);
+        raise(SIGABRT);
+        sigaction(SIGABRT, NULL, &now);
+        if (a_calls != 1) bad |= 1;
+        if (now.sa_handler != SIG_DFL) bad |= 2;
+        _exit(bad);
+    }
+    return pid < 0 ? -2 : wait_child(pid);
+}

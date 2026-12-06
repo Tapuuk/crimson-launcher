@@ -82,8 +82,9 @@ class QaDeviceTest {
                 .setPackage(context.packageName)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-        val imported = graph.paths().cacheDir.resolve("import").resolve("modpack").resolve(name)
-        withTimeout(30_000) { while (!imported.isFile) delay(100) }
+        val importRoot = graph.paths().cacheDir.resolve("import").resolve("modpack")
+        fun imported() = importRoot.listFiles().orEmpty().any { File(it, name).isFile }
+        withTimeout(30_000) { while (!imported()) delay(100) }
         val incoming = graph.paths().cacheDir.resolve("incoming").listFiles().orEmpty().flatMap { it.listFiles().orEmpty().toList() }
         assertTrue("left in incoming: $incoming", incoming.none { it.name == name })
         pack.delete()

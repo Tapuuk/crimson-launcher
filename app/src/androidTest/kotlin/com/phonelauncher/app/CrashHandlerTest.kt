@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -13,6 +14,7 @@ import java.io.File
 object CrashHandlerProbe {
     @JvmStatic external fun crashInChild(reportPath: String): Int
     @JvmStatic external fun abortHandOffInChild(): Int
+    @JvmStatic external fun resetHandControlInChild(): Int
 }
 
 /** PLHook's crash handler, run in forked children: what it writes, and how it hands SIGABRT to later installers. */
@@ -31,6 +33,10 @@ class CrashHandlerTest {
     }
 
     @Test fun aLaterSigabrtHandlerIsToldTheRealPreviousOne() {
+        // The probe is arm64 code. An x86_64 device runs it under its ARM translator, whose signal delivery is checked
+        // first with plain handlers and none of ours: if that already fails, the device can't run this check.
+        val control = CrashHandlerProbe.resetHandControlInChild()
+        assumeTrue("this device can't deliver a one-shot SIGABRT to a handler that chains to another: $control", control == 1000)
         assertEquals("1000 plus the failed checks' bits, see segv_probe.c", 1000, CrashHandlerProbe.abortHandOffInChild())
     }
 
