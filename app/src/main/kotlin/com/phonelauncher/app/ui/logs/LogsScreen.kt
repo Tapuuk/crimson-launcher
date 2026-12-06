@@ -368,6 +368,7 @@ fun LogFileRoute(vm: LogFileViewModel, onBack: () -> Unit) {
     val name by vm.instanceName.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
+    val canDelete by vm.canDelete.collectAsStateWithLifecycle()
     val view = rememberLogViewState()
     val snackbar = remember { SnackbarHostState() }
     var confirm by rememberSaveable { mutableStateOf(false) }
@@ -380,7 +381,7 @@ fun LogFileRoute(vm: LogFileViewModel, onBack: () -> Unit) {
         actions = {
             LogActions(
                 view, busy, enabled = state.lines.isNotEmpty(), onCopy = vm::copy, onShare = vm::share, onUpload = vm.upload::start,
-                extra = listOf(MenuEntry(stringResource(R.string.logs_delete), Icons.Filled.Delete, destructive = true) { confirm = true }),
+                extra = listOfNotNull(MenuEntry(stringResource(R.string.logs_delete), Icons.Filled.Delete, destructive = true) { confirm = true }.takeIf { canDelete }),
             )
         },
     ) { padding ->
@@ -400,7 +401,7 @@ fun LogFileRoute(vm: LogFileViewModel, onBack: () -> Unit) {
             }
         }
     }
-    if (confirm) {
+    if (confirm && canDelete) {
         DeleteDialog(
             stringResource(R.string.logs_delete_title, state.name),
             stringResource(R.string.logs_delete_body),

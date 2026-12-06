@@ -34,6 +34,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.Gamepad
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AccountCircle
@@ -649,8 +651,8 @@ private fun InstanceOverflow(instanceId: String, managed: Boolean, actions: Inst
                 ),
                 listOfNotNull(
                     actions.onModpack?.takeIf { managed }?.let { go -> MenuEntry(stringResource(R.string.modpack_title)) { close(); go() } },
-                    actions.onExport?.let { MenuEntry(stringResource(R.string.export_menu)) { exportOpen = true } },
-                    actions.onExportList?.let { MenuEntry(stringResource(R.string.export_list)) { close(); listOpen = true } },
+                    actions.onExport?.let { MenuEntry(stringResource(R.string.export_menu), Icons.Filled.Archive) { exportOpen = true } },
+                    actions.onExportList?.let { MenuEntry(stringResource(R.string.export_list), Icons.Filled.IosShare) { close(); listOpen = true } },
                     MenuEntry(stringResource(R.string.logs_minecraft_log), Icons.AutoMirrored.Filled.Notes) { close(); actions.onMinecraftLog() },
                     MenuEntry(stringResource(R.string.logs_other_logs), Icons.Filled.FolderOpen) { close(); actions.onOtherLogs() },
                     MenuEntry(stringResource(R.string.sessions_title), Icons.AutoMirrored.Filled.ShowChart) { close(); actions.onSessions() },
