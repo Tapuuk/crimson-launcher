@@ -133,7 +133,13 @@ class DefaultModpackImporter @Inject constructor(
         }
     }.flowOn(io)
 
-    override fun install(plan: ModpackPlan, pack: File, skip: Set<String>, config: InstanceSettings): Flow<ModpackInstallProgress> = channelFlow {
+    override fun install(
+        plan: ModpackPlan,
+        pack: File,
+        skip: Set<String>,
+        config: InstanceSettings,
+        cancelledByUser: () -> Boolean,
+    ): Flow<ModpackInstallProgress> = channelFlow {
         var created: Instance? = null
         var gone = emptyList<String>()
         var sink: ProgressSink? = null
@@ -186,7 +192,7 @@ class DefaultModpackImporter @Inject constructor(
             withContext(NonCancellable + io) { PackFileCache.clear(packFileCache) }
         } catch (e: CancellationException) {
             withContext(NonCancellable + io) {
-                PackFileCache.clear(packFileCache)
+                if (cancelledByUser()) PackFileCache.clear(packFileCache) else PackFileCache.keep(packFileCache, fetching.map { it.second })
                 discard(created)
             }
             throw e

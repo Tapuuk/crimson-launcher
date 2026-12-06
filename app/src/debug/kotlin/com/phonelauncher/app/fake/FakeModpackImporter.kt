@@ -40,7 +40,7 @@ class FakeModpackImporter @Inject constructor(
         emit(ModpackInspection.Ready(plan))
     }
 
-    override fun install(plan: ModpackPlan, pack: File, skip: Set<String>, config: InstanceSettings): Flow<ModpackInstallProgress> = flow {
+    override fun install(plan: ModpackPlan, pack: File, skip: Set<String>, config: InstanceSettings, cancelledByUser: () -> Boolean): Flow<ModpackInstallProgress> = flow {
         val files = plan.entries.count { it.path !in skip }
         val created = instances.create(plan.name, plan.minecraftVersion, plan.loader, plan.loaderVersion, modpackSource = "mrpack:${pack.name}")
         for (i in 1..files) {

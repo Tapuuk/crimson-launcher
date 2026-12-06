@@ -299,7 +299,7 @@ class ModpackInstallWorker @AssistedInject constructor(
             var created: String? = finished
             var goneOnDownload = emptyList<String>()
             if (finished == null) follow(
-                importer.install(job.plan, File(dir, InstallWork.PACK_FILE), job.skip, job.config)
+                importer.install(job.plan, File(dir, InstallWork.PACK_FILE), job.skip, job.config, ::cancelledByUser)
                     .map { event ->
                         goneOnDownload = event.gone
                         event.instanceId?.takeIf { it != created }?.let { id ->

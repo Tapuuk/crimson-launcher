@@ -142,6 +142,22 @@ class OptionsTxtTest {
     }
 
     @Test
+    fun writingSwapsInANewFileSoAKillMidWriteCannotEmptyTheOldOne() {
+        val game = kotlin.io.path.createTempDirectory("options").toFile()
+        try {
+            val options = File(game, "options.txt").apply { writeText("guiScale:2\n") }
+            val old = File(game, "old.txt")
+            java.nio.file.Files.createLink(old.toPath(), options.toPath())
+            OptionsTxt.write(game, mapOf("overrideWidth" to "1920"))
+            assertEquals("guiScale:2\noverrideWidth:1920\n", options.readText())
+            assertEquals("the old file is never written in place", "guiScale:2\n", old.readText())
+            assertFalse(File(game, "options.txt.tmp").exists())
+        } finally {
+            game.deleteRecursively()
+        }
+    }
+
+    @Test
     fun keepsValuesThatContainColons() {
         assertEquals("key:new\nlastServer:mc.example.org:25565\n", OptionsTxt.rewrite("key:old\nlastServer:mc.example.org:25565", mapOf("key" to "new")))
     }

@@ -105,7 +105,7 @@ class Qa2FixesTest {
     /** Creates its game, reports progress, then fails without removing the game, like an importer cut off mid-install. */
     private class FailingImporter(private val w: FakeWorld) : ModpackImporter {
         override fun inspect(pack: File, device: DeviceProfile): Flow<ModpackInspection> = emptyFlow()
-        override fun install(plan: ModpackPlan, pack: File, skip: Set<String>, config: InstanceSettings) = flow {
+        override fun install(plan: ModpackPlan, pack: File, skip: Set<String>, config: InstanceSettings, cancelledByUser: () -> Boolean) = flow {
             val created = w.instances.create(plan.name, plan.minecraftVersion, plan.loader, plan.loaderVersion, "mrpack:test")
             emit(ModpackInstallProgress(InstallProgress("mods", "Downloading mods", 1, 10, 1, 10), created.id))
             emit(ModpackInstallProgress(InstallProgress("mods", "Downloading mods", 1, 10, 1, 10, error = "No connection")))
@@ -156,7 +156,7 @@ class Qa2FixesTest {
         val before = games(w).size
         var imported = 0
         val counting = object : ModpackImporter by w.importer {
-            override fun install(plan: ModpackPlan, pack: File, skip: Set<String>, config: InstanceSettings): Flow<ModpackInstallProgress> {
+            override fun install(plan: ModpackPlan, pack: File, skip: Set<String>, config: InstanceSettings, cancelledByUser: () -> Boolean): Flow<ModpackInstallProgress> {
                 imported++
                 return w.importer.install(plan, pack, skip, config)
             }
