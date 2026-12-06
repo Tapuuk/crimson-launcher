@@ -727,4 +727,73 @@ class CrashDoctorTest {
         assertEquals("flashback-0.39.1.jar", d.suspect?.fileName)
         assertEquals(Fix.DisableMods(listOf("flashback-0.39.1.jar")), d.fixes.first())
     }
+
+    @Test
+    fun uncaughtThreadExceptionHeadersAreParsedAcrossLogsAndDiagnoses() = runTest {
+        val logLines = listOf(
+            "Exception in thread \"main\" java.lang.IllegalStateException: boom",
+            "\tat com.bad.client.Bakery.add(Bakery.java:42)",
+        )
+        assertEquals(listOf(0), Traces.tops(logLines))
+        assertEquals(0, Traces.at(logLines, 0, 80)?.top)
+
+        val modDir = session(name = "thread-mod", mods = twoInstalled)
+        File(modDir, "latest.log").writeText(logLines.joinToString("\n", postfix = "\n"))
+        val ev = SessionReader.read(modDir)
+        assertEquals(0, ev.lastLogError)
+
+        val modDiag = doctor(index = twoIndex()).analyze(modDir)
+        assertEquals("mod_code_exception", modDiag.signatureId)
+        assertEquals(listOf("badmod-1.0.jar"), modDiag.culprits.map { it.fileName })
+
+        val consoleDir = session(name = "thread-console", mods = twoInstalled)
+        File(consoleDir, "latestlog.txt").writeText(logLines.joinToString("\n", postfix = "\n"))
+        val consoleDiag = doctor(index = twoIndex()).analyze(consoleDir)
+        assertEquals("mod_code_exception", consoleDiag.signatureId)
+        assertEquals(listOf("badmod-1.0.jar"), consoleDiag.culprits.map { it.fileName })
+
+        val launcherDir = session(name = "thread-launcher", mods = twoInstalled)
+        File(launcherDir, "latest.log").writeText(
+            "Exception in thread \"Render thread\" java.lang.RuntimeException: window failed\n" +
+                "\tat com.phonelauncher.engine.Window.create(Window.java:10)\n",
+        )
+        val launcherDiag = doctor(index = twoIndex()).analyze(launcherDir)
+        assertEquals("launcher_code_exception", launcherDiag.signatureId)
+    }
+
+    @Test
+    fun androidTombstoneFramesCatchModNativeCrashesAndIgnoreSystemOrRendererLibs() = runTest {
+        val nativeCrashDir = session(name = "tombstone-native")
+        File(nativeCrashDir, "native-crash.txt").writeText(
+            "    #00 pc 0000000000012345  /data/data/com.phonelauncher/cache/libbadphysics.so (step+12)\n",
+        )
+        val nativeDiag = doctor(index = badIndex, libs = mapOf("badmod-1.0.jar" to setOf("libbadphysics.so"))).analyze(nativeCrashDir)
+        assertEquals("mod_native_crash", nativeDiag.signatureId)
+        assertEquals("badmod-1.0.jar", nativeDiag.suspect?.fileName)
+        assertEquals(Confidence.HIGH, nativeDiag.suspect?.confidence)
+
+        val logcatDir = session(name = "tombstone-logcat")
+        File(logcatDir, "logcat.txt").writeText(
+            "11-22 17:15:51.658 19120 19120 F DEBUG   :       #01 pc 0000000000008878  /data/data/com.phonelauncher/files/badmod-0123456789abcdef-libbadphysics.so.tmp (init+4)\n",
+        )
+        val logcatDiag = doctor(index = badIndex).analyze(logcatDir)
+        assertEquals("mod_native_crash", logcatDiag.signatureId)
+        assertEquals("badmod-1.0.jar", logcatDiag.suspect?.fileName)
+
+        val systemDir = session(name = "tombstone-system")
+        File(systemDir, "logcat.txt").writeText(
+            "11-22 17:15:51.658 19120 19120 F DEBUG   :       #00 pc 0000000000001111  /vendor/lib64/libvulkan_adreno.so (vkCreateDevice+8)\n",
+        )
+        val systemDiag = doctor(index = badIndex, libs = mapOf("badmod-1.0.jar" to setOf("libbadphysics.so"))).analyze(systemDir)
+        assertTrue("system lib should not match mod_native_crash", "mod_native_crash" !in systemDiag.allMatches)
+        assertEquals(null, systemDiag.suspect)
+
+        val rendererDir = session(name = "tombstone-renderer")
+        File(rendererDir, "native-crash.txt").writeText(
+            "#00 pc 0000000000002222  /data/app/lib/arm64/libmobileglues.so (glDrawArrays+4)\n" +
+                "#01 pc 0000000000003333  /data/data/com.phonelauncher/cache/libbadphysics.so (draw+8)\n",
+        )
+        val rendererDiag = doctor(index = badIndex, libs = mapOf("badmod-1.0.jar" to setOf("libbadphysics.so"))).analyze(rendererDir)
+        assertEquals("renderer_native_crash", rendererDiag.signatureId)
+    }
 }

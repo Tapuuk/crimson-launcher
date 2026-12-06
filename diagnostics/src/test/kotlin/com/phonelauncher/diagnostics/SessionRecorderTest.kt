@@ -301,4 +301,46 @@ class SessionRecorderTest {
         a.awaitClosed()
         b.awaitClosed()
     }
+
+    @Test
+    fun finalPerfSampleAndHeapPublishKeepLastAgentTelemetryAfterSocketEof() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val paths = FakePaths(tmp.newFolder("root"))
+        val clock = FakeClock()
+        val env = FakeEnvironment(clock, tmp.newFile("stats-agent.jar"))
+        val session = SessionRecorder(paths, env, SessionRegistry(), dispatcher).start(sessionStart())
+
+        val agentArg = session.jvmArgs.single { it.startsWith("-javaagent:") }
+        val port = agentArg.substringAfter("port=").substringBefore(',').toInt()
+        val token = agentArg.substringAfter("token=")
+
+        val publishedHeaps = mutableListOf<Pair<Long, Long>>()
+        val delegateFrames = FakeFrames(syntheticFrames(10, 16_000_000L))
+        val frames = object : com.phonelauncher.core.model.FrameTimeSource by delegateFrames {
+            override fun publishHeap(usedBytes: Long, maxBytes: Long) {
+                publishedHeaps += usedBytes to maxBytes
+            }
+        }
+        val gameDir = tmp.newFolder("game")
+        session.attach(FakeHandle(frames, gameDir))
+        clock.mono += 250_000_000
+        advanceTimeBy(250)
+        runCurrent()
+
+        Socket(InetAddress.getByName("127.0.0.1"), port).use { agent ->
+            agent.getOutputStream().write((AgentProtocol.hello(token) + AgentProtocol.sample(1, 5_000_000, 6_000_000, 8_000_000, 9, 25)).toByteArray())
+            agent.getOutputStream().flush()
+            Thread.sleep(100)
+        }
+        // Close the agent socket immediately before finish(), without running a periodic sample tick first.
+        session.close(ExitInfo(0, null, ExitReason.NORMAL, clock.wall + 1_000))
+        session.awaitClosed()
+
+        val perf = PerfCsv.parse(File(session.dir, "perf.csv").readText())
+        assertTrue(perf.isNotEmpty())
+        assertEquals(5_000_000L, perf.last().heapUsedBytes)
+        assertEquals(8_000_000L, perf.last().heapMaxBytes)
+        assertEquals(9L, perf.last().gcCount)
+        assertTrue(publishedHeaps.contains(5_000_000L to 8_000_000L))
+    }
 }

@@ -73,13 +73,30 @@ class NewerBuildsTest {
         override suspend fun updates(sha1s: List<String>, instance: Instance) = emptyMap<String, ModMetadata>()
     }
 
-    private class Installer(private val dir: File) : ModInstaller {
+    private class Installer(private val dir: File, private val failInstall: Boolean = false) : ModInstaller {
         val installed = mutableListOf<ModMetadata>()
-        override suspend fun fetch(meta: ModMetadata) = File(dir, meta.fileName!!).apply { writeText("jar") }
+        val discarded = mutableListOf<File>()
+        private var seq = 0
+
+        override suspend fun fetch(meta: ModMetadata): File {
+            val sub = File(dir, "f${++seq}").apply { mkdirs() }
+            return File(sub, meta.fileName!!).apply { writeText("jar") }
+        }
+
         override suspend fun install(cached: File, meta: ModMetadata, instance: Instance, verdict: CompatVerdict?, enabled: Boolean): InstalledMod {
+            if (failInstall) error("disk full")
             installed += meta
+            cached.delete()
+            cached.parentFile?.delete()
             return InstalledMod(meta.fileName!!, true, "x", 1, metadata = meta)
         }
+
+        override suspend fun discard(cached: File) {
+            discarded += cached
+            cached.delete()
+            cached.parentFile?.takeIf { it.parentFile == dir }?.delete()
+        }
+
         override suspend fun installDataPack(cached: File, meta: ModMetadata, instance: Instance, into: DataPackFolder, replacing: String?) = cached
         override suspend fun installed(instance: Instance) = emptyList<InstalledMod>()
         override suspend fun setEnabled(instance: Instance, fileName: String, enabled: Boolean) = Unit
@@ -131,8 +148,26 @@ class NewerBuildsTest {
 
     @Test
     fun aProjectWhoseJarIsAnotherModIsNotInstalled() = runTest(dispatcher) {
-        val (added, installed) = run(listOf(UnmetRequirement("slight-gui.jar", "architectury", listOf(fabric(">=1.5.112")))), ids = listOf("something-else"))
+        val w = FakeWorld(tmp.root, kotlinx.coroutines.CoroutineScope(dispatcher), dispatcher)
+        val scanDir = tmp.newFolder()
+        val installer = Installer(scanDir)
+        val added = NewerBuilds(ModSources(listOf(Repo(builds))), installer, Index(listOf("something-else")))
+            .install(w.instances.get(FakeData.FABRIC_ID)!!, listOf(UnmetRequirement("slight-gui.jar", "architectury", listOf(fabric(">=1.5.112"))))) { it.removeSuffix(".jar") }
         assertEquals(emptyList<NewerBuild>(), added)
-        assertEquals(emptyList<ModMetadata>(), installed)
+        assertEquals(emptyList<ModMetadata>(), installer.installed)
+        assertEquals(1, installer.discarded.size)
+        assertEquals(emptyList<File>(), scanDir.listFiles()?.toList().orEmpty())
+    }
+
+    @Test
+    fun aFailedInstallDiscardsTheFetchedJarAndScanSubdir() = runTest(dispatcher) {
+        val w = FakeWorld(tmp.root, kotlinx.coroutines.CoroutineScope(dispatcher), dispatcher)
+        val scanDir = tmp.newFolder()
+        val installer = Installer(scanDir, failInstall = true)
+        val added = NewerBuilds(ModSources(listOf(Repo(builds))), installer, Index(listOf("architectury")))
+            .install(w.instances.get(FakeData.FABRIC_ID)!!, listOf(UnmetRequirement("slight-gui.jar", "architectury", listOf(fabric(">=1.5.112"))))) { it.removeSuffix(".jar") }
+        assertEquals(emptyList<NewerBuild>(), added)
+        assertEquals(1, installer.discarded.size)
+        assertEquals(emptyList<File>(), scanDir.listFiles()?.toList().orEmpty())
     }
 }

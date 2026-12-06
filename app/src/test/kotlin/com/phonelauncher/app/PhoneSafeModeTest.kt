@@ -1327,4 +1327,23 @@ class PhoneSafeModeTest {
         assertEquals(1, engine.launches)
         assertTrue(w.enabled("crashy.jar"))
     }
+
+    @Test
+    fun disablingAModThatBundlesMixinExtrasLeavesUnrelatedModsOnFabric015Plus() = runTest(dispatcher) {
+        val w = world()
+        val bundledJar = File(w.paths.modsDir(FakeData.FABRIC_ID).apply { mkdirs() }, "bundler.jar")
+        java.util.zip.ZipOutputStream(bundledJar.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("fabric.mod.json"))
+            zip.write("""{"schemaVersion":1,"id":"bundler","version":"1.0","provides":["mixinextras"]}""".toByteArray())
+            zip.closeEntry()
+        }
+        val cached = File(tmp.newFolder(), "bundler.jar").apply { writeText("x") }
+        w.mods.install(cached, ModMetadata(ModSource.LOCAL, modId = "bundler", name = "Bundler", version = "1.0", sha1 = "bundler.jar"), w.instance())
+        w.add("unrelated.jar", "unrelated", requires = listOf("mixinextras"))
+
+        val off = w.phoneSafe.turnOff(w.instance(), crash("bundler.jar" to "bundler")).off
+        assertEquals(listOf("bundler"), off.map { it.key })
+        assertFalse(w.enabled("bundler.jar"))
+        assertTrue(w.enabled("unrelated.jar"))
+    }
 }

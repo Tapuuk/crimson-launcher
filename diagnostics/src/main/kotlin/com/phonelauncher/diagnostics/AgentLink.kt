@@ -67,6 +67,7 @@ class AgentServer(
 ) : Closeable {
     private val server: ServerSocketChannel = ServerSocketChannel.open().apply {
         try {
+            socket().reuseAddress = true
             bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 4)
             configureBlocking(false)
         } catch (e: IOException) {
@@ -85,6 +86,7 @@ class AgentServer(
         private set
 
     val pendingCount: Int get() = pending.size
+    internal val reuseAddress: Boolean get() = server.socket().reuseAddress
 
     private class Conn(val channel: SocketChannel, val deadlineNs: Long) {
         val line = StringBuilder(128)
@@ -104,7 +106,6 @@ class AgentServer(
                 closeQuietly(c)
                 if (c === agent) {
                     agent = null
-                    latest.reset()
                 }
             }
         }
@@ -112,7 +113,6 @@ class AgentServer(
             if (!read(a)) {
                 closeQuietly(a)
                 agent = null
-                latest.reset()
             }
         }
     }

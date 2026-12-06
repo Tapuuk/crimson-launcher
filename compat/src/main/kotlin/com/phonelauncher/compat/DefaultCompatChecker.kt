@@ -351,7 +351,7 @@ class DefaultCompatChecker @Inject constructor(
         for ((stem, libs) in groups) {
             if (FALLBACK_NATIVE_STEMS.any { stem.startsWith(it) }) continue
             val so = libs.filter { it.kind == NativeKind.SO }
-            val hasAndroidArm64 = so.any { it.elfMachine == Elf.EM_AARCH64 && !it.isDesktopGlibc }
+            val hasAndroidArm64 = ctx.device.is64Bit && so.any { it.elfMachine == Elf.EM_AARCH64 && !it.isDesktopGlibc }
             if (hasAndroidArm64) continue
             val hasArm32 = so.any { it.elfMachine == Elf.EM_ARM && !it.isDesktopGlibc }
             if (hasArm32 && !ctx.device.is64Bit) continue
@@ -434,7 +434,7 @@ class DefaultCompatChecker @Inject constructor(
         val androidSafeStems = facts.natives.groupBy { nativeStem(it.path) }.filterValues { libs ->
             libs.any {
                 it.kind == NativeKind.SO && !it.isDesktopGlibc &&
-                    (it.elfMachine == Elf.EM_AARCH64 || (!ctx.device.is64Bit && it.elfMachine == Elf.EM_ARM))
+                    ((ctx.device.is64Bit && it.elfMachine == Elf.EM_AARCH64) || (!ctx.device.is64Bit && it.elfMachine == Elf.EM_ARM))
             }
         }.keys
         val inputNative = facts.natives.firstOrNull { n ->

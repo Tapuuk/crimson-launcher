@@ -166,6 +166,11 @@ interface ModInstaller {
     /** Downloads into the scan cache and verifies the hash; does not install. */
     suspend fun fetch(meta: ModMetadata): File
 
+    /** Deletes a file returned by [fetch] and its per-fetch folder when empty. */
+    suspend fun discard(cached: File) {
+        cached.delete()
+    }
+
     /**
      * [verdict] is the scan of [cached], kept as the installed mod's verdict. With [enabled] false the file lands
      * as `<name>.disabled`, so it is never on, even for a moment.

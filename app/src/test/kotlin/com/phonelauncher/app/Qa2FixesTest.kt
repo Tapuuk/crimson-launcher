@@ -196,4 +196,29 @@ class Qa2FixesTest {
         assertEquals(IncomingKind.MODPACK, IncomingKind.of(true, namedMrpack = true, mayBeModpack = true))
         assertNotNull(context.getString(R.string.incoming_modpack_damaged))
     }
+
+    @Test
+    fun startupSweepsStaleScanCacheFoldersAndKeepsFreshOnes() {
+        val w = world()
+        val scanDir = w.paths.cacheDir.resolve("scan").apply { mkdirs() }
+        val staleDir = File(scanDir, "f111").apply { mkdirs() }
+        val staleJar = File(staleDir, "old.jar").apply { writeText("old") }
+        val freshDir = File(scanDir, "f222").apply { mkdirs() }
+        val freshJar = File(freshDir, "new.jar").apply { writeText("new") }
+        val oldTime = System.currentTimeMillis() - 2 * 60 * 60 * 1000L
+        staleJar.setLastModified(oldTime)
+        staleDir.setLastModified(oldTime)
+
+        val startup = Startup(
+            w.paths, w.settings, w.sessions, Provider { error("not used") }, Provider { error("not used") },
+            w.instances, GameFilesChanges(context), Optional.empty(), Provider { error("not used") },
+            com.phonelauncher.app.launch.PlayTimeCredits(w.instances, w.sessions), Provider { w.ops },
+            CoroutineScope(Dispatchers.IO), Dispatchers.IO,
+        )
+        startup.start()
+        runBlocking { startup.awaitMaintenance() }
+
+        assertFalse(staleDir.exists())
+        assertTrue(freshJar.isFile)
+    }
 }

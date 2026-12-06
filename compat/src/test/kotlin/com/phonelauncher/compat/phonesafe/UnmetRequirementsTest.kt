@@ -74,4 +74,13 @@ class UnmetRequirementsTest {
         val mods = listOf(ModDeps("gui.jar", true, "gui", setOf("gui"), listOf("architectury"), true, mapOf("architectury" to listOf(range))))
         assertEquals(listOf(UnmetRequirement("gui.jar", "architectury", listOf(range))), UnmetRequirements.find(mods))
     }
+
+    @Test
+    fun qslSatisfiesModsThatAskForFabricOrFabricApi() {
+        val needsFabric = mod("bclib.jar", "bclib", "fabric")
+        val needsFabricApi = mod("iris.jar", "iris", "fabric-api")
+        val needsUnderscore = mod("sodium.jar", "sodium", "fabric_api")
+        assertEquals(emptyList<UnmetRequirement>(), UnmetRequirements.find(listOf(needsFabric, needsFabricApi, needsUnderscore, mod("qsl.jar", "quilted_fabric_api"))))
+        assertEquals(emptyList<UnmetRequirement>(), UnmetRequirements.find(listOf(needsFabric, needsFabricApi, needsUnderscore, mod("qsl.jar", "qsl"))))
+    }
 }

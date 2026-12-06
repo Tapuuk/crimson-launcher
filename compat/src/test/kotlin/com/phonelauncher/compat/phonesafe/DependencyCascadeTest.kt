@@ -1,5 +1,6 @@
 package com.phonelauncher.compat.phonesafe
 
+import com.phonelauncher.core.model.Loader
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -29,5 +30,16 @@ class DependencyCascadeTest {
     fun aDependencyNothingProvidesIsNotTheCascadesBusiness() {
         val mods = listOf(mod("a.jar", "a"), mod("b.jar", "b", "fabric-api"))
         assertEquals(emptyMap<String, String>(), DependencyCascade.dependents(mods, setOf("a.jar")))
+    }
+
+    @Test
+    fun disablingAModThatBundlesMixinExtrasDoesNotCascadeOnModernLoaders() {
+        val mods = listOf(
+            mod("a.jar", "a", provides = setOf("a", "mixinextras")),
+            mod("b.jar", "b", "mixinextras"),
+        )
+        assertEquals(emptyMap<String, String>(), DependencyCascade.dependents(mods, setOf("a.jar"), loader = Loader.FABRIC, loaderVersion = "0.15.11"))
+        assertEquals(emptyMap<String, String>(), DependencyCascade.dependents(mods, setOf("a.jar"), loader = Loader.NEOFORGE, loaderVersion = "21.1.0"))
+        assertEquals(mapOf("b.jar" to "a.jar"), DependencyCascade.dependents(mods, setOf("a.jar"), loader = Loader.FABRIC, loaderVersion = "0.14.25"))
     }
 }

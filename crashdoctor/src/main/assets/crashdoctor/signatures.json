@@ -411,7 +411,8 @@
       "explanation": "A mod runs its own low-level code, and that code crashed the game. Disable that mod.",
       "match": {
         "any": [
-          { "regex": "^#\\s++C\\s++\\[(?<libfile>[^\\]\\s+]{1,200}+)\\+0x", "in": ["native", "log"] }
+          { "regex": "^#\\s++C\\s++\\[(?<libfile>[^\\]\\s+]{1,200}+)\\+0x", "in": ["native", "log"] },
+          { "regex": "#\\d{1,4} pc (?:0x)?[0-9a-fA-F]{4,16}\\s++[^\\s/]*+/(?:[^\\s/]++/)*+(?<libfile>[^/\\s()]{1,180}\\.so(?:\\.\\w{1,16})?)(?=[\\s()]|$)", "in": ["native", "logcat"] }
         ]
       },
       "requires": "native_lib_owner",
