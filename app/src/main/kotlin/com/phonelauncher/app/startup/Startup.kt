@@ -77,6 +77,7 @@ class Startup @Inject constructor(
                 }
                 step("fix backups") { fixApplier.get().pruneBackups() }
                 step("incoming files") { dropStaleIncoming() }
+                step("scan cache") { dropStaleScanCache() }
                 step("world staging") { sweepWorldStaging() }
             }
             maintenance.complete(Unit)
@@ -100,6 +101,13 @@ class Startup @Inject constructor(
         paths.cacheDir.resolve("incoming").listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
     }
 
+    private fun dropStaleScanCache() {
+        val cutoff = System.currentTimeMillis() - SCAN_STALE_MS
+        paths.cacheDir.resolve("scan").listFiles()?.filter { entry ->
+            entry.lastModified() < cutoff && entry.walkTopDown().all { it.lastModified() < cutoff }
+        }?.forEach { it.deleteRecursively() }
+    }
+
     private suspend fun sweepWorldStaging() {
         paths.cacheDir.resolve("world-import").deleteRecursively()
         paths.cacheDir.resolve("world-export").deleteRecursively()
@@ -120,5 +128,6 @@ class Startup @Inject constructor(
 
     private companion object {
         const val TAG = "Startup"
+        const val SCAN_STALE_MS = 60 * 60 * 1000L
     }
 }

@@ -79,6 +79,12 @@ class DefaultModInstaller @Inject constructor(
         target
     }
 
+    override suspend fun discard(cached: File) = withContext(NonCancellable + io) {
+        cached.delete()
+        dropFetchDir(cached)
+        Unit
+    }
+
     private fun dropFetchDir(moved: File) {
         moved.parentFile?.takeIf { it.parentFile == scanDir() }?.delete()
     }

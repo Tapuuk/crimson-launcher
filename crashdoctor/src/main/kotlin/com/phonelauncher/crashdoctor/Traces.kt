@@ -13,8 +13,9 @@ internal class Trace(val blocks: List<ExceptionBlock>) {
 }
 
 internal object Traces {
-    private val HEADER = Regex("""^\s*(?:Caused by: |Suppressed: )?(?:[a-z_$][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error|Throwable)\b(?::|\s*$)""")
-    private val LOGGED_HEADER = Regex("""^(?:\[[^\]]*]\s*){1,4}:?\s*(?:[a-z_$][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error|Throwable)\b(?::|\s*$)""")
+    private const val EXCEPTION_CLASS = """(?:[a-z_$][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error|Throwable)\b(?::|\s*$)"""
+    private val HEADER = Regex("""^\s*(?:Caused by: |Suppressed: |Exception in thread "[^"]+"\s+)?$EXCEPTION_CLASS""")
+    private val LOGGED_HEADER = Regex("""^(?:\[[^\]]*]\s*){1,4}:?\s*(?:Exception in thread "[^"]+"\s+)?$EXCEPTION_CLASS""")
     private val FRAME = Regex("""^\s*at\s+\S""")
     private val MORE = Regex("""^\s*\.\.\. \d+ (?:more|common frames omitted)""")
     private val CAUSE = Regex("""^\s*(?:Caused by|Suppressed): """)

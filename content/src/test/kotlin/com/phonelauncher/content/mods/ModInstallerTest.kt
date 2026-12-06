@@ -341,4 +341,19 @@ class ModInstallerTest {
         }
         assertFalse(File(packs, "Gone.zip").exists())
     }
+
+    @Test
+    fun discardDeletesCachedFileAndItsScanSubdir() = runTest {
+        apis.route("cdn.modrinth.com/data/AANobbMI/versions/x/sodium.jar", jar)
+        val cached = installer.fetch(meta())
+        val fetchDir = cached.parentFile!!
+        assertTrue(cached.isFile)
+        assertTrue(fetchDir.isDirectory)
+
+        installer.discard(cached)
+
+        assertFalse(cached.exists())
+        assertFalse(fetchDir.exists())
+        assertTrue(File(paths.cacheDir, "scan").isDirectory)
+    }
 }

@@ -11,6 +11,8 @@ import com.phonelauncher.core.model.ModSearchQuery
 import com.phonelauncher.core.model.ModSource
 import com.phonelauncher.core.model.ProjectType
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
@@ -63,13 +65,18 @@ class NewerBuilds @Inject constructor(
         for ((id, wanting) in unmet.groupBy { it.needs }) {
             val ranges = wanting.flatMap { it.ranges }.filter { it.declared }
             if (ranges.isEmpty()) continue
+            var found: Found? = null
             try {
-                val found = find(sources.of(ModSource.MODRINTH), instance, id, ranges) ?: continue
+                found = find(sources.of(ModSource.MODRINTH), instance, id, ranges) ?: continue
                 installer.install(found.file, found.meta, instance)
-                added += NewerBuild(found.meta.projectTitle ?: found.meta.name, found.meta.version.orEmpty(), wanting.map { nameOf(it.fileName) }.distinct())
+                val installed = found
+                found = null
+                added += NewerBuild(installed.meta.projectTitle ?: installed.meta.name, installed.meta.version.orEmpty(), wanting.map { nameOf(it.fileName) }.distinct())
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
+            } finally {
+                found?.let { f -> withContext(NonCancellable) { installer.discard(f.file) } }
             }
         }
         return added
@@ -81,8 +88,15 @@ class NewerBuilds @Inject constructor(
         for (project in candidates(repo, instance, modId)) {
             val pick = RangePick.newest(repo.versions(project.projectId, instance), ranges, instance.minecraftVersion) ?: continue
             val file = installer.fetch(pick)
-            if (declares(file, modId)) return Found(pick.copy(projectTitle = project.title, iconUrl = pick.iconUrl ?: project.iconUrl), file)
-            file.delete()
+            var kept = false
+            try {
+                if (declares(file, modId)) {
+                    kept = true
+                    return Found(pick.copy(projectTitle = project.title, iconUrl = pick.iconUrl ?: project.iconUrl), file)
+                }
+            } finally {
+                if (!kept) withContext(NonCancellable) { installer.discard(file) }
+            }
         }
         return null
     }

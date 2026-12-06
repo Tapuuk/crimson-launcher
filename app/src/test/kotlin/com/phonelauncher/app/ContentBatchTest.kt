@@ -296,4 +296,51 @@ class ContentBatchTest {
 
         assertEquals(1, downloads.batches.value.getValue(game.id).downloaded)
     }
+
+    @Test
+    fun refusedAndAlreadyInstalledItemsDiscardTheirPerFetchScanSubdirs() = runTest(dispatcher) {
+        val (w, game) = world()
+        val scanDir = File(w.paths.cacheDir, "scan")
+        var seq = 0
+        val installer = object : com.phonelauncher.core.model.ModInstaller by w.mods {
+            override suspend fun fetch(meta: ModMetadata): File {
+                val sub = File(scanDir, "f${++seq}").apply { mkdirs() }
+                return File(sub, meta.fileName ?: "${meta.projectId}.jar").apply { writeText("jar") }
+            }
+
+            override suspend fun discard(cached: File) {
+                cached.delete()
+                cached.parentFile?.takeIf { it.parentFile == scanDir }?.delete()
+            }
+        }
+        val broken = mod("broken", "broken")
+        val existing = mod("existing", "existing")
+        w.mods.install(installer.fetch(existing.meta!!).also { installer.discard(it) }, existing.meta!!, game)
+        w.jarIds = mapOf("existing.jar" to listOf("existing"))
+        val existingInstalled = w.mods.installed(game).single()
+        val checker = object : com.phonelauncher.core.model.CompatChecker by w.compat {
+            override suspend fun deep(jar: File, ctx: com.phonelauncher.core.model.CompatContext, meta: ModMetadata?) = deep(jar, ctx)
+            override suspend fun deep(jar: File, ctx: com.phonelauncher.core.model.CompatContext) =
+                if (jar.name == "broken.jar") {
+                    com.phonelauncher.core.model.CompatVerdict(
+                        com.phonelauncher.core.model.Level.BROKEN,
+                        listOf(com.phonelauncher.core.model.CompatReason("wrong_loader", com.phonelauncher.core.model.Level.BROKEN, com.phonelauncher.core.model.ReasonSource.RULES_DB, "wrong")),
+                        emptyList(),
+                    )
+                } else {
+                    w.compat.deep(jar, ctx)
+                }
+        }
+        val repo = object : com.phonelauncher.core.model.ModRepository by w.modRepo {
+            override suspend fun versions(projectId: String, instance: Instance) = listOfNotNull(existing.meta)
+        }
+        val modsWithExisting = object : com.phonelauncher.core.model.ModInstaller by installer {
+            override suspend fun installed(instance: Instance) = listOf(existingInstalled)
+        }
+        val downloads = ContentDownloads(modsWithExisting, checker, w.contexts, w.modIndex, ModSources(listOf(repo)), w.edits, this, dispatcher, paths = w.paths)
+
+        downloads.run(game, listOf(broken, existing))
+
+        assertEquals(emptyList<File>(), scanDir.listFiles()?.toList().orEmpty())
+    }
 }

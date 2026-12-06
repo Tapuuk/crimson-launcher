@@ -681,6 +681,14 @@ class ScannerVerdictTest {
             .file("natives/libsdl2-android-arm64.so", ElfBytes.of(ElfBytes.AARCH64))
             .file("natives/sdl2-windows-x64.dll", "MZ".toByteArray())
         assertEquals(Level.WORKS, scan(androidSdl2).level)
+
+        val phone32 = Fixtures.ctx().copy(device = Fixtures.device.copy(is64Bit = false))
+        assertEquals(listOf("pc_only_native"), scan(base().file("natives/libfoo.so", ElfBytes.of(ElfBytes.AARCH64)), phone32).codes())
+        assertEquals(listOf("pc_only_native", "desktop_input"), scan(androidSdl2, phone32).codes())
+        val androidSdl2Arm32 = base()
+            .file("natives/libsdl2-android-armv7.so", ElfBytes.of(ElfBytes.ARM))
+            .file("natives/sdl2-windows-x64.dll", "MZ".toByteArray())
+        assertEquals(Level.WORKS, scan(androidSdl2Arm32, phone32).level)
     }
 
     @Test fun `GLCapabilities in another class guards GL4x calls across the jar`() {

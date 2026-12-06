@@ -95,6 +95,43 @@ class AgentProtocolTest {
         }
     }
 
+    @Test
+    fun serverEnablesReuseAddressAndCanRebindPortImmediatelyAfterClose() {
+        val first = AgentServer("good")
+        val port = first.port
+        assertTrue(first.reuseAddress)
+        Socket(InetAddress.getByName("127.0.0.1"), port).use { s ->
+            s.getOutputStream().write(AgentProtocol.hello("good").toByteArray())
+            s.getOutputStream().flush()
+            pollUntil(first) { it.everConnected }
+        }
+        first.close()
+
+        AgentServer("good", port = port).use { second ->
+            assertEquals(port, second.port)
+            assertTrue(second.reuseAddress)
+        }
+    }
+
+    @Test
+    fun serverPreservesLatestSampleWhenAgentDisconnectsWithEof() {
+        AgentServer("good").use { server ->
+            Socket(InetAddress.getByName("127.0.0.1"), server.port).use { s ->
+                s.getOutputStream().write((AgentProtocol.hello("good") + AgentProtocol.sample(1, 100, 200, 400, 3, 15)).toByteArray())
+                s.getOutputStream().flush()
+                pollUntil(server) { it.latest.valid }
+            }
+            repeat(10) {
+                server.poll()
+                Thread.sleep(10)
+            }
+            assertTrue(server.latest.valid)
+            assertEquals(100L, server.latest.heapUsed)
+            assertEquals(400L, server.latest.heapMax)
+            assertEquals(3L, server.latest.gcCount)
+        }
+    }
+
     private fun pollUntil(server: AgentServer, done: (AgentServer) -> Boolean) {
         repeat(50) {
             server.poll()

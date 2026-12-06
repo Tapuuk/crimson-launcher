@@ -119,7 +119,7 @@ class ContentDownloads @Inject constructor(
                 }
             }
         } finally {
-            withContext(NonCancellable + io) { fetched.values.forEach { it.delete() } }
+            withContext(NonCancellable) { fetched.values.forEach { installer.discard(it) } }
             withContext(NonCancellable) {
                 _batches.update { it + (id to ContentBatch(items.size, items.size, null, failed.toList(), finished = true, downloaded = downloaded)) }
             }
@@ -213,7 +213,7 @@ class ContentDownloads @Inject constructor(
         } catch (e: Exception) {
             Outcome.Failed(BatchFailure(item.title))
         } finally {
-            file?.let { f -> withContext(NonCancellable + io) { f.delete() } }
+            file?.let { f -> withContext(NonCancellable) { installer.discard(f) } }
         }
     }
 
@@ -238,12 +238,15 @@ class ContentDownloads @Inject constructor(
             } catch (_: Exception) {
                 continue
             }
-            if (!required.declares(jar, id)) {
-                withContext(io) { jar.delete() }
-                continue
+            var handoff = false
+            try {
+                if (!required.declares(jar, id)) continue
+                dependenciesFirst(required.resolve(meta, ctx)).forEach { install(instance, it, into, addingUnlisted = false) }
+                handoff = true
+                if (install(instance, item, into, jar, addingUnlisted = false) == Outcome.Downloaded) added = true
+            } finally {
+                if (!handoff) withContext(NonCancellable) { installer.discard(jar) }
             }
-            dependenciesFirst(required.resolve(meta, ctx)).forEach { install(instance, it, into, addingUnlisted = false) }
-            if (install(instance, item, into, jar, addingUnlisted = false) == Outcome.Downloaded) added = true
         }
         return added
     }

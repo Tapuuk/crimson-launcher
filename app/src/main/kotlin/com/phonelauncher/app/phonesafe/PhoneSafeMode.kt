@@ -74,11 +74,11 @@ class PhoneSafeMode @Inject constructor(
                 for (b in blamed) {
                     if (b.mod.fileName in gone) continue
                     val dependentsUnknown = !diagnosis.duringLoading && (unread == null || (unread - b.mod.fileName).isNotEmpty())
-                    if (left <= 0 || dependentsUnknown || DependencyCascade.dependents(graph, setOf(b.mod.fileName), skip).size > MAX_DEPENDENTS) {
+                    if (left <= 0 || dependentsUnknown || DependencyCascade.dependents(graph, setOf(b.mod.fileName), skip, instance.loader, instance.loaderVersion).size > MAX_DEPENDENTS) {
                         suggest += b
                         continue
                     }
-                    val adds = DependencyCascade.dependents(graph, gone + b.mod.fileName, skip).filterKeys { it !in gone }
+                    val adds = DependencyCascade.dependents(graph, gone + b.mod.fileName, skip, instance.loader, instance.loaderVersion).filterKeys { it !in gone }
                     if (1 + adds.size > left) {
                         suggest += b
                         left = 0
@@ -118,7 +118,7 @@ class PhoneSafeMode @Inject constructor(
                 val head = updateOne(instance, b.mod, b.key) { crashEntry(instance, b.mod, b.key, b.culprit, diagnosis, PhoneSafeKind.UPDATED) } ?: continue
                 done += b.mod.fileName
                 out += head
-                for ((fileName, provider) in DependencyCascade.dependents(graph, setOf(b.mod.fileName), skip)) {
+                for ((fileName, provider) in DependencyCascade.dependents(graph, setOf(b.mod.fileName), skip, instance.loader, instance.loaderVersion)) {
                     if (out.size >= budget) break
                     val mod = enabled[fileName]?.takeIf { fileName !in done } ?: continue
                     val key = keys[fileName] ?: keyOf(null, mod)
@@ -177,7 +177,7 @@ class PhoneSafeMode @Inject constructor(
             for (u in unmet.distinctBy { it.fileName }) {
                 val mod = enabled[u.fileName] ?: continue
                 if (u.fileName in gone || u.fileName in skip) continue
-                val adds = DependencyCascade.dependents(graph, gone + u.fileName, skip).filterKeys { it !in gone }
+                val adds = DependencyCascade.dependents(graph, gone + u.fileName, skip, instance.loader, instance.loaderVersion).filterKeys { it !in gone }
                 if (1 + adds.size > left) break
                 val key = keys[u.fileName] ?: keyOf(null, mod)
                 val root = PhoneSafeEntry(
@@ -230,7 +230,7 @@ class PhoneSafeMode @Inject constructor(
             val fileName = entry.fileName?.takeIf { it in enabled } ?: return@withContext
             val graph = graph(instance, installed)
             val keys = keysByFile(graph, enabled) + (fileName to key)
-            val adds = DependencyCascade.dependents(graph, setOf(fileName))
+            val adds = DependencyCascade.dependents(graph, setOf(fileName), loader = instance.loader, loaderVersion = instance.loaderVersion)
             disableWithDependents(instance, entry.copy(kind = PhoneSafeKind.OFF, atEpochMs = clock.nowMs(), seen = true), adds, enabled, keys)
         }
     }
