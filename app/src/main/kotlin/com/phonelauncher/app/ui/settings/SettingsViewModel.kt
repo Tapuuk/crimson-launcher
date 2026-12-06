@@ -130,7 +130,7 @@ class SettingsViewModel @Inject constructor(
                     gamesBytes = sizeOf(paths.instancesDir),
                     gameFilesBytes = listOf(paths.runtimesDir, paths.librariesDir, paths.assetsDir, paths.versionsDir).sumOf(::sizeOf),
                     sessionsBytes = sizeOf(paths.sessionsDir),
-                    cacheBytes = sizeOf(paths.cacheDir),
+                    cacheBytes = clearableCacheEntries().sumOf(::sizeOf),
                 )
             }
         }
@@ -170,9 +170,7 @@ class SettingsViewModel @Inject constructor(
         if (clearing?.isActive == true) return
         clearing = viewModelScope.launch {
             withContext(io) {
-                paths.cacheDir.listFiles()?.forEach { entry ->
-                    if (entry.name !in ACTIVE_CACHE_DIRS) entry.deleteRecursively()
-                }
+                clearableCacheEntries().forEach { it.deleteRecursively() }
             }
             _events.send(SettingsEvent.CacheCleared)
             measure()
@@ -183,6 +181,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repo.update(transform) }
     }
 
+    private fun clearableCacheEntries(): List<File> =
+        paths.cacheDir.listFiles()?.filter { it.name !in ACTIVE_CACHE_DIRS }.orEmpty()
+
     private fun sizeOf(f: File): Long = if (!f.exists()) 0 else f.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
 
     private companion object {
@@ -191,6 +192,7 @@ class SettingsViewModel @Inject constructor(
         val ACTIVE_CACHE_DIRS = setOf(
             "work", "trash", "share", "engine-launch", "incoming", "import", "browser", "update",
             "world-import", "world-export", "pack-import", "instance-copies", "modpack-update-file",
+            "engine-installer", "installers", "runtime-downloads", "modpack-update", "pack-files", "scan", "jvm-tmp",
         )
     }
 }

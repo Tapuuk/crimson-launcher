@@ -49,6 +49,11 @@ data class SavedIcon(
     val addedAtEpochMs: Long = 0L,
 )
 
+data class DeletedIcon(
+    val deleted: Boolean,
+    val affectedInstanceIds: Set<String> = emptySet(),
+)
+
 /** Custom and downloaded modpack icons stored per library hash, plus legacy per-instance icon fallback. */
 interface InstanceIconStore {
     fun file(instanceId: String): File
@@ -67,7 +72,7 @@ interface InstanceIconStore {
 
     fun savedKeyForLegacy(instanceId: String): String? = null
 
-    suspend fun deleteSaved(key: String): Boolean = false
+    suspend fun deleteSaved(key: String): DeletedIcon = DeletedIcon(deleted = false)
 }
 
 interface LaunchHistory {
