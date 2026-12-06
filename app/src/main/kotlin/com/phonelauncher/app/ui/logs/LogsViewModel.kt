@@ -329,6 +329,7 @@ class LogFileViewModel @AssistedInject constructor(
     @Assisted("path") private val path: String,
     instances: InstanceRepository,
     private val paths: LauncherPaths,
+    private val launch: LaunchController,
     export: LogExport,
     uploader: LogUploader,
     @param:IoDispatcher private val io: CoroutineDispatcher,
@@ -340,6 +341,12 @@ class LogFileViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow(LogFileUi(name = path.substringAfterLast('/')))
     val state: StateFlow<LogFileUi> = _state.asStateFlow()
+
+    /** False while the game runs and still writes this file. */
+    val canDelete: StateFlow<Boolean> = launch.state.map { deletable(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, deletable(launch.state.value))
+
+    private fun deletable(ls: LaunchState) = !(path == LogFiles.LATEST && ls.runs(instanceId))
 
     init {
         load()
@@ -359,6 +366,10 @@ class LogFileViewModel @AssistedInject constructor(
 
     fun delete() {
         viewModelScope.launch(io) {
+            if (!deletable(launch.state.value)) {
+                eventChannel.send(LogEvent.Failed)
+                return@launch
+            }
             val file = LogFiles.resolve(paths.gameDir(instanceId), path)
             eventChannel.send(if (file != null && file.delete()) LogEvent.Deleted(file.name) else LogEvent.Failed)
         }
