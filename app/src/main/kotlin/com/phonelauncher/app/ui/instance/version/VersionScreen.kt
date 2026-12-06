@@ -65,6 +65,7 @@ import com.phonelauncher.app.ui.text.stepText
 import com.phonelauncher.app.work.fraction
 import com.phonelauncher.core.model.Instance
 import com.phonelauncher.core.model.Loader
+import com.phonelauncher.core.model.MinecraftVersion
 
 @Composable
 fun VersionRoute(vm: VersionViewModel, onBack: () -> Unit, onSignIn: () -> Unit) {
@@ -279,12 +280,22 @@ private fun ErrorLine(text: String) {
     )
 }
 
+internal fun isMinecraftDowngrade(from: String, to: String, versions: List<String>): Boolean {
+    if (from == to) return false
+    val fromParsed = MinecraftVersion.parseOrNull(from)
+    val toParsed = MinecraftVersion.parseOrNull(to)
+    if (fromParsed != null && toParsed != null) return toParsed < fromParsed
+    val fromIdx = versions.indexOf(from)
+    val toIdx = versions.indexOf(to)
+    return fromIdx >= 0 && toIdx > fromIdx
+}
+
 @Composable
 private fun ConfirmDialog(state: VersionUiState, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val instance = state.instance ?: return
     val target = state.target ?: return
     val mcChanged = target.minecraftVersion != instance.minecraftVersion
-    val older = mcChanged && state.versions.indexOf(target.minecraftVersion) > state.versions.indexOf(instance.minecraftVersion)
+    val older = mcChanged && isMinecraftDowngrade(instance.minecraftVersion, target.minecraftVersion, state.versions)
     BrickDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.version_confirm_title),

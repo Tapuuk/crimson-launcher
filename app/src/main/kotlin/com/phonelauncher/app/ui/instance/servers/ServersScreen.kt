@@ -73,6 +73,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -357,13 +359,12 @@ private fun ServerRow(
         trailing = {
             if (selecting) {
                 val haptics = LocalHapticFeedback.current
-                Icon(
-                    Icons.Filled.DragHandle,
-                    contentDescription = stringResource(R.string.server_reorder, name),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                val reorderLabel = stringResource(R.string.server_reorder, name)
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(Scale.TouchTarget)
-                        .padding(Space.m)
+                        .semantics { contentDescription = reorderLabel }
                         .pointerInput(Unit) {
                             detectDragGestures(
                                 onDragStart = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
@@ -385,7 +386,13 @@ private fun ServerRow(
                                 }
                             }
                         },
-                )
+                ) {
+                    Icon(
+                        Icons.Filled.DragHandle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             } else if (onJoin != null) {
                 JoinButton(stringResource(R.string.join_named, name), onJoin)
             }

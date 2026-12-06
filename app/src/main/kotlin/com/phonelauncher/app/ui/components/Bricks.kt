@@ -654,16 +654,21 @@ fun BrickSheet(
     title: String? = null,
     skipPartiallyExpanded: Boolean = true,
     scrollable: Boolean = true,
+    dismissible: Boolean = true,
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(Space.m),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
+    val currentDismissible by rememberUpdatedState(dismissible)
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = skipPartiallyExpanded,
+        confirmValueChange = { currentDismissible || it != SheetValue.Hidden },
+    )
     val scope = rememberCoroutineScope()
     val dismiss by rememberUpdatedState(onDismissRequest)
     var hiding by remember { mutableStateOf(false) }
     val hideAndRun: (() -> Unit) -> Unit = remember(sheetState, scope) {
         { action ->
-            if (!hiding) {
+            if (!hiding && currentDismissible) {
                 hiding = true
                 // Slide out before running the action so removing state doesn't pop the sheet away.
                 // A drag can cancel hide() halfway; only a sheet that really went away runs and dismisses.
@@ -680,10 +685,12 @@ fun BrickSheet(
     val hide: () -> Unit = remember(hideAndRun) { { hideAndRun {} } }
     val short = shortWindow()
     ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = { if (currentDismissible) onDismissRequest() },
         sheetState = sheetState,
         modifier = modifier.statusBarsPadding(),
+        sheetGesturesEnabled = dismissible,
         containerColor = LauncherSurfaces.page,
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = dismissible, shouldDismissOnClickOutside = dismissible),
     ) {
         GamepadDialogKeys()
         CompositionLocalProvider(LocalHideSheet provides hide, LocalHideAndRun provides hideAndRun) {

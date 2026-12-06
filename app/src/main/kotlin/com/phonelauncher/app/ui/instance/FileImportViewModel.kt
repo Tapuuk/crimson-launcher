@@ -123,7 +123,8 @@ class FileImportViewModel @AssistedInject constructor(
     }
 
     fun toggle(index: Int) = _review.update { r ->
-        r?.copy(items = r.items.mapIndexed { i, it -> if (i == index && !it.failed) it.copy(selected = !it.selected) else it })
+        if (r == null || r.adding) r
+        else r.copy(items = r.items.mapIndexed { i, it -> if (i == index && !it.failed) it.copy(selected = !it.selected) else it })
     }
 
     fun addChosen() {
@@ -170,6 +171,7 @@ class FileImportViewModel @AssistedInject constructor(
     }
 
     fun dismiss() {
+        if (_review.value?.adding == true) return
         job?.cancel()
         _review.value = null
         viewModelScope.launch { cleanUp() }
