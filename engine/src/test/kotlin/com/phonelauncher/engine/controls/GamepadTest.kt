@@ -245,4 +245,23 @@ class GamepadTest {
         assertFalse(pad.axes(PadAxes.State(hatX = -1f)))
         assertTrue(pad.axes(PadAxes.State()))
     }
+
+    @Test fun twoControllersHoldingTheSameButtonLetGoOnlyWhenBothDo() {
+        pad.button(KeyEvent.KEYCODE_BUTTON_A, true, device = 1)
+        pad.button(KeyEvent.KEYCODE_BUTTON_A, true, device = 2)
+        pad.button(KeyEvent.KEYCODE_BUTTON_A, false, device = 1)
+        assertTrue(pad.holds(KeyEvent.KEYCODE_BUTTON_A, 2))
+        assertFalse(pad.holds(KeyEvent.KEYCODE_BUTTON_A, 1))
+        assertEquals(listOf("key ${K.GLFW_KEY_SPACE} down"), sink.take())
+        pad.button(KeyEvent.KEYCODE_BUTTON_A, false, device = 2)
+        assertEquals(listOf("key ${K.GLFW_KEY_SPACE} up"), sink.take())
+    }
+
+    @Test fun aSecondControllerKeepsItsOwnHoldWhenTheFirstLetsGo() {
+        pad.button(KeyEvent.KEYCODE_BUTTON_B, true, device = 1)
+        pad.button(KeyEvent.KEYCODE_BUTTON_Y, true, device = 2)
+        pad.button(KeyEvent.KEYCODE_BUTTON_B, false, device = 1)
+        assertEquals(listOf("key ${K.GLFW_KEY_LEFT_SHIFT} down", "key ${K.GLFW_KEY_E} down", "key ${K.GLFW_KEY_LEFT_SHIFT} up"), sink.take())
+        assertTrue(pad.holds(KeyEvent.KEYCODE_BUTTON_Y, 2))
+    }
 }

@@ -27,6 +27,12 @@ class GameService : Service() {
         return START_NOT_STICKY
     }
 
+    /** Swiping the game away in Recents stops it; otherwise this service would keep the game running with no window. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (rootIntent?.component?.className == GameActivity::class.java.name) GameActivity.stopRunningGame("recents")
+        super.onTaskRemoved(rootIntent)
+    }
+
     private fun goForeground() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.deleteNotificationChannel(OLD_CHANNEL_ID)

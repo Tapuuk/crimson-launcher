@@ -6,6 +6,9 @@ import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.SurfaceTexture
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -24,6 +27,7 @@ import android.widget.FrameLayout
 import android.util.Log
 import com.phonelauncher.engine.controls.GameControls
 import com.phonelauncher.engine.controls.GameWindow
+import com.phonelauncher.engine.controls.MouseBack
 import androidx.core.view.ViewCompat
 import com.phonelauncher.engine.launch.GameChannel
 import dagger.hilt.android.EntryPointAccessors
@@ -65,9 +69,11 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
     /** This window's surface exists. Without it the gate stays shut, so an acquire never runs against a gone window. */
     private var surfaceReady = false
     private val spec: GameLaunchSpec? get() = game?.spec
+    private var audioFocus: AudioFocusRequest? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        volumeControlStream = AudioManager.STREAM_MUSIC
         val channel = intent.getStringExtra(EXTRA_CHANNEL_DIR)
         // A recreated Activity (after process death) may carry its old launch's Intent or a new one. Only a spec
         // nobody has claimed yet starts a game, so an old launch is never replayed and a new one is not lost.
@@ -177,6 +183,8 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
         handler.removeCallbacks(sendEsc)
         overlay?.let { runCatching { it.close() } }
         overlay = null
+        audioFocus?.let { r -> runCatching { getSystemService(AudioManager::class.java)?.abandonAudioFocusRequest(r) } }
+        audioFocus = null
         surfaceLayer = null
         texture = null
         game?.let {
@@ -271,9 +279,7 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
 
     /** Stops the game as the launcher's Stop does, and tells the launcher it was the player's choice. */
     override fun quit() {
-        val live = game ?: return
-        runCatching { GameChannel(File(live.channel)).stopRequest.writeText("menu") }
-        Process.killProcess(Process.myPid())
+        if (game != null) stopRunningGame("menu")
     }
 
     override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
@@ -297,7 +303,12 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
     }
 
     // With the controller panel or the side menu open, an unused stick or hat event becomes D-pad keys in the window, which move focus there.
-    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean = when {
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        input?.noteMouseBack(event)
+        return routeGenericMotion(event)
+    }
+
+    private fun routeGenericMotion(event: MotionEvent): Boolean = when {
         input?.panelOpen == true -> super.dispatchGenericMotionEvent(event)
         // The stick's move is left unhandled on purpose, so it comes back as D-pad keys that move the keyboard's selection.
         input?.padKeyboardMotion(event) == true -> super.dispatchGenericMotionEvent(event)
@@ -309,6 +320,7 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (SDL.enabled) SDLActivity.nativeFocusChanged(hasFocus)
+        setWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, hasFocus)
         if (hasFocus) {
             openGate()
             hideSystemBars()
@@ -357,13 +369,19 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
         if (input?.onActivityResult(requestCode, resultCode, data) != true) super.onActivityResult(requestCode, resultCode, data)
     }
 
+    /** In a world, leaving the window opens the game's pause screen, as on a desktop that loses focus. */
     override fun onPause() {
         input?.release()
+        handler.removeCallbacks(sendEsc)
+        if (game?.jvmStarted == true && CallbackBridge.isGrabbing()) CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt())
+        setWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, false)
+        setWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, false)
         super.onPause()
     }
 
     override fun onStart() {
         super.onStart()
+        setWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, true)
         openGate()
         surfaceLayer?.scheduleResync()
     }
@@ -374,10 +392,35 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
         hideSystemBars()
         surfaceLayer?.scheduleResync()
         input?.resume()
+        setWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, true)
+        setWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, true)
+        takeAudioFocus()
+    }
+
+    /** The game only reads these while its window is shown; before that the bridge drops them. */
+    private fun setWindowAttrib(attrib: Int, on: Boolean) {
+        if (game?.jvmStarted != true) return
+        runCatching { CallbackBridge.nativeSetWindowAttrib(attrib, if (on) 1 else 0) }
+    }
+
+    /** Other apps pause or duck their audio while the game is in front; when one takes the audio back, a world pauses. */
+    private fun takeAudioFocus() {
+        val am = getSystemService(AudioManager::class.java) ?: return
+        val request = audioFocus ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            .setOnAudioFocusChangeListener({ change ->
+                if (change == AudioManager.AUDIOFOCUS_LOSS && game?.jvmStarted == true && CallbackBridge.isGrabbing()) {
+                    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt())
+                }
+            }, handler)
+            .build()
+            .also { audioFocus = it }
+        runCatching { am.requestAudioFocus(request) }
     }
 
     /** Only the window the game draws into closes the gate: a replaced Activity stopping later must not shut the new one's. */
     override fun onStop() {
+        setWindowAttrib(LwjglGlfwKeycode.GLFW_VISIBLE, false)
         surfaceLayer?.markStale()
         if (!isChangingConfigurations && game?.activity === this) VulkanGate.setForeground(false)
         super.onStop()
@@ -395,11 +438,11 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val controls = input
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
-            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) back()
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled && !MouseBack.isMouseKey(event)) back()
             return true
         }
-        val controls = input
         // Select with Start toggles the panel even while the controller keyboard is open.
         if (controls?.panelKey(event) == true) return true
         if (controls?.padKeyboardKey(event) == true) return true
@@ -415,6 +458,7 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
         val index = EfficientAndroidLWJGLKeycode.getIndexByKey(event.keyCode)
         if (EfficientAndroidLWJGLKeycode.containsIndex(index) && (event.action == KeyEvent.ACTION_DOWN || event.action == KeyEvent.ACTION_UP)) {
             EfficientAndroidLWJGLKeycode.execKey(event, index)
+            controls?.keyboardKeySent(EfficientAndroidLWJGLKeycode.getValueByIndex(index).toInt(), event.action == KeyEvent.ACTION_DOWN)
             return true
         }
         return super.dispatchKeyEvent(event)
@@ -427,6 +471,7 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
      */
     private fun back() {
         val controls = input
+        if (controls?.mouseBackJustUsed(SystemClock.uptimeMillis()) == true) return
         if (controls?.back() == true) return
         if (doubleBack.onBack(SystemClock.uptimeMillis()) && controls != null) {
             handler.removeCallbacks(sendEsc)
@@ -453,6 +498,16 @@ class GameActivity : Activity(), TextureView.SurfaceTextureListener, GameWindow 
 
         /** Set on the main thread once a launch is claimed; the JVM runs once per process. */
         @Volatile private var running: RunningGame? = null
+
+        /**
+         * Stops the running game as the in-game Quit does: the launcher reads the stop request and treats the exit as
+         * the player's choice. Swiping the game away in Recents comes here too.
+         */
+        internal fun stopRunningGame(reason: String) {
+            val live = running ?: return
+            runCatching { GameChannel(File(live.channel)).stopRequest.writeText(reason) }
+            Process.killProcess(Process.myPid())
+        }
 
         /** Scaled size rounded down to an even number, as the engine's surface expects. */
         fun friendly(px: Int, scale: Float): Int {

@@ -18,7 +18,8 @@ class Gamepad(private val sink: InputSink, private val cursorSpeed: Float) {
     private val leftDead get() = DEAD * settings.leftDeadzone
     private val rightDead get() = DEAD * settings.rightDeadzone
     private val walk get() = (WALK * settings.leftDeadzone).coerceAtMost(0.9f)
-    private val held = HashMap<Int, Int>()
+    /** What each held button sends, by controller and button, so two controllers never let go of each other's keys. */
+    private val held = HashMap<Long, Int>()
     private var moveKeys = emptySet<Int>()
     private val triggerL = Trigger()
     private val triggerR = Trigger()
@@ -36,36 +37,37 @@ class Gamepad(private val sink: InputSink, private val cursorSpeed: Float) {
     /** Whether a stick is pushed, so the caller keeps calling [frame]. */
     val moving: Boolean get() = hypot(rx, ry) > rightDead || (!sink.grabbing && hypot(lx, ly) > leftDead)
 
-    /** Whether [keyCode] is pressed and sending its key. */
-    fun holds(keyCode: Int): Boolean = keyCode in held
+    /** Whether [keyCode] on [device] is pressed and sending its key. */
+    fun holds(keyCode: Int, device: Int = AXES): Boolean = slot(device, keyCode) in held
 
     /**
      * A button press or release; the release sends what the press sent even if a screen opened in between.
      * LT and RT count as pressed while their button or their axis is, so a pad that sends both acts once.
      */
-    fun button(keyCode: Int, down: Boolean): Boolean = when (keyCode) {
-        KeyEvent.KEYCODE_BUTTON_L2 -> { if (triggerL.digital(down)) press(keyCode, triggerL.pressed); true }
-        KeyEvent.KEYCODE_BUTTON_R2 -> { if (triggerR.digital(down)) press(keyCode, triggerR.pressed); true }
-        else -> press(keyCode, down)
+    fun button(keyCode: Int, down: Boolean, device: Int = AXES): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_BUTTON_L2 -> { if (triggerL.digital(down)) press(keyCode, triggerL.pressed, AXES); true }
+        KeyEvent.KEYCODE_BUTTON_R2 -> { if (triggerR.digital(down)) press(keyCode, triggerR.pressed, AXES); true }
+        else -> press(keyCode, down, device)
     }
 
-    private fun press(keyCode: Int, down: Boolean): Boolean {
+    private fun press(keyCode: Int, down: Boolean, device: Int = AXES): Boolean {
+        val slot = slot(device, keyCode)
         if (!down) {
-            val code = held.remove(keyCode) ?: return consumes(keyCode)
-            ControlKeys.send(sink, code, false)
+            val code = held.remove(slot) ?: return consumes(keyCode)
+            if (code !in held.values) ControlKeys.send(sink, code, false)
             return true
         }
-        if (keyCode in held) return true
+        if (slot in held) return true
         val code = if (sink.grabbing) settings.world(keyCode) else settings.menu(keyCode)
         if (code == ControlKeys.NONE) return consumes(keyCode)
         if (sink.grabbing && (code == K.GLFW_KEY_T.toInt() || code == K.GLFW_KEY_SLASH.toInt())) onTypingKey()
-        held[keyCode] = code
         // Controller bumpers change slots as they are pressed; on-screen scroll buttons wait for release, as in Pojav.
         if (code == ControlKeys.SCROLL_UP || code == ControlKeys.SCROLL_DOWN) {
             ControlKeys.send(sink, code, false)
-            held[keyCode] = ControlKeys.NONE
+            held[slot] = ControlKeys.NONE
         } else {
-            ControlKeys.send(sink, code, true)
+            if (code !in held.values) ControlKeys.send(sink, code, true)
+            held[slot] = code
         }
         return true
     }
@@ -120,7 +122,7 @@ class Gamepad(private val sink: InputSink, private val cursorSpeed: Float) {
     }
 
     private fun hat(keyCode: Int, down: Boolean): Boolean {
-        if (down == (keyCode in held)) return false
+        if (down == (slot(AXES, keyCode) in held)) return false
         press(keyCode, down)
         return true
     }
@@ -152,7 +154,9 @@ class Gamepad(private val sink: InputSink, private val cursorSpeed: Float) {
         for (k in moveKeys) sink.key(k, false)
         moveKeys = emptySet()
         triggerL.reset(); triggerR.reset()
-        for (k in held.keys.toList()) press(k, false)
+        val codes = held.values.toSet()
+        held.clear()
+        for (code in codes) if (code != ControlKeys.NONE) ControlKeys.send(sink, code, false)
         lx = 0f; ly = 0f; rx = 0f; ry = 0f
         scrollAcc = 0f
     }
@@ -189,7 +193,11 @@ class Gamepad(private val sink: InputSink, private val cursorSpeed: Float) {
     }
 
     companion object {
+        /** The device id the triggers and the hat are held under: their state is merged across controllers already. */
+        const val AXES = -1
         private const val DEAD = 0.15f
+
+        private fun slot(device: Int, keyCode: Int): Long = (device.toLong() shl 32) or (keyCode.toLong() and 0xFFFFFFFFL)
         private const val WALK = 0.35f
 
         /**

@@ -108,6 +108,10 @@ class GameControls(
     private val toolbarBar = FlowToolbar(activity)
     private var toolbarHidden = false
     private var popup: View? = null
+    private val keyboardKeys = HashSet<Int>()
+    private var recapture = false
+    private var mouseBackAt = 0L
+    private val touchpad = TouchpadDeltas()
     private var menuActive = false
     private var resolutionCommit: Runnable? = null
     private val layoutListener = ViewTreeObserver.OnGlobalLayoutListener { placeOverlay() }
@@ -347,6 +351,7 @@ class GameControls(
     fun release() {
         view.releaseAll(keepToggles = true)
         gamepad.release()
+        releaseKeyboardKeys()
         padKeyTriggers.clear()
         thumbROnScreen = false
         typingAt = 0L
@@ -395,9 +400,28 @@ class GameControls(
         }
     }
 
+    /** A physical keyboard key the window sent straight to the game, so a menu that opens can let it go. */
+    fun keyboardKeySent(glfw: Int, down: Boolean) {
+        if (down) keyboardKeys += glfw else keyboardKeys -= glfw
+    }
+
+    private fun releaseKeyboardKeys() {
+        for (k in keyboardKeys) sink.key(k, false)
+        keyboardKeys.clear()
+    }
+
+    /** Whether a Back now came from the mouse's back button rather than the phone's Back. */
+    fun mouseBackJustUsed(now: Long): Boolean = MouseBack.justUsed(mouseBackAt, now)
+
     private fun showMenu(anchor: RectF) {
         view.releaseAll(keepToggles = true)
         gamepad.release()
+        releaseKeyboardKeys()
+        // A captured mouse sends nothing a menu can use; the capture comes back when the menu closes.
+        if (hasPointerCapture()) {
+            recapture = true
+            releasePointerCapture()
+        }
         val right = anchor.centerX() > width / 2
         val list = sheet()
         monitor?.let { m ->
@@ -981,7 +1005,7 @@ class GameControls(
             PanelChord.Out.Toggle -> togglePanel()
             is PanelChord.Out.Key -> when {
                 padKeyboardOpen -> padKeyboardKey(padKey(o))
-                !panelOpen && !paused -> padButton(o.keyCode, o.down)
+                !panelOpen && !paused -> padButton(o.keyCode, o.down, o.device)
             }
         }
         removeCallbacks(chordTick)
@@ -993,8 +1017,8 @@ class GameControls(
         return KeyEvent(now, now, if (o.down) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, o.keyCode, 0, 0, o.device, 0, 0, InputDevice.SOURCE_GAMEPAD)
     }
 
-    private fun padButton(keyCode: Int, down: Boolean) {
-        if (CallbackBridge.gamepadDirect) direct.button(keyCode, down) else gamepad.button(keyCode, down)
+    private fun padButton(keyCode: Int, down: Boolean, device: Int) {
+        if (CallbackBridge.gamepadDirect) direct.button(keyCode, down) else gamepad.button(keyCode, down, device)
     }
 
     private fun showPopup(card: View, lp: LayoutParams) {
@@ -1057,6 +1081,13 @@ class GameControls(
             }
         }
         if (resume && !view.editing) view.resumeToggles()
+        if (recapture && resume && !view.editing) {
+            recapture = false
+            if (sink.grabbing && hasWindowFocus() && !hasPointerCapture()) {
+                requestFocus()
+                requestPointerCapture()
+            }
+        }
     }
 
     // Export and import
@@ -1383,10 +1414,10 @@ class GameControls(
             !CallbackBridge.gamepadDirect
         ) {
             when (e.action) {
-                KeyEvent.ACTION_DOWN -> thumbROnScreen = !gamepad.holds(e.keyCode)
+                KeyEvent.ACTION_DOWN -> thumbROnScreen = !gamepad.holds(e.keyCode, e.deviceId)
                 KeyEvent.ACTION_UP -> {
                     // Pressed in the world before a screen opened: let go of what it sent there instead.
-                    if (gamepad.holds(e.keyCode)) gamepad.button(e.keyCode, false)
+                    if (gamepad.holds(e.keyCode, e.deviceId)) gamepad.button(e.keyCode, false, e.deviceId)
                     else if (thumbROnScreen) openPadKeyboard()
                     thumbROnScreen = false
                 }
@@ -1395,8 +1426,8 @@ class GameControls(
         }
         if (CallbackBridge.gamepadDirect) return direct.button(e.keyCode, e.action == KeyEvent.ACTION_DOWN)
         return when (e.action) {
-            KeyEvent.ACTION_DOWN -> gamepad.button(e.keyCode, true)
-            KeyEvent.ACTION_UP -> gamepad.button(e.keyCode, false)
+            KeyEvent.ACTION_DOWN -> gamepad.button(e.keyCode, true, e.deviceId)
+            KeyEvent.ACTION_UP -> gamepad.button(e.keyCode, false, e.deviceId)
             else -> false
         }
     }
@@ -1421,9 +1452,16 @@ class GameControls(
     }
 
     private fun captured(e: MotionEvent): Boolean {
+        noteMouseBack(e)
         if (paused) return true
         if (!sink.grabbing) {
             releasePointerCapture()
+            return true
+        }
+        // A captured touchpad reports where each finger is, not how far it moved.
+        if (e.isFromSource(InputDevice.SOURCE_TOUCHPAD)) {
+            touchpad.delta(e)?.let { (dx, dy) -> sink.cursorBy(dx * view.layout.lookSpeed, dy * view.layout.lookSpeed) }
+            mouseButtons(e.buttonState)
             return true
         }
         when (e.actionMasked) {
@@ -1437,6 +1475,15 @@ class GameControls(
         }
         mouseButtons(e.buttonState)
         return true
+    }
+
+    /** Every mouse event the window gets passes here first, so a Back the back button makes can be told apart. */
+    fun noteMouseBack(e: MotionEvent) {
+        if (e.actionButton == MotionEvent.BUTTON_BACK &&
+            (e.actionMasked == MotionEvent.ACTION_BUTTON_PRESS || e.actionMasked == MotionEvent.ACTION_BUTTON_RELEASE)
+        ) {
+            mouseBackAt = e.eventTime
+        }
     }
 
     private fun mouseButtons(state: Int) {

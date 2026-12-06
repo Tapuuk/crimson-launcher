@@ -221,4 +221,14 @@ class GamePadRoutingTest {
             assertTrue("every menu row can take focus", rows.all { it.isFocusable })
         }
     }
+
+    @Test fun openingTheSideMenuLetsGoOfHeldKeyboardKeys() {
+        controls.keyboardKeySent(K.GLFW_KEY_W.toInt(), true)
+        controls.keyboardKeySent(K.GLFW_KEY_A.toInt(), true)
+        controls.keyboardKeySent(K.GLFW_KEY_A.toInt(), false)
+        controls.showSideMenu()
+        assertEquals(listOf("key ${K.GLFW_KEY_W} up"), sink.take().filter { it.startsWith("key") })
+        controls.back()
+        assertEquals(emptyList<String>(), sink.take().filter { it.startsWith("key ${K.GLFW_KEY_W}") })
+    }
 }
