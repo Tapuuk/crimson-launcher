@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include "sdl_event_filter.h"
 
 #define TAG "PLHook"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
@@ -20,9 +21,6 @@
 #define PL_SDL_DESKTOP_GL 16
 #define PL_SDL_INPUT_GUARD 32
 
-/* SDL3 UI event ranges: window (0x200..0x2FF), keyboard/text (0x300..0x3FF), mouse (0x400..0x4FF). */
-#define PL_SDL_UI_EVENT_MIN 0x200u
-#define PL_SDL_UI_EVENT_MAX 0x4FFu
 
 #define SDL_GL_CONTEXT_MAJOR_VERSION 17
 #define SDL_GL_CONTEXT_MINOR_VERSION 18
@@ -416,8 +414,8 @@ static void pl_sdl_gl_reset_attributes(void) {
     SHADOWHOOK_POP_STACK();
 }
 
-typedef bool (*sdl_event_filter_t)(void *, void *);
-typedef void (*set_event_filter_t)(sdl_event_filter_t, void *);
+typedef void (*set_event_filter_t)(pl_sdl_event_filter_fn, void *);
+typedef bool (*get_event_filter_t)(pl_sdl_event_filter_fn *, void **);
 typedef void (*flush_event_t)(uint32_t);
 typedef void (*flush_events_t)(uint32_t, uint32_t);
 
@@ -425,40 +423,25 @@ typedef void (*flush_events_t)(uint32_t, uint32_t);
  * Mods that attach to the shared libSDL3.so (such as Controlify) can install an SDL event filter or flush events,
  * which drops the launcher's injected mouse, keyboard, and window events. Keep UI events always passing through.
  */
-static pthread_mutex_t event_filter_lock = PTHREAD_MUTEX_INITIALIZER;
-static sdl_event_filter_t mod_event_filter;
-static void *mod_event_filter_userdata;
 static bool logged_flush_block;
 
-static bool is_ui_event(uint32_t type) {
-    return type >= PL_SDL_UI_EVENT_MIN && type <= PL_SDL_UI_EVENT_MAX;
-}
-
-static bool pl_sdl_event_filter(void *userdata, void *event) {
-    (void) userdata;
-    if (event != NULL && is_ui_event(*(const uint32_t *) event)) return true;
-    pthread_mutex_lock(&event_filter_lock);
-    sdl_event_filter_t fn = mod_event_filter;
-    void *ud = mod_event_filter_userdata;
-    pthread_mutex_unlock(&event_filter_lock);
-    return fn == NULL ? true : fn(ud, event);
-}
-
-static void pl_sdl_set_event_filter(sdl_event_filter_t filter, void *userdata) {
-    pthread_mutex_lock(&event_filter_lock);
-    mod_event_filter = filter;
-    mod_event_filter_userdata = userdata;
-    pthread_mutex_unlock(&event_filter_lock);
-    if (filter == NULL) {
-        SHADOWHOOK_CALL_PREV(pl_sdl_set_event_filter, set_event_filter_t, NULL, NULL);
-    } else {
-        SHADOWHOOK_CALL_PREV(pl_sdl_set_event_filter, set_event_filter_t, pl_sdl_event_filter, NULL);
-    }
+static void pl_sdl_set_event_filter(pl_sdl_event_filter_fn filter, void *userdata) {
+    pl_sdl_event_filter_fn sdl_filter = NULL;
+    pl_sdl_filter_prepare_set(filter, userdata, &sdl_filter);
+    SHADOWHOOK_CALL_PREV(pl_sdl_set_event_filter, set_event_filter_t, sdl_filter, NULL);
     SHADOWHOOK_POP_STACK();
 }
 
+static bool pl_sdl_get_event_filter(pl_sdl_event_filter_fn *filter, void **userdata) {
+    pl_sdl_event_filter_fn real_fn = NULL;
+    void *real_ud = NULL;
+    bool has_filter = SHADOWHOOK_CALL_PREV(pl_sdl_get_event_filter, get_event_filter_t, &real_fn, &real_ud);
+    SHADOWHOOK_POP_STACK();
+    return pl_sdl_filter_resolve_get(has_filter, real_fn, real_ud, filter, userdata);
+}
+
 static void pl_sdl_flush_event(uint32_t type) {
-    if (is_ui_event(type)) {
+    if (pl_sdl_is_ui_event(type)) {
         if (!logged_flush_block) {
             logged_flush_block = true;
             LOGW("Blocked SDL_FlushEvent for UI event 0x%x", type);
@@ -519,10 +502,20 @@ static jint hook_sdl(void) {
     if (shadowhook_hook_sym_name("libSDL3.so", "SDL_ShowMessageBox", (void *) pl_sdl_show_message_box, NULL) != NULL &&
         shadowhook_hook_sym_name("libSDL3.so", "SDL_ShowSimpleMessageBox", (void *) pl_sdl_show_simple_message_box, NULL) != NULL)
         flags |= PL_SDL_MESSAGE_BOX;
-    if (shadowhook_hook_sym_name("libSDL3.so", "SDL_SetEventFilter", (void *) pl_sdl_set_event_filter, NULL) != NULL &&
-        shadowhook_hook_sym_name("libSDL3.so", "SDL_FlushEvent", (void *) pl_sdl_flush_event, NULL) != NULL &&
-        shadowhook_hook_sym_name("libSDL3.so", "SDL_FlushEvents", (void *) pl_sdl_flush_events, NULL) != NULL)
+    void *get_filter = shadowhook_hook_sym_name("libSDL3.so", "SDL_GetEventFilter", (void *) pl_sdl_get_event_filter, NULL);
+    void *set_filter = get_filter == NULL ? NULL :
+        shadowhook_hook_sym_name("libSDL3.so", "SDL_SetEventFilter", (void *) pl_sdl_set_event_filter, NULL);
+    void *flush_event = set_filter == NULL ? NULL :
+        shadowhook_hook_sym_name("libSDL3.so", "SDL_FlushEvent", (void *) pl_sdl_flush_event, NULL);
+    void *flush_events = flush_event == NULL ? NULL :
+        shadowhook_hook_sym_name("libSDL3.so", "SDL_FlushEvents", (void *) pl_sdl_flush_events, NULL);
+    if (flush_events != NULL) {
         flags |= PL_SDL_INPUT_GUARD;
+    } else {
+        if (flush_event != NULL) shadowhook_unhook(flush_event);
+        if (set_filter != NULL) shadowhook_unhook(set_filter);
+        if (get_filter != NULL) shadowhook_unhook(get_filter);
+    }
     const char *renderer = getenv("AMETHYST_RENDERER");
     if (renderer != NULL && strstr(renderer, "zink") != NULL) {
         if (shadowhook_hook_sym_name("libSDL3.so", "SDL_LoadObject", (void *) pl_sdl_load_object, NULL) != NULL)

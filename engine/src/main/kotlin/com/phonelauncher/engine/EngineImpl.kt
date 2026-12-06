@@ -399,7 +399,7 @@ class EngineImpl @Inject constructor(
     /** Waits for the installer process to end; cancelling, or [INSTALLER_TIMEOUT_MS] passing, kills it. */
     private suspend fun runInstallerProcess(channel: GameChannel, onLog: (String) -> Unit): com.phonelauncher.engine.exit.ExitRecord {
         val died = CompletableDeferred<Unit>()
-        val conn = DeathWatch { died.complete(Unit) }
+        val conn = DeathWatch { _ -> died.complete(Unit) }
         val intent = Intent(context, InstallerService::class.java)
             .putExtra(InstallerService.EXTRA_CHANNEL_DIR, channel.dir.absolutePath)
         check(context.bindService(intent, conn, Context.BIND_AUTO_CREATE)) { "Could not start the installer process" }
@@ -457,7 +457,7 @@ class EngineImpl @Inject constructor(
     }
 
     /** Calls [onDeath] once when the bound process dies, the connection is lost, or binding fails. */
-    private class DeathWatch(private val onDeath: () -> Unit) : ServiceConnection {
+    private class DeathWatch(private val onDeath: (diedBeforeConnect: Boolean) -> Unit) : ServiceConnection {
         private val fired = AtomicBoolean(false)
         @Volatile var pid: Int = 0
         @Volatile var binder: IBinder? = null
@@ -466,8 +466,8 @@ class EngineImpl @Inject constructor(
         val connected: CompletableDeferred<Boolean> = CompletableDeferred()
 
         private fun fire() {
-            connected.complete(false)
-            if (fired.compareAndSet(false, true)) onDeath()
+            val diedBeforeConnect = connected.complete(false)
+            if (fired.compareAndSet(false, true)) onDeath(diedBeforeConnect)
         }
 
         override fun onServiceConnected(name: ComponentName, service: IBinder) {
@@ -477,6 +477,7 @@ class EngineImpl @Inject constructor(
                 service.linkToDeath({ fire() }, 0)
             } catch (_: Exception) {
                 fire()
+                return
             }
             connected.complete(true)
         }
@@ -486,11 +487,30 @@ class EngineImpl @Inject constructor(
         override fun onNullBinding(name: ComponentName) = fire()
     }
 
+    internal suspend fun startForTest(
+        channel: GameChannel,
+        gameDir: File,
+        session: DiagnosticsSession,
+        spec: GameLaunchSpec,
+        handleScope: CoroutineScope = scope,
+        openRing: (File) -> NativeFrameTimeSource? = { null },
+        bindService: (ServiceConnection) -> Boolean,
+    ): GameHandle {
+        val handle = LauncherHandle(channel, gameDir, session, inGameRecorder = false, handleScope = handleScope, openRing = openRing, bindService = bindService)
+        handle.start(spec, "0")
+        return handle
+    }
+
     private inner class LauncherHandle(
         private val channel: GameChannel,
         override val gameDir: File,
         private val session: DiagnosticsSession,
         private val inGameRecorder: Boolean,
+        private val handleScope: CoroutineScope = scope,
+        private val openRing: (File) -> NativeFrameTimeSource? = NativeFrameTimeSource::open,
+        private val bindService: (ServiceConnection) -> Boolean = { conn ->
+            context.bindService(Intent(context, GameService::class.java), conn, Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT)
+        },
     ) : GameHandle {
         private val stateFlow = MutableStateFlow<GameState>(GameState.Preparing)
         override val state: StateFlow<GameState> = stateFlow
@@ -546,12 +566,15 @@ class EngineImpl @Inject constructor(
         suspend fun start(spec: GameLaunchSpec, accessToken: String) {
             activeHandles += this
             scrubber = SessionScrubber.forLaunch(spec.argv, accessToken)
-            ring = NativeFrameTimeSource.open(channel.ring)
+            ring = openRing(channel.ring)
             stateFlow.value = GameState.Starting
             if (!inGameRecorder) session.attach(this)
-            val w = DeathWatch { scope.launch { onGameDied() } }
+            val w = DeathWatch { diedBeforeConnect ->
+                if (diedBeforeConnect) startFailure = "The game process ended while starting"
+                handleScope.launch { onGameDied() }
+            }
             watch = w
-            val bound = context.bindService(Intent(context, GameService::class.java), w, Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT)
+            val bound = bindService(w)
             if (!bound) {
                 failBeforeStart("Could not start the game process")
                 return
@@ -562,7 +585,7 @@ class EngineImpl @Inject constructor(
                     return
                 }
                 false -> {
-                    startFailure = "The game process ended while starting"
+                    if (startFailure == null) startFailure = "The game process ended while starting"
                     return
                 }
                 true -> Unit
@@ -581,7 +604,7 @@ class EngineImpl @Inject constructor(
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     .putExtra(GameActivity.EXTRA_CHANNEL_DIR, spec.channelDir),
             )
-            scope.launch { watchFirstFrame(File(spec.sessionDir, GAME_OUTPUT)) }
+            handleScope.launch { watchFirstFrame(File(spec.sessionDir, GAME_OUTPUT)) }
         }
 
         /**
@@ -698,7 +721,7 @@ class EngineImpl @Inject constructor(
                 ring?.close()
                 activeHandles -= this
                 activeChannels -= channel.dir.absolutePath
-                scope.launch(Dispatchers.IO) { channel.dir.deleteRecursively() }
+                handleScope.launch(Dispatchers.IO) { channel.dir.deleteRecursively() }
             }
         }
 

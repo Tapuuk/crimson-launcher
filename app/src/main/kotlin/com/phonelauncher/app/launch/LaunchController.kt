@@ -523,12 +523,13 @@ class LaunchController @Inject constructor(
                     // a big pack gets there, so it is watched for past the loading window.
                     val crashWatch = launch {
                         val log = File(paths.gameDir(instance.id), "logs/latest.log")
+                        val crashReport = CrashReportWatch(log, started)
                         while (true) {
                             delay(CRASH_POLL_MS)
                             val inWindow = System.currentTimeMillis() - started < LOADING_WINDOW_MS
                             val forge = withContext(io) { ForgeLoadingError.saved(log, started - MTIME_SLACK_MS) }
                             val full = !forge && heapRaises < MAX_HEAP_RAISES && withContext(io) { HeapExhausted.thrown(log, started - MTIME_SLACK_MS) }
-                            if (forge || full || inWindow && withContext(io) { savedCrashReport(log, started) }) {
+                            if (forge || full || inWindow && withContext(io) { crashReport.found() }) {
                                 forgeLoadingError = forge
                                 heapExhausted = full
                                 Log.w(TAG, "stopping the game: ${if (full) "heap exhausted" else if (forge) "forge loading error" else "crash report"}")
@@ -542,12 +543,13 @@ class LaunchController @Inject constructor(
                     val hangWatch = launch {
                         val detector = HangDetector(hangLoadingQuietMs, hangFrozenMs, LOADING_WINDOW_MS)
                         val log = File(paths.gameDir(instance.id), "logs/latest.log")
+                        val probe = HangProbe.Watcher(log, session.dir)
                         var stamp = -1L
                         var titleReached = false
                         while (true) {
                             delay(hangPollMs)
                             if (_state.value is LaunchState.NoPicture || _state.value is LaunchState.Hung) continue
-                            val read = withContext(io) { HangProbe.read(log, session.dir, !titleReached) }
+                            val read = withContext(io) { probe.read(!titleReached) }
                             titleReached = titleReached || read.titleReached
                             val grew = read.stamp != stamp
                             stamp = read.stamp
@@ -723,8 +725,37 @@ class LaunchController @Inject constructor(
         }
     }
 
-    private fun savedCrashReport(log: File, since: Long): Boolean =
-        log.isFile && log.lastModified() >= since - MTIME_SLACK_MS && runCatching { log.useLines { l -> l.any { "Crash report saved to" in it } } }.getOrDefault(false)
+    internal class CrashReportWatch(
+        private val log: File,
+        private val since: Long,
+        chunkSize: Int = IncrementalLogReader.DEFAULT_CHUNK_SIZE,
+    ) {
+        private val reader = IncrementalLogReader(log, chunkSize)
+        private var matched = false
+
+        internal val bytesRead: Long get() = reader.totalBytesRead
+
+        fun found(): Boolean {
+            if (!log.isFile || log.lastModified() < since - MTIME_SLACK_MS) {
+                matched = false
+                reader.reset()
+                return false
+            }
+            runCatching {
+                if (matched) {
+                    reader.checkTruncationOrSkip { matched = false }
+                    if (matched) return true
+                }
+                reader.read(
+                    onReset = { matched = false },
+                    onPartialLine = { if ("Crash report saved to" in it) matched = true },
+                ) { line ->
+                    if ("Crash report saved to" in line) matched = true
+                }
+            }
+            return matched
+        }
+    }
 
     private suspend fun withFreshRules(instance: Instance, installed: List<InstalledMod>): List<InstalledMod> {
         val fresh = freshVerdicts ?: return installed
