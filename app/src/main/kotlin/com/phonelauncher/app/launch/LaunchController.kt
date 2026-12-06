@@ -172,7 +172,7 @@ class LaunchController @Inject constructor(
     private val heap: HeapPolicy? = null,
     private val keepAlive: GameKeepAlive? = null,
     private val freshVerdicts: FreshRuleVerdicts? = null,
-    private val resumer: GameResumer? = null,
+    private val resumer: GameFront? = null,
     private val compatHistory: CompatHistory? = null,
 ) {
     var firstFrameTimeoutMs: Long = FIRST_FRAME_TIMEOUT_MS
@@ -248,7 +248,7 @@ class LaunchController @Inject constructor(
     private fun start(request: PlayRequest, closeRunning: Boolean) {
         val instanceId = request.instanceId
         if (busy) {
-            if (playing == instanceId) resumer?.resume() else ask(request, playing)
+            if (playing != instanceId) ask(request, playing) else if (gameShowing()) resumer?.resume()
             return
         }
         // Set before the check below, so an update that checks isRunning after this sees the game.
@@ -258,7 +258,9 @@ class LaunchController @Inject constructor(
         val launched = scope.launch(start = CoroutineStart.LAZY) {
             val owner = coroutineContext[Job]
             try {
-                if (!closeRunning) {
+                if (closeRunning) {
+                    withContext(io) { if (gameProcess.alive() && gameProcess.kill()) runningRecord.delete() }
+                } else {
                     val (alive, recorded) = withContext(io) { gameProcess.alive().let { it to (if (it) readRecord() else null) } }
                     if (alive) {
                         if ((recorded == null || recorded == instanceId) && resumer?.resume() == true) {
@@ -330,21 +332,27 @@ class LaunchController @Inject constructor(
     }
 
     /**
-     * Whether [instanceId]'s game is starting or running. With no launch in this process, for example after
-     * Android killed the launcher, a live `:game` process counts for the instance it recorded, or for every
-     * instance when it recorded none.
+     * Whether [instanceId]'s game is starting or running. A live `:game` process left from a killed launcher counts
+     * for the instance it recorded, also while another launch prepares; with no launch here, a process that recorded
+     * none counts for every instance.
      */
     suspend fun isRunning(instanceId: String): Boolean {
-        if (busy) return playing == instanceId
+        if (busy && playing == instanceId) return true
+        // Until this launch has a game of its own, a live `:game` process is one left from a killed launcher.
+        if (busy) return handle == null && withContext(io) { gameProcess.alive() && readRecord() == instanceId }
         return withContext(io) { gameProcess.alive() && (readRecord() ?: instanceId) == instanceId }
     }
+
+    /** Whether this process's launch has a game up, as opposed to still preparing one. */
+    private fun gameShowing(): Boolean =
+        handle != null || _state.value.let { it is LaunchState.Playing || it is LaunchState.NoPicture || it is LaunchState.Hung }
 
     /** Brings a running game back to the front; false when none runs. */
     fun resumeRunningGame(): Boolean = resumer?.resume() == true
 
     /** Brings [instanceId]'s game back to the front if it is starting or running; false otherwise. */
     fun resumeIfRunning(instanceId: String): Boolean {
-        if (busy) return playing == instanceId && resumer?.resume() == true
+        if (busy) return playing == instanceId && gameShowing() && resumer?.resume() == true
         return gameProcess.alive() && (readRecord() ?: instanceId) == instanceId && resumer?.resume() == true
     }
 

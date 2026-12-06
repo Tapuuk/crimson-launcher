@@ -3,7 +3,9 @@ package com.phonelauncher.app.di
 import com.phonelauncher.app.BuildConfig
 import com.phonelauncher.app.files.AndroidLocalFiles
 import com.phonelauncher.app.launch.AndroidGameProcessCheck
+import com.phonelauncher.app.launch.GameFront
 import com.phonelauncher.app.launch.GameProcessCheck
+import com.phonelauncher.app.launch.GameResumer
 import com.phonelauncher.app.files.LocalFiles
 import com.phonelauncher.app.log.LauncherLogFiles
 import com.phonelauncher.auth.MsaConfig
@@ -67,4 +69,7 @@ abstract class AppBindings {
 
     @Binds
     abstract fun gameProcess(impl: AndroidGameProcessCheck): GameProcessCheck
+
+    @Binds
+    abstract fun gameFront(impl: GameResumer): GameFront
 }

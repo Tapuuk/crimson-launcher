@@ -108,6 +108,23 @@ class FakeWorld(root: File, private val scope: CoroutineScope, val io: Coroutine
     /** Stands in for a `:game` process left from an earlier launcher process. */
     var gameProcessAlive = false
     val gameProcessThreads: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
+    var gameProcessKills = 0
+    private val gameProcess = object : com.phonelauncher.app.launch.GameProcessCheck {
+        override fun alive(): Boolean {
+            gameProcessThreads += Thread.currentThread().name
+            return gameProcessAlive
+        }
+
+        override fun kill(): Boolean {
+            gameProcessKills++
+            gameProcessAlive = false
+            return true
+        }
+    }
+    /** Whether a live game task exists to bring to the front. */
+    var gameTaskLive = false
+    var resumes = 0
+    private val gameFront = com.phonelauncher.app.launch.GameFront { resumes++; gameTaskLive }
     val runningInstalls = kotlinx.coroutines.flow.MutableStateFlow<Map<String, com.phonelauncher.core.model.InstallProgress?>>(emptyMap())
     val installs = RunningInstalls { runningInstalls }
     val phoneSafeStore = FakePhoneSafeStore()
@@ -116,7 +133,7 @@ class FakeWorld(root: File, private val scope: CoroutineScope, val io: Coroutine
         ModDepsReader(JarModIndex(paths, JarScanner(ScanClock { System.nanoTime() }), io), paths),
         FixClock { System.currentTimeMillis() },
     )
-    val launcher: LaunchController = LaunchController(accounts, profiler, autoSetup, recorder, engine, instances, mods, launchHistory, { it }, installs, { edits }, paths, { error("no modpack importer in app tests") }, { gameProcessThreads += Thread.currentThread().name; gameProcessAlive }, settings, doctor, { phoneSafe }, scope, io, heap = launchHeap, compatHistory = compatHistory)
+    val launcher: LaunchController = LaunchController(accounts, profiler, autoSetup, recorder, engine, instances, mods, launchHistory, { it }, installs, { edits }, paths, { error("no modpack importer in app tests") }, gameProcess, settings, doctor, { phoneSafe }, scope, io, heap = launchHeap, resumer = gameFront, compatHistory = compatHistory)
     val edits: ContentEdits = ContentEdits({ launcher }, installs)
     val retiredShortcuts = mutableListOf<String>()
     val renamedShortcuts = mutableListOf<String>()
