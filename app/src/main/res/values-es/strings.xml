@@ -113,12 +113,17 @@
     <string name="game_unsupported_body">Las opciones de esta versión no son compatibles.</string>
     <string name="game_locked_title">El juego está abierto</string>
     <string name="game_locked_body">Ciérralo para cambiar esto.</string>
+    <string name="game_locked_message">El juego está abierto. Ciérralo para cambiar esto.</string>
     <string name="game_presets">Plantilla</string>
     <string name="game_preset_battery">Batería</string>
     <string name="game_preset_balanced">Equilibrado</string>
     <string name="game_preset_quality">Calidad</string>
     <string name="game_preset_max">Máximo</string>
-    <string name="game_preset_body">%1$d chunks, %2$d FPS, gráficos %3$s</string>
+    <plurals name="game_preset_body">
+        <item quantity="one">%1$d chunk, %2$d FPS, gráficos %3$s</item>
+        <item quantity="many">%1$d chunks, %2$d FPS, gráficos %3$s</item>
+        <item quantity="other">%1$d chunks, %2$d FPS, gráficos %3$s</item>
+    </plurals>
     <string name="game_preset_recommended">%s\nRecomendado</string>
     <string name="game_preset_unset_body">Sin aplicar. El juego mantiene sus propios ajustes.</string>
     <string name="game_preset_hint">Se aplica una vez, al elegirla.</string>
@@ -130,7 +135,11 @@
     <string name="game_graphics">Gráficos</string>
     <string name="game_opt_render_distance">Distancia de renderizado</string>
     <string name="game_opt_simulation_distance">Distancia de simulación</string>
-    <string name="game_opt_chunks">%1$d chunks</string>
+    <plurals name="game_opt_chunks">
+        <item quantity="one">%1$d chunk</item>
+        <item quantity="many">%1$d chunks</item>
+        <item quantity="other">%1$d chunks</item>
+    </plurals>
     <string name="game_opt_clouds">Nubes</string>
     <string name="game_opt_clouds_off">No</string>
     <string name="game_opt_clouds_fast">Rápidas</string>
@@ -616,6 +625,12 @@
     <string name="reason_dynamicfps_flicker_vulkanmod">Parpadea con VulkanMod cuando baja los FPS.</string>
     <string name="reason_engine_no_sodium">Sodium puede causar errores o fallos con este renderizador. Prueba Zink.</string>
     <string name="reason_error_bad_installer">No se pudo leer el instalador del cargador de mods.</string>
+    <string name="reason_error_bad_modpack">Este modpack no se puede usar.</string>
+    <string name="reason_error_gone">Un archivo ya no está en su sitio de descarga.</string>
+    <string name="reason_error_no_space">Tu teléfono no tiene espacio. Libera algo.</string>
+    <string name="reason_error_unsafe_pack_path">Este modpack tiene una ruta de archivo insegura.</string>
+    <string name="reason_modpack_download">Descargando el modpack</string>
+    <string name="reason_modpack_backup">Haciendo copia de la instancia</string>
     <string name="reason_error_blocked_host">Se bloqueó una descarga de un sitio web desconocido.</string>
     <string name="reason_error_hash_mismatch">Un archivo se dañó en la descarga. Inténtalo de nuevo.</string>
     <string name="reason_error_loader_files_missing">El instalador del cargador de mods omitió archivos.</string>

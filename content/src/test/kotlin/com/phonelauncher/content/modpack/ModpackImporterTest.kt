@@ -55,6 +55,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.phonelauncher.core.model.FailureKind
 import java.io.File
 
 class ModpackImporterTest {
@@ -755,7 +756,9 @@ class ModpackImporterTest {
         assertEquals("This modpack lists the same file twice.", failed(pack(index(files + files))))
         assertEquals("This modpack file is damaged.", failed(pack("{not json")))
         assertEquals("This file is not a modpack.", failed(zipOf(File(tmp.root, "x.zip"), listOf("readme.txt" to ByteArray(1)))))
-        assertEquals("This file is not a modpack, or it is damaged.", failed(File(tmp.root, "junk.mrpack").apply { writeText("not a zip") }))
+        val junk = File(tmp.root, "junk.mrpack").apply { writeText("not a zip") }
+        assertEquals("This file is not a modpack, or it is damaged.", failed(junk))
+        assertEquals(DAMAGED_PACK_CODE, (inspect(junk).last() as ModpackInspection.Failed).code)
     }
 
     @Test
@@ -958,7 +961,7 @@ class ModpackImporterTest {
 
         val unsafe = plan.copy(entries = listOf(entry.copy(path = "../../evil.jar")))
         val refused = install(unsafe, file).last()
-        assertEquals("ERROR_UNSAFE_PATH", refused.stepCode)
+        assertEquals(UNSAFE_PACK_PATH_CODE, refused.stepCode)
         assertEquals("This modpack contains an unsafe file path.", refused.step)
 
         val offHost = plan.copy(entries = listOf(entry.copy(meta = entry.meta.copy(downloadUrl = "https://evil.example.com/a.jar"))))
@@ -968,10 +971,10 @@ class ModpackImporterTest {
         assertEquals("ERROR_NO_HASH", install(noHash, file).last().stepCode)
 
         val badHash = plan.copy(entries = listOf(entry.copy(meta = entry.meta.copy(sha1 = "../../etc/passwd"))))
-        assertEquals("ERROR_BAD_MODPACK", install(badHash, file).last().stepCode)
+        assertEquals(DAMAGED_PACK_CODE, install(badHash, file).last().stepCode)
 
         val negative = plan.copy(entries = listOf(entry.copy(meta = entry.meta.copy(sizeBytes = -1))))
-        assertEquals("ERROR_BAD_MODPACK", install(negative, file).last().stepCode)
+        assertEquals(DAMAGED_PACK_CODE, install(negative, file).last().stepCode)
 
         assertEquals("ERROR_BAD_MODPACK", install(plan, File(tmp.root, "missing.mrpack")).last().stepCode)
         assertTrue(instances.state.value.isEmpty())
@@ -1070,7 +1073,8 @@ class ModpackImporterTest {
         val plan = ready(file)
         corruptEntryData(file, "overrides/options.txt")
         val last = install(plan, file).last()
-        assertEquals("ERROR_BAD_MODPACK", last.stepCode)
+        assertEquals(DAMAGED_PACK_CODE, last.stepCode)
+        assertEquals(FailureKind.DAMAGED, last.failure?.kind)
         assertTrue(instances.state.value.isEmpty())
     }
 
@@ -1252,7 +1256,8 @@ class ModpackImporterTest {
 
         val plan = ready(file)
         val last = install(plan, file).last()
-        assertEquals("ERROR_BAD_MODPACK", last.stepCode)
+        assertEquals(DAMAGED_PACK_CODE, last.stepCode)
+        assertEquals(FailureKind.DAMAGED, last.failure?.kind)
         assertTrue(instances.state.value.isEmpty())
     }
 

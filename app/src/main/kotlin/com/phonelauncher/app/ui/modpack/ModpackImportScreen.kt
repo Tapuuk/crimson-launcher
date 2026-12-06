@@ -270,7 +270,7 @@ fun ModpackImportScreen(state: ModpackUiState, actions: ModpackActions, snackbar
                         ErrorState(
                             stage.noSpace?.let { stringResource(R.string.install_no_space, formatBytes(it.first), formatBytes(it.second)) }
                                 ?: stage.badLink?.let { stringResource(it.text()) }
-                                ?: stage.message ?: stringResource(R.string.pack_failed),
+                                ?: FailureText.message(context, stage.code, stage.message) ?: stringResource(R.string.pack_failed),
                             actions.onReset,
                         )
                     }
@@ -293,7 +293,7 @@ fun ModpackImportScreen(state: ModpackUiState, actions: ModpackActions, snackbar
         is PackStage.Installing -> Triple(stringResource(R.string.pack_installing), stage.progress?.stepText(), stage.progress?.fraction())
         else -> null
     }
-    if (work != null) TaskProgressSheet(title = work.first, step = work.second, progress = work.third, onCancel = actions.onCancel)
+    if (work != null) TaskProgressSheet(title = work.first, step = work.second, progress = work.third, onCancel = actions.onCancel, announceStep = state.stage is PackStage.Installing)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

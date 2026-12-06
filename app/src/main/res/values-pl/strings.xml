@@ -114,12 +114,18 @@
     <string name="game_unsupported_body">Opcje dla tej wersji nie są obsługiwane.</string>
     <string name="game_locked_title">Gra jest uruchomiona</string>
     <string name="game_locked_body">Zamknij ją, aby to zmienić.</string>
+    <string name="game_locked_message">Gra jest uruchomiona. Zamknij ją, aby to zmienić.</string>
     <string name="game_presets">Szablon</string>
     <string name="game_preset_battery">Bateria</string>
     <string name="game_preset_balanced">Zrównoważony</string>
     <string name="game_preset_quality">Jakość</string>
     <string name="game_preset_max">Maks.</string>
-    <string name="game_preset_body">%1$d chunków, %2$d FPS, grafika: %3$s</string>
+    <plurals name="game_preset_body">
+        <item quantity="one">%1$d chunk, %2$d FPS, grafika: %3$s</item>
+        <item quantity="few">%1$d chunki, %2$d FPS, grafika: %3$s</item>
+        <item quantity="many">%1$d chunków, %2$d FPS, grafika: %3$s</item>
+        <item quantity="other">%1$d chunka, %2$d FPS, grafika: %3$s</item>
+    </plurals>
     <string name="game_preset_recommended">%s\nZalecany</string>
     <string name="game_preset_unset_body">Nie zastosowano. Gra zachowuje własne ustawienia.</string>
     <string name="game_preset_hint">Stosowany raz, gdy go wybierzesz.</string>
@@ -131,7 +137,12 @@
     <string name="game_graphics">Grafika</string>
     <string name="game_opt_render_distance">Zasięg renderowania</string>
     <string name="game_opt_simulation_distance">Zasięg symulacji</string>
-    <string name="game_opt_chunks">%1$d chunków</string>
+    <plurals name="game_opt_chunks">
+        <item quantity="one">%1$d chunk</item>
+        <item quantity="few">%1$d chunki</item>
+        <item quantity="many">%1$d chunków</item>
+        <item quantity="other">%1$d chunka</item>
+    </plurals>
     <string name="game_opt_clouds">Chmury</string>
     <string name="game_opt_clouds_off">Wył.</string>
     <string name="game_opt_clouds_fast">Szybkie</string>
@@ -629,6 +640,12 @@
     <string name="reason_dynamicfps_flicker_vulkanmod">Migocze z VulkanMod, gdy obniża liczbę klatek.</string>
     <string name="reason_engine_no_sodium">Sodium może powodować błędy lub awarie z tym rendererem. Spróbuj Zink.</string>
     <string name="reason_error_bad_installer">Nie udało się odczytać instalatora loadera modów.</string>
+    <string name="reason_error_bad_modpack">Tego modpacka nie można użyć.</string>
+    <string name="reason_error_gone">Pliku nie ma już na stronie pobierania.</string>
+    <string name="reason_error_no_space">Brak miejsca w telefonie. Zwolnij trochę.</string>
+    <string name="reason_error_unsafe_pack_path">Ten modpack ma niebezpieczną ścieżkę pliku.</string>
+    <string name="reason_modpack_download">Pobieranie modpacka</string>
+    <string name="reason_modpack_backup">Kopia zapasowa instancji</string>
     <string name="reason_error_blocked_host">Zablokowano pobieranie z nieznanej strony.</string>
     <string name="reason_error_hash_mismatch">Plik uszkodził się podczas pobierania. Spróbuj ponownie.</string>
     <string name="reason_error_loader_files_missing">Instalator loadera modów pominął pliki.</string>

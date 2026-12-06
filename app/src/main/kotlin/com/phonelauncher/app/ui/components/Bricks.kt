@@ -105,9 +105,12 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -142,7 +145,14 @@ private fun ButtonLabel(text: String, icon: ImageVector?, busy: Boolean) {
         Spacer(Modifier.size(ButtonDefaults.iconSpacingFor(h)))
     }
     val style = ButtonDefaults.textStyleFor(h)
-    Text(text, style = style, maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize))
+    Text(
+        text,
+        style = style,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
+    )
 }
 
 /** The one filled button of a screen, for its main action: [Scale.Button] tall everywhere. */
@@ -728,6 +738,7 @@ fun TaskProgressSheet(
     step: String?,
     progress: Float?,
     onCancel: (() -> Unit)?,
+    announceStep: Boolean = true,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden })
     ModalBottomSheet(
@@ -750,14 +761,14 @@ fun TaskProgressSheet(
                 .padding(top = Space.l, bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(Space.l),
         ) {
-            Text(title, style = MaterialTheme.typography.titleLargeEmphasized)
+            Text(title, style = MaterialTheme.typography.titleLargeEmphasized, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             WavyProgress(progress)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     step.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(if (announceStep) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
                 )
                 if (onCancel != null) {
                     SecondaryButton(stringResource(R.string.cancel), onCancel)

@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -358,8 +359,9 @@ private fun PresetPickDialog(selected: GamePreset?, recommended: GamePreset, onP
                 options.forEachIndexed { i, preset ->
                     val title = preset?.let { presetLabel(it) } ?: stringResource(R.string.defaults_game_keep)
                     val body = preset?.let { p ->
-                        val base = stringResource(
-                            R.string.game_preset_body,
+                        val base = pluralStringResource(
+                            R.plurals.game_preset_body,
+                            p.chunks,
                             p.chunks,
                             p.fps,
                             stringResource(if (p.fancy) R.string.game_graphics_fancy else R.string.game_graphics_fast),

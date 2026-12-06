@@ -1,5 +1,8 @@
 package com.phonelauncher.app.ui.nav
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -366,7 +369,7 @@ private fun FullScreenLaunchLoading(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.size(Space.xs))
-                        AnimatedContent(targetState = status, transitionSpec = { swap }, label = "launchStep") { s ->
+                        AnimatedContent(targetState = status, transitionSpec = { swap }, label = "launchStep", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { s ->
                             Text(
                                 s,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -425,7 +428,7 @@ private fun FullScreenLaunchLoading(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.size(Space.s))
-                    AnimatedContent(targetState = status, transitionSpec = { swap }, label = "launchStep") { s ->
+                    AnimatedContent(targetState = status, transitionSpec = { swap }, label = "launchStep", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { s ->
                         Text(
                             s,
                             style = MaterialTheme.typography.bodyLarge,

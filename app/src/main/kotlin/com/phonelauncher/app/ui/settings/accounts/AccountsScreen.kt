@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -397,6 +398,8 @@ private fun AccountRow(
     val hasSkins = a.ownsGame || a.isOffline
     val moveUp = stringResource(R.string.accounts_move_up)
     val moveDown = stringResource(R.string.accounts_move_down)
+    // Big text leaves no room for the handle next to the name, so moving goes into the menu instead.
+    val menuMoves = dragHandle != null && LocalDensity.current.fontScale > 1.3f
     SegmentedRow(
         seg = seg,
         headline = { Text(a.username, style = if (isDefault) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium) },
@@ -417,7 +420,7 @@ private fun AccountRow(
                 LoadingIndicator(Modifier.size(Scale.RowIcon))
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (dragHandle != null) {
+                    if (dragHandle != null && !menuMoves) {
                         Box(dragHandle.size(Scale.TouchTarget), contentAlignment = Alignment.Center) {
                             Icon(Icons.Filled.DragHandle, stringResource(R.string.accounts_reorder, a.username))
                         }

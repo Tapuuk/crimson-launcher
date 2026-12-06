@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -82,7 +83,7 @@ class GameSettingsActions(
 fun GameSettingsPane(instanceId: String, bottomSpace: Dp, onMessage: (String) -> Unit, onEdited: () -> Unit) {
     val vm = hiltViewModel<GameSettingsViewModel, GameSettingsViewModel.Factory>(key = "game-$instanceId", creationCallback = { it.create(instanceId) })
     val ui by vm.state.collectAsStateWithLifecycle()
-    val busy = stringResource(R.string.game_locked_title) + ". " + stringResource(R.string.game_locked_body)
+    val busy = stringResource(R.string.game_locked_message)
     val instanceBusy = stringResource(R.string.content_instance_busy)
     val failed = stringResource(R.string.instance_save_failed)
     LifecycleResumeEffect(Unit) {
@@ -142,8 +143,9 @@ fun GameSettingsTab(ui: GameSettingsUi, actions: GameSettingsActions, bottomSpac
         }
         GamePreset.entries.forEachIndexed { i, preset ->
             item(key = "preset-${preset.name}") {
-                val body = stringResource(
-                    R.string.game_preset_body,
+                val body = pluralStringResource(
+                    R.plurals.game_preset_body,
+                    preset.chunks,
                     preset.chunks,
                     preset.fps,
                     stringResource(if (preset.fancy) R.string.game_graphics_fancy else R.string.game_graphics_fast),
@@ -391,11 +393,11 @@ private fun LazyListScope.presetOptions(ui: GameSettingsUi, actions: GameSetting
     }
     if (PresetKey.RENDER_DISTANCE in has) item(key = "opt-render-distance") {
         SliderRow(Seg.Single, stringResource(R.string.game_opt_render_distance), v.renderDistance, rev, 2..32,
-            { stringResource(R.string.game_opt_chunks, it) }, { n -> edit { it.copy(renderDistance = n) } }, on)
+            { pluralStringResource(R.plurals.game_opt_chunks, it, it) }, { n -> edit { it.copy(renderDistance = n) } }, on)
     }
     if (PresetKey.SIMULATION_DISTANCE in has) item(key = "opt-simulation-distance") {
         SliderRow(Seg.Single, stringResource(R.string.game_opt_simulation_distance), v.simulationDistance, rev, 5..32,
-            { stringResource(R.string.game_opt_chunks, it) }, { n -> edit { it.copy(simulationDistance = n) } }, on)
+            { pluralStringResource(R.plurals.game_opt_chunks, it, it) }, { n -> edit { it.copy(simulationDistance = n) } }, on)
     }
     if (PresetKey.CLOUDS in has) item(key = "opt-clouds") {
         val kinds = if (ui.fastClouds) Clouds.entries else Clouds.entries.filter { it != Clouds.FAST }

@@ -284,5 +284,5 @@ data class ModpackInstallProgress(
 sealed interface ModpackInspection {
     @Serializable data class Checking(val done: Int, val total: Int) : ModpackInspection
     @Serializable data class Ready(val plan: ModpackPlan) : ModpackInspection
-    @Serializable data class Failed(val message: String) : ModpackInspection
+    @Serializable data class Failed(val message: String, val code: String? = null) : ModpackInspection
 }
