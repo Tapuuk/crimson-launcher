@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.instance
 
+import com.phonelauncher.core.model.JvmArgsText
 import com.phonelauncher.app.domain.raisedFor
 import com.phonelauncher.compat.index.ModJava
 import com.phonelauncher.app.launch.ContentEdits
@@ -471,7 +472,7 @@ class InstanceViewModel @AssistedInject constructor(
     private fun saveJvmArgs() {
         val text = pendingJvmArgs ?: return
         pendingJvmArgs = null
-        updateSettings { s -> s.copy(extraJvmArgs = text.split(Regex("\\s+")).filter { it.isNotBlank() }) }
+        updateSettings { s -> s.copy(extraJvmArgs = JvmArgsText.split(text)) }
     }
 
     /** A blank name takes the instance out of its group. */

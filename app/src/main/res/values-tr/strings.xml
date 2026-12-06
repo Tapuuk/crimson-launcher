@@ -968,6 +968,7 @@
     <string name="world_data_pack_too_deep">pack.mcmeta, %1$s/ içinde. O klasörün içindekileri sıkıştırın.</string>
     <string name="world_data_pack_disabled_in_game">Oyunda devre dışı</string>
     <string name="world_action_failed">Olmadı. Tekrar deneyin.</string>
+    <string name="world_too_big_to_back_up">Bu dünya yedeklenemeyecek kadar büyük.</string>
     <string name="world_backup_delete_body">Yedek bu telefondan silinir.</string>
     <string name="pages_no_space">Bu telefonda yeterli boş alan yok</string>
     <string name="pages_game_running">Önce oyunu kapatın. Bu dosyaları kullanıyor.</string>

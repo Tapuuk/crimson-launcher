@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.export
 
+import com.phonelauncher.app.share.ShareFiles
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -125,7 +126,7 @@ class ExportViewModel @AssistedInject constructor(
                 val out = File(shareDir, fileName(s))
                 withContext(io) {
                     shareDir.mkdirs()
-                    pruneOldExports(shareDir, System.currentTimeMillis())
+                    ShareFiles.prune(shareDir, System.currentTimeMillis())
                 }
                 val options = ExportOptions(s.format, s.name, s.version, s.summary, s.included, s.disabledOptional)
                 val result = exporter.export(instance, options, out) { done, total -> _state.update { it.copy(progress = done to total) } }
@@ -161,14 +162,4 @@ class ExportViewModel @AssistedInject constructor(
     fun cancel() {
         job?.cancel()
     }
-}
-
-private val EXPORT_SUFFIXES = listOf(".zip", ".mrpack", ".part")
-private const val KEEP_EXPORTS_MS = 10 * 60_000L
-
-/** Deletes earlier exports; ones from the last few minutes stay, since a share target may still be reading them. */
-internal fun pruneOldExports(dir: File, now: Long) {
-    dir.listFiles { f -> f.isFile && EXPORT_SUFFIXES.any { f.name.endsWith(it) } && now - f.lastModified() > KEEP_EXPORTS_MS }
-        .orEmpty()
-        .forEach { it.delete() }
 }

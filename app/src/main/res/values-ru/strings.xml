@@ -1002,6 +1002,7 @@
     <string name="world_data_pack_too_deep">pack.mcmeta лежит в %1$s/. Упакуйте содержимое этой папки.</string>
     <string name="world_data_pack_disabled_in_game">Отключён в игре</string>
     <string name="world_action_failed">Не получилось. Повторите попытку.</string>
+    <string name="world_too_big_to_back_up">Мир слишком большой, чтобы сделать копию.</string>
     <string name="world_backup_delete_body">Резервная копия будет удалена с телефона.</string>
     <string name="pages_no_space">На телефоне мало свободного места</string>
     <string name="pages_game_running">Сначала закройте игру. Она использует эти файлы.</string>

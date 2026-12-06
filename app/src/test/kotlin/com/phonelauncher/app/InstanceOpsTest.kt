@@ -42,7 +42,10 @@ class InstanceOpsTest {
     fun copyLeavesOutWhatIsSwitchedOffAndTheOriginalsLogs() = runTest(dispatcher) {
         val w = world()
         val game = w.paths.gameDir(FakeData.FABRIC_ID)
-        listOf("saves/World/level.dat", "options.txt", "mods/a.jar", "servers.dat", "logs/latest.log", "screenshots/s.png").forEach {
+        listOf(
+            "saves/World/level.dat", "options.txt", "mods/a.jar", "servers.dat", "logs/latest.log", "screenshots/s.png",
+            "backups/2026-01-01_00-00-00_World.zip", "backups/launcher/2026-01-02_00-00-00_World.zip",
+        ).forEach {
             game.resolve(it).apply { parentFile!!.mkdirs() }.writeText(it)
         }
 
@@ -51,6 +54,7 @@ class InstanceOpsTest {
         assertNotNull(copy)
         val to = w.paths.gameDir(copy!!.id)
         assertFalse(to.resolve("saves").exists())
+        assertFalse(to.resolve("backups").exists())
         assertFalse(to.resolve("options.txt").exists())
         assertFalse(to.resolve("logs").exists())
         assertEquals("mods/a.jar", to.resolve("mods/a.jar").readText())

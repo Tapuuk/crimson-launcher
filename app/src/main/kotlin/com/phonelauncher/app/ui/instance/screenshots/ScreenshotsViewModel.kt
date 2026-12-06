@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.instance.screenshots
 
+import com.phonelauncher.app.share.ShareFiles
 import com.phonelauncher.app.ui.instance.pages.FolderRef
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -143,7 +144,7 @@ class ScreenshotsViewModel @AssistedInject constructor(
         viewModelScope.launch {
             try {
                 val copies = withContext(io) {
-                    val dir = File(shareDir, "screenshots").apply { deleteRecursively(); mkdirs() }
+                    val dir = ShareFiles.newScreenshotsDir(shareDir, System.currentTimeMillis())
                     files.map { it.copyTo(File(dir, it.name), overwrite = true) }
                 }
                 _events.send(ScreenshotsEvent.ShareReady(copies))

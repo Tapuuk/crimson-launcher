@@ -951,6 +951,7 @@
     <string name="world_data_pack_too_deep">pack.mcmetaが%1$s/内にあります。そのフォルダの中身をzipにしてください。</string>
     <string name="world_data_pack_disabled_in_game">ゲーム内で無効</string>
     <string name="world_action_failed">うまくいきませんでした。もう一度お試しください。</string>
+    <string name="world_too_big_to_back_up">このワールドは大きすぎてバックアップできません。</string>
     <string name="world_backup_delete_body">バックアップはこの端末から削除されます。</string>
     <string name="pages_no_space">この端末の空き容量が足りません</string>
     <string name="pages_game_running">先にゲームを閉じてください。これらのファイルを使用中です。</string>

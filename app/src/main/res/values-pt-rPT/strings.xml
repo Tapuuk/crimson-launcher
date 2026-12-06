@@ -985,6 +985,7 @@
     <string name="world_data_pack_too_deep">O pack.mcmeta está dentro de %1$s/. Comprime o conteúdo dessa pasta.</string>
     <string name="world_data_pack_disabled_in_game">Desativado no jogo</string>
     <string name="world_action_failed">Não funcionou. Tenta novamente.</string>
+    <string name="world_too_big_to_back_up">Este mundo é grande demais para fazer cópia.</string>
     <string name="world_backup_delete_body">A cópia é eliminada deste telemóvel.</string>
     <string name="pages_no_space">Não há espaço livre suficiente neste telemóvel</string>
     <string name="pages_game_running">Fecha o jogo primeiro. Está a usar estes ficheiros.</string>

@@ -55,7 +55,8 @@ class NetworkGuard internal constructor(
 
     /**
      * The one way past the host list: [ServerListPing] may open a plain socket to a Minecraft server listed in
-     * the instance's servers.dat (which the user or the game wrote), and only to that host and port. The Servers
+     * the instance's servers.dat (which the user or the game wrote), and only to that host and port, or to the host and
+     * port its `_minecraft._tcp` SRV record names, which must pass this same check. The Servers
      * page pings only the entries on screen, when the page opens or the user refreshes. Null when [userAddress] is not a
      * `host[:port]` address, so a URL, path or second host can't slip through.
      */

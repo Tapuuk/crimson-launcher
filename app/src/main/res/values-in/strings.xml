@@ -951,6 +951,7 @@
     <string name="world_data_pack_too_deep">pack.mcmeta ada di dalam %1$s/. Zip isi folder itu.</string>
     <string name="world_data_pack_disabled_in_game">Dinonaktifkan di permainan</string>
     <string name="world_action_failed">Gagal. Coba lagi.</string>
+    <string name="world_too_big_to_back_up">Dunia ini terlalu besar untuk dicadangkan.</string>
     <string name="world_backup_delete_body">Cadangan akan dihapus dari ponsel ini.</string>
     <string name="pages_no_space">Ruang kosong di ponsel ini tidak cukup</string>
     <string name="pages_game_running">Tutup permainan dulu. File ini sedang dipakai.</string>

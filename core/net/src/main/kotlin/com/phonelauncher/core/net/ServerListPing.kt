@@ -47,10 +47,13 @@ class ServerStatus(
 
 /** Server List Ping (handshake, status request, ping), the protocol the game's server list uses since 1.7. */
 @Singleton
-class ServerListPing @Inject constructor(
+class ServerListPing internal constructor(
     private val guard: NetworkGuard,
-    @param:IoDispatcher private val io: CoroutineDispatcher,
+    private val io: CoroutineDispatcher,
+    private val srv: SrvLookup,
 ) {
+    @Inject constructor(guard: NetworkGuard, @IoDispatcher io: CoroutineDispatcher) : this(guard, io, PlatformSrvLookup)
+
     /**
      * Gives up after [deadlineMs] in all, however slowly the server trickles bytes; cancelling closes the
      * socket, so a blocked read ends at once.
@@ -59,21 +62,28 @@ class ServerListPing @Inject constructor(
         val target = guard.serverPingTarget(userAddress) ?: throw IOException("Not a server address: $userAddress")
         return withTimeoutOrNull(deadlineMs) {
             try {
-                status(target, timeoutMs)
+                status(target, connectTarget(userAddress, target), timeoutMs)
             } catch (e: IOException) {
                 if (isActive) throw e else null
             }
         } ?: throw IOException("No answer from $userAddress in $deadlineMs ms")
     }
 
-    private suspend fun status(target: ServerAddress, timeoutMs: Int): ServerStatus = coroutineScope {
+    /** Like the game, an address without a port first tries its `_minecraft._tcp` SRV record. */
+    private suspend fun connectTarget(userAddress: String, target: ServerAddress): ServerAddress {
+        if (hasPort(userAddress) || isIpLiteral(target.host)) return target
+        val record = DnsMessage.pickSrv(srv.lookup("_minecraft._tcp.${target.host}")) ?: return target
+        return guard.serverPingTarget("${record.target.trimEnd('.')}:${record.port}") ?: target
+    }
+
+    private suspend fun status(target: ServerAddress, connect: ServerAddress, timeoutMs: Int): ServerStatus = coroutineScope {
         val socket = Socket()
         val closer = launch { try { awaitCancellation() } finally { socket.close() } }
         try {
             withContext(io) {
                 socket.soTimeout = timeoutMs
                 socket.tcpNoDelay = true
-                socket.connect(InetSocketAddress(target.host, target.port), timeoutMs)
+                socket.connect(InetSocketAddress(connect.host, connect.port), timeoutMs)
                 exchange(target, socket.getInputStream(), socket.getOutputStream())
             }
         } finally {
@@ -87,6 +97,11 @@ class ServerListPing @Inject constructor(
         const val DEADLINE_MS = 10_000L
         private const val MAX_PACKET = 1 shl 21
         private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+        private val IPV4 = Regex("""\d{1,3}(\.\d{1,3}){3}""")
+
+        internal fun hasPort(userAddress: String) = ':' in userAddress.trim().substringAfterLast(']')
+
+        private fun isIpLiteral(host: String) = ':' in host || IPV4.matches(host)
 
         internal fun exchange(target: ServerAddress, input: InputStream, output: OutputStream, now: () -> Long = System::nanoTime): ServerStatus {
             val inp = DataInputStream(input.buffered())

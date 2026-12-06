@@ -1,5 +1,6 @@
 package com.phonelauncher.content.modpack
 
+import com.phonelauncher.core.model.JvmArgsText
 import com.phonelauncher.core.model.InstanceSettings
 import com.phonelauncher.core.model.Loader
 import kotlinx.serialization.Serializable
@@ -128,7 +129,7 @@ internal object PrismFormat {
         return InstanceSettings(
             heapMbOverride = mb(MAX_MEMORY),
             minHeapMbOverride = mb(MIN_MEMORY),
-            extraJvmArgs = if (args) cfg[JAVA_ARGS].orEmpty().split(Regex("\\s+")).filter { it.isNotEmpty() } else emptyList(),
+            extraJvmArgs = if (args) JvmArgsText.split(cfg[JAVA_ARGS].orEmpty()) else emptyList(),
             jvmArgsOverride = if (args) true else null,
         )
     }
@@ -141,7 +142,7 @@ internal object PrismFormat {
         }
         if (settings.overridesJvmArgs) {
             add("$OVERRIDE_JAVA_ARGS=true")
-            add("$JAVA_ARGS=${escape(settings.extraJvmArgs.joinToString(" "))}")
+            add("$JAVA_ARGS=${escape(JvmArgsText.join(settings.extraJvmArgs))}")
         }
     }
 
@@ -197,5 +198,5 @@ internal object PrismFormat {
     }
 
     fun escape(value: String): String =
-        value.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
+        value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\t", "\\t")
 }

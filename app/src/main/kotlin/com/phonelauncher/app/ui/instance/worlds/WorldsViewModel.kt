@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.instance.worlds
 
+import com.phonelauncher.app.share.ShareFiles
 import com.phonelauncher.app.ui.instance.pages.FolderRef
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,6 +16,7 @@ import com.phonelauncher.app.launch.EditKind
 import com.phonelauncher.app.startup.Startup
 import com.phonelauncher.app.launch.InstanceBusyException
 import com.phonelauncher.content.worlds.NotEnoughSpaceException
+import com.phonelauncher.content.worlds.WorldTooLargeException
 import com.phonelauncher.content.worlds.WorldInUseException
 import com.phonelauncher.content.worlds.WorldStore
 import com.phonelauncher.core.model.InstanceRepository
@@ -62,6 +64,7 @@ sealed interface WorldsEvent {
     data object ImportFailed : WorldsEvent
     data object Failed : WorldsEvent
     data object NoSpace : WorldsEvent
+    data object TooBigToBackUp : WorldsEvent
     data class Busy(val gameRunning: Boolean) : WorldsEvent
 }
 
@@ -145,6 +148,7 @@ class WorldsViewModel @AssistedInject constructor(
     fun saveBackup(folder: String, uri: String) {
         run {
             val world = store.list().firstOrNull { it.folder == folder } ?: return@run WorldsEvent.Failed
+            store.checkRestorable(folder)
             val zip = exported(world)
             try {
                 files.writeTo(uri) { out -> zip.inputStream().use { it.copyTo(out) } }
@@ -160,6 +164,7 @@ class WorldsViewModel @AssistedInject constructor(
         run {
             val zip = exported(world)
             shareDir.mkdirs()
+            ShareFiles.prune(shareDir, System.currentTimeMillis())
             val shared = File(shareDir, WorldStore.safeFolderName(world.name) + ".zip")
             try {
                 if (!zip.renameTo(shared)) zip.copyTo(shared, overwrite = true)
@@ -233,6 +238,8 @@ class WorldsViewModel @AssistedInject constructor(
                 WorldsEvent.Busy(gameRunning = true)
             } catch (e: NotEnoughSpaceException) {
                 WorldsEvent.NoSpace
+            } catch (e: WorldTooLargeException) {
+                WorldsEvent.TooBigToBackUp
             } catch (e: Exception) {
                 onError
             } finally {
