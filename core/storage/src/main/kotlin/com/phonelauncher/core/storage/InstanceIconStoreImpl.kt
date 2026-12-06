@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
+import com.phonelauncher.core.model.DeletedIcon
 import com.phonelauncher.core.model.InstanceIcon
 import com.phonelauncher.core.model.InstanceIconStore
 import com.phonelauncher.core.model.IoDispatcher
@@ -87,24 +88,27 @@ class InstanceIconStoreImpl @Inject constructor(
         }
     }
 
-    override suspend fun deleteSaved(key: String): Boolean = withContext(io) {
-        val id = InstanceIcon.savedId(key) ?: return@withContext false
+    override suspend fun deleteSaved(key: String): DeletedIcon = withContext(io) {
+        val id = InstanceIcon.savedId(key) ?: return@withContext DeletedIcon(deleted = false)
         lock.withLock {
             scanLegacyOnceLocked()
             var deleted = iconFile(id).let { it.isFile && it.delete() }
+            val affected = linkedSetOf<String>()
             val instanceDirs = paths.instancesDir.listFiles().orEmpty().filter { it.isDirectory }
             for (dir in instanceDirs) {
-                val legacy = File(dir, InstanceIcon.FILE_NAME)
+                val legacy = runCatching { file(dir.name) }.getOrNull() ?: continue
                 val mapped = legacyToSaved[dir.name] == key
                 val matches = mapped || (legacy.isFile && legacyHash(legacy) == id)
                 if (matches) {
-                    if (legacy.isFile && legacy.delete()) deleted = true
+                    val removed = legacy.isFile && legacy.delete()
+                    if (removed) deleted = true
+                    if (removed || mapped) affected += dir.name
                     legacyToSaved.remove(dir.name)
                 }
             }
             legacyToSaved.entries.removeAll { it.value == key }
             emitSavedLocked()
-            deleted
+            DeletedIcon(deleted = deleted, affectedInstanceIds = affected)
         }
     }
 
@@ -115,7 +119,7 @@ class InstanceIconStoreImpl @Inject constructor(
         legacyScanned = true
         val dirs = paths.instancesDir.listFiles().orEmpty().filter { it.isDirectory }
         for (dir in dirs) {
-            val legacy = File(dir, InstanceIcon.FILE_NAME)
+            val legacy = runCatching { file(dir.name) }.getOrNull() ?: continue
             if (legacy.isFile) importLegacyFileLocked(dir.name, legacy)
         }
     }

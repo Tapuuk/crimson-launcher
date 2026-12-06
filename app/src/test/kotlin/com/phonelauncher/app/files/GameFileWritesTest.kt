@@ -92,6 +92,42 @@ class GameFileWritesTest {
         assertEquals("jar", file.readText())
     }
 
+    @Test fun openForWriteRunsOnClosedAfterCloseAndLockRelease() {
+        var closedCount = 0
+        var lockFreeInCallback = false
+        val pfd = writes.openForWrite(ID, file, write, handler) {
+            lockFreeInCallback = runCatching { writes.change(ID) { 1 } }.isSuccess
+            closedCount++
+        }
+        ParcelFileDescriptor.AutoCloseOutputStream(pfd).use { out ->
+            out.write("mod".toByteArray())
+            out.flush()
+            assertEquals(0, closedCount)
+        }
+        val deadline = System.currentTimeMillis() + 5_000
+        while (closedCount == 0) {
+            if (System.currentTimeMillis() > deadline) fail("onClosed did not run after close")
+            Thread.sleep(20)
+        }
+        assertEquals(1, closedCount)
+        assertTrue(lockFreeInCallback)
+    }
+
+    @Test fun openForWriteDoesNotRunOnClosedWhenInstanceIsBusy() {
+        val held = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val other = scope.launch { world.edits.edit(ID) { held.complete(Unit); release.await() } }
+        runBlocking { held.await() }
+
+        var closedCount = 0
+        val failed = refusal { writes.openForWrite(ID, file, write, handler) { closedCount++ }.close() }
+        assertTrue(failed is FileNotFoundException)
+
+        release.complete(Unit)
+        runBlocking { other.join() }
+        assertEquals(0, closedCount)
+    }
+
     @Test fun aDocumentBelongsToTheGameNamedByItsFirstPart() {
         assertEquals("abc", GameFileWrites.instanceOf("abc/mods/a.jar"))
         assertEquals("abc", GameFileWrites.instanceOf("abc"))

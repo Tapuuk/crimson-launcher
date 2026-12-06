@@ -3,6 +3,7 @@ package com.phonelauncher.app.ui.icons
 import android.content.res.Resources
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -53,6 +54,14 @@ fun evictCachedIcon(key: String, instanceIds: Collection<String> = emptyList()) 
         }
     }
 }
+
+@VisibleForTesting
+internal fun putCachedIconForTest(cacheKey: String, image: ImageBitmap) {
+    FileIconCache.put(cacheKey, image)
+}
+
+@VisibleForTesting
+internal fun isIconCachedForTest(cacheKey: String): Boolean = FileIconCache.get(cacheKey) != null
 
 fun iconShape(size: Dp) = RoundedCornerShape(size * 0.28f)
 

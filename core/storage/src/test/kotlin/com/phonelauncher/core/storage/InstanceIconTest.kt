@@ -110,9 +110,34 @@ class InstanceIconTest {
         assertEquals(listOf(migratedKey), store.savedIcons().first().map { it.key })
         assertTrue(store.file("legacy-pack", migratedKey!!).isFile)
 
-        assertTrue(store.deleteSaved(migratedKey))
+        val result = store.deleteSaved(migratedKey)
+        assertTrue(result.deleted)
+        assertEquals(setOf("legacy-pack"), result.affectedInstanceIds)
         assertTrue(store.savedIcons().first().isEmpty())
         assertFalse(store.file("legacy-pack", migratedKey).exists())
         assertFalse(legacy.exists())
+    }
+
+    @Test
+    fun deleteSavedReportsMatchingLegacyInstanceAddedAfterInitialScan() = runBlocking {
+        val paths = LauncherPathsImpl({ tmp.root }, Dispatchers.IO)
+        val store = InstanceIconStoreImpl(paths, Dispatchers.IO)
+        val png = ByteArrayOutputStream().also {
+            val bmp = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888)
+            bmp.eraseColor(Color.MAGENTA)
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+        val origLegacy = store.file("orig").apply { parentFile?.mkdirs(); writeBytes(png) }
+
+        store.refreshSaved()
+        val key = store.savedKeyForLegacy("orig")!!
+
+        val copiedLegacy = store.file("copy").apply { parentFile?.mkdirs(); writeBytes(png) }
+        val result = store.deleteSaved(key)
+
+        assertTrue(result.deleted)
+        assertEquals(setOf("orig", "copy"), result.affectedInstanceIds)
+        assertFalse(origLegacy.exists())
+        assertFalse(copiedLegacy.exists())
     }
 }

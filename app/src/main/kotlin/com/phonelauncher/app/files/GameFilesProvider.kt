@@ -12,6 +12,7 @@ import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
 import android.provider.DocumentsProvider
 import android.webkit.MimeTypeMap
+import androidx.annotation.VisibleForTesting
 import com.phonelauncher.app.R
 import com.phonelauncher.app.di.AppScope
 import com.phonelauncher.app.launch.ContentEdits
@@ -47,8 +48,11 @@ class GameFilesProvider : DocumentsProvider() {
         @AppScope fun scope(): CoroutineScope
     }
 
+    @VisibleForTesting
+    internal var testDeps: Deps? = null
+
     // Providers are created before Application.onCreate, so the graph is looked up on first use.
-    private val deps by lazy { EntryPointAccessors.fromApplication(context!!.applicationContext, Deps::class.java) }
+    private val deps by lazy { testDeps ?: EntryPointAccessors.fromApplication(context!!.applicationContext, Deps::class.java) }
     private val base: File get() = deps.paths().instancesDir
     private val writes by lazy { GameFileWrites(deps.edits(), deps.scope()) }
     private val closeHandler by lazy { Handler(HandlerThread("game-files-close").apply { start() }.looper) }
@@ -108,7 +112,10 @@ class GameFilesProvider : DocumentsProvider() {
         if (file.isDirectory) throw FileNotFoundException("$documentId is a folder")
         val parsed = ParcelFileDescriptor.parseMode(mode)
         if (mode == "r") return ParcelFileDescriptor.open(file, parsed)
-        return writes.openForWrite(instanceIdFor(file), file, parsed, closeHandler)
+        val parentId = file.parentFile?.let(::idFor)?.ifEmpty { ROOT_DOC } ?: ROOT_DOC
+        return writes.openForWrite(instanceIdFor(file), file, parsed, closeHandler) {
+            notifyChildren(parentId)
+        }
     }
 
     override fun createDocument(parentDocumentId: String, mimeType: String, displayName: String): String {

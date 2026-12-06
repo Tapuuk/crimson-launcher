@@ -72,13 +72,11 @@ class InstanceIconChanger(
 
     /** Deletes a saved image from the icon library and resets any instance using it back to the default icon. */
     suspend fun deleteSaved(key: String): Boolean = guarded {
-        store.refreshSaved()
-        val affected = instances.instances().first().filter {
-            it.icon == key || (InstanceIcon.isFile(it.icon) && store.savedKeyForLegacy(it.id) == key)
-        }.map { it.id }
-        val deleted = store.deleteSaved(key)
+        val result = store.deleteSaved(key)
+        val savedUsers = instances.instances().first().filter { it.icon == key }.map { it.id }
+        val affected = (savedUsers + result.affectedInstanceIds).distinct()
         evictCachedIcon(key, affected)
-        if (deleted) {
+        if (result.deleted) {
             for (id in affected) {
                 instances.edit(id) { inst ->
                     if (inst.icon == key || (InstanceIcon.isFile(inst.icon) && InstanceIcon.savedId(inst.icon) == null)) {
@@ -89,7 +87,7 @@ class InstanceIconChanger(
                 }
             }
         }
-        deleted
+        result.deleted
     }
 
     /** Sets the Material 3 Expressive frame shape for an instance's icon; null restores the loader default. */

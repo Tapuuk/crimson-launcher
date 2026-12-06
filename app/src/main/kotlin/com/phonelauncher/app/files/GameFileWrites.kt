@@ -25,18 +25,27 @@ class GameFileWrites(private val edits: ContentEdits, private val scope: Corouti
      * Opens [file] for writing and holds [instanceId] until the file is closed, so the game can't start while it is
      * being written. Throws [FileNotFoundException] when the instance is busy.
      */
-    fun openForWrite(instanceId: String, file: File, mode: Int, handler: Handler): ParcelFileDescriptor {
+    fun openForWrite(
+        instanceId: String,
+        file: File,
+        mode: Int,
+        handler: Handler,
+        onClosed: () -> Unit = {},
+    ): ParcelFileDescriptor {
         val opened = CompletableDeferred<ParcelFileDescriptor>()
         val closed = CompletableDeferred<Unit>()
         scope.launch(Dispatchers.IO) {
+            var wasClosed = false
             try {
                 edits.edit(instanceId) {
                     opened.complete(ParcelFileDescriptor.open(file, mode, handler) { closed.complete(Unit) })
                     closed.await()
+                    wasClosed = true
                 }
             } catch (e: Throwable) {
                 opened.completeExceptionally(e)
             }
+            if (wasClosed) onClosed()
         }
         return try {
             runBlocking { opened.await() }
