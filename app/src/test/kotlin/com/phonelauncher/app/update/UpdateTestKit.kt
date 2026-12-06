@@ -29,4 +29,8 @@ class FakeInstaller(var allowed: Boolean = true) : ApkInstaller {
     }
 }
 
-class MemoryStore(override var lastCheckMs: Long = 0, override var dismissedCode: Int = 0) : UpdateStore
+class MemoryStore(
+    override var lastCheckMs: Long = 0,
+    override var dismissedCode: Int = 0,
+    override var cachedUpdate: AppUpdate? = null,
+) : UpdateStore

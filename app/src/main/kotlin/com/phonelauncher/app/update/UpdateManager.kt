@@ -60,10 +60,11 @@ val UpdateState.update: AppUpdate?
         else -> null
     }
 
-/** When the last automatic check ran, and which build the user dismissed. */
+/** When the last automatic check ran, which build the user dismissed, and the newest build found but not yet installed. */
 interface UpdateStore {
     var lastCheckMs: Long
     var dismissedCode: Int
+    var cachedUpdate: AppUpdate?
 }
 
 class PrefsUpdateStore(context: Context) : UpdateStore {
@@ -74,6 +75,24 @@ class PrefsUpdateStore(context: Context) : UpdateStore {
     override var dismissedCode: Int
         get() = prefs.getInt("dismissed", 0)
         set(v) = prefs.edit().putInt("dismissed", v).apply()
+    override var cachedUpdate: AppUpdate?
+        get() {
+            val code = prefs.getInt("cachedCode", 0)
+            val tag = prefs.getString("cachedTag", null)
+            val url = prefs.getString("cachedUrl", null)
+            if (code <= 0 || tag == null || url == null) return null
+            return AppUpdate(code, tag, url, prefs.getString("cachedSha", null), prefs.getLong("cachedSize", 0))
+        }
+        set(v) {
+            val edit = prefs.edit()
+            if (v == null) {
+                listOf("cachedCode", "cachedTag", "cachedUrl", "cachedSha", "cachedSize").forEach(edit::remove)
+            } else {
+                edit.putInt("cachedCode", v.versionCode).putString("cachedTag", v.tag).putString("cachedUrl", v.url)
+                    .putString("cachedSha", v.sha256).putLong("cachedSize", v.sizeBytes)
+            }
+            edit.apply()
+        }
 }
 
 class UpdateConfig(
@@ -97,8 +116,14 @@ class UpdateManager(
     private val clock: () -> Long = System::currentTimeMillis,
     private val maxApkBytes: Long = MAX_APK_BYTES,
 ) {
-    private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    private val _state = MutableStateFlow(restoreCached())
     val state: StateFlow<UpdateState> = _state.asStateFlow()
+
+    private val _checking = MutableStateFlow(false)
+    val checking: StateFlow<Boolean> = _checking.asStateFlow()
+
+    @Volatile
+    private var checkedThisSession = false
 
     private val _dismissed = MutableStateFlow(store.dismissedCode)
     val dismissed: StateFlow<Int> = _dismissed.asStateFlow()
@@ -116,6 +141,12 @@ class UpdateManager(
     /** The app-start check: at most once every six hours. */
     fun checkOnStart() {
         if (!config.enabled || !UpdateThrottle.due(store.lastCheckMs, clock())) return
+        launch { check(manual = false) }
+    }
+
+    /** Opening Settings: one quiet check per app process, whatever the startup throttle says; later visits reuse its result. */
+    fun checkOnSettings() {
+        if (!config.enabled || checkedThisSession) return
         launch { check(manual = false) }
     }
 
@@ -184,6 +215,7 @@ class UpdateManager(
     fun installEnded(status: Int) {
         pendingConfirm = null
         val update = _state.value.update ?: return
+        if (status == PackageInstaller.STATUS_SUCCESS) store.cachedUpdate = null
         _state.value = when (status) {
             PackageInstaller.STATUS_SUCCESS -> UpdateState.Idle
             PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateState.Available(update)
@@ -196,22 +228,43 @@ class UpdateManager(
         return scope.launch { block() }.also { job = it }
     }
 
+    private fun restoreCached(): UpdateState {
+        if (!config.enabled) return UpdateState.Idle
+        val cached = store.cachedUpdate ?: return UpdateState.Idle
+        if (cached.versionCode <= config.installedCode) {
+            store.cachedUpdate = null
+            return UpdateState.Idle
+        }
+        return UpdateState.Available(cached)
+    }
+
     internal suspend fun check(manual: Boolean) {
         if (!config.enabled) return
         val before = _state.value
-        if (manual) _state.value = UpdateState.Checking
-        val found = withContext(io) { fetch() }
-        if (found != null) store.lastCheckMs = clock()
+        // A known update stays on screen while the list is read again; [checking] carries the progress.
+        if (manual && before.update == null) _state.value = UpdateState.Checking
+        _checking.value = true
+        val found = try {
+            withContext(io) { fetch() }
+        } finally {
+            _checking.value = false
+        }
         val update = found?.let { Releases.pick(it, config.installedCode) }
+        if (found != null) {
+            store.lastCheckMs = clock()
+            store.cachedUpdate = update
+            checkedThisSession = true
+        }
         val next = _state.updateAndGet { now ->
             when {
-                // A check never replaces a download, a permission prompt or an install the system may still confirm.
+                // A check never replaces a download or a permission prompt; only one the user asks for replaces an install
+                // the system may still confirm.
                 now is UpdateState.Downloading || now is UpdateState.NeedsPermission -> now
-                now is UpdateState.Installing && !now.canRecover && clock() - installStartedAtMs < INSTALL_STALE_MS -> now
+                !manual && now is UpdateState.Installing && !now.canRecover && clock() - installStartedAtMs < INSTALL_STALE_MS -> now
                 update != null -> UpdateState.Available(update)
-                found == null -> if (manual) UpdateState.CheckFailed else now.update?.let {
+                found == null -> now.update?.let {
                     if (now is UpdateState.Installing) UpdateState.Available(it) else now
-                } ?: UpdateState.Idle
+                } ?: if (manual) UpdateState.CheckFailed else UpdateState.Idle
                 else -> UpdateState.UpToDate
             }
         }

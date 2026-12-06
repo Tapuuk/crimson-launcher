@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -133,6 +134,8 @@ import com.phonelauncher.app.ui.settings.SettingsLinks
 import com.phonelauncher.app.ui.settings.hasLanguageChoice
 import com.phonelauncher.app.ui.settings.SettingsRoute as SettingsContent
 import com.phonelauncher.app.ui.home.UpdateBanner
+import com.phonelauncher.app.ui.home.allowUpdates
+import com.phonelauncher.app.ui.home.startUpdate
 import com.phonelauncher.app.update.UpdateViewModel
 import com.phonelauncher.app.ui.controller.ControllerRoute as ControllerContent
 import com.phonelauncher.app.ui.controller.ControllerViewModel
@@ -580,6 +583,11 @@ private fun NavGraphBuilder.graph(nav: NavHostController) {
             val context = LocalContext.current
             val updates = hiltViewModel<UpdateViewModel>()
             val update by updates.ui.collectAsStateWithLifecycle()
+            LaunchedEffect(updates) { updates.checkOnSettings() }
+            LifecycleResumeEffect(updates) {
+                updates.resume()
+                onPauseOrDispose {}
+            }
             SettingsContent(
                 hiltViewModel(), onBack = { nav.safePopBackStack() }, onAddAccount = { nav.safeNavigate(SignInRoute()) }, onLicenses = { nav.safeNavigate(LicensesRoute) },
                 onLauncherLog = { nav.safeNavigate(LauncherLogRoute) },
@@ -590,6 +598,9 @@ private fun NavGraphBuilder.graph(nav: NavHostController) {
                     languages = remember { hasLanguageChoice(context) },
                     update = update.state.takeIf { update.enabled },
                     onCheckUpdates = updates::check,
+                    updateChecking = update.checking,
+                    onUpdate = { startUpdate(context, updates, update.state) },
+                    onAllowUpdate = { allowUpdates(context, updates) },
                 ),
             )
         }, this)

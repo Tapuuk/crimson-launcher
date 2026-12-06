@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui.home
 
+import android.content.Context
 import android.content.Intent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -34,19 +35,26 @@ fun UpdateBanner(vm: UpdateViewModel, modifier: Modifier = Modifier) {
     if (!ui.banner) return
     UpdateCard(
         ui.state,
-        onUpdate = {
-            val confirm = if (ui.state is UpdateState.Installing) vm.confirmIntent() else null
-            if (confirm != null) {
-                runCatching { context.startActivity(Intent(confirm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    .onFailure { vm.update() }
-            } else {
-                vm.update()
-            }
-        },
+        onUpdate = { startUpdate(context, vm, ui.state) },
         onLater = vm::dismiss,
-        onAllow = { runCatching { context.startActivity(vm.permissionIntent()) } },
+        onAllow = { allowUpdates(context, vm) },
         modifier = modifier,
     )
+}
+
+/** Update pressed: reopens the system's install prompt when one is waiting, otherwise starts the update. */
+fun startUpdate(context: Context, vm: UpdateViewModel, state: UpdateState) {
+    val confirm = if (state is UpdateState.Installing) vm.confirmIntent() else null
+    if (confirm != null) {
+        runCatching { context.startActivity(Intent(confirm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { vm.update() }
+    } else {
+        vm.update()
+    }
+}
+
+fun allowUpdates(context: Context, vm: UpdateViewModel) {
+    runCatching { context.startActivity(vm.permissionIntent()) }
 }
 
 @Composable
@@ -69,23 +77,30 @@ fun UpdateCard(state: UpdateState, onUpdate: () -> Unit, onLater: () -> Unit, on
         Icons.Filled.SystemUpdate, title, modifier, body = body, tone = if (failed != null) Tone.Warning else Tone.Accent,
         actions = if (busy) null else {
             {
-                if (failed?.error == UpdateError.OTHER_SIGNER || failed?.error == UpdateError.DIGEST_MISMATCH) InfoButton({ why = failed.error })
+                if (failed?.error?.explained == true) InfoButton({ why = failed.error })
                 RowButton(stringResource(R.string.update_later), onLater)
                 if (state is UpdateState.NeedsPermission) RowButton(stringResource(R.string.update_allow), onAllow)
                 else RowButton(stringResource(if (failed != null) R.string.try_again else R.string.update_action), onUpdate)
             }
         },
     )
-    why?.let { e ->
-        WhySheet(
-            title = stringResource(errorText(e)),
-            reasons = listOf(stringResource(if (e == UpdateError.OTHER_SIGNER) R.string.update_why_signer else R.string.update_why_digest)),
-            onDismiss = { why = null },
-        )
-    }
+    why?.let { UpdateWhySheet(it, onDismiss = { why = null }) }
 }
 
-private fun errorText(e: UpdateError): Int = when (e) {
+/** Why a signer or digest refusal happened. */
+@Composable
+fun UpdateWhySheet(error: UpdateError, onDismiss: () -> Unit) {
+    WhySheet(
+        title = stringResource(errorText(error)),
+        reasons = listOf(stringResource(if (error == UpdateError.OTHER_SIGNER) R.string.update_why_signer else R.string.update_why_digest)),
+        onDismiss = onDismiss,
+    )
+}
+
+/** Errors whose cause sits behind an info button. */
+val UpdateError.explained: Boolean get() = this == UpdateError.OTHER_SIGNER || this == UpdateError.DIGEST_MISMATCH
+
+internal fun errorText(e: UpdateError): Int = when (e) {
     UpdateError.OFFLINE -> R.string.update_error_offline
     UpdateError.GAME_RUNNING -> R.string.update_error_game
     UpdateError.DIGEST_MISMATCH -> R.string.update_error_digest

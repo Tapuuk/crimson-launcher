@@ -268,13 +268,7 @@ fun TaskProgress(title: String, step: String?, progress: Float?, onCancel: (() -
     Surface(color = LauncherSurfaces.segment, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.card), verticalArrangement = Arrangement.spacedBy(Space.l)) {
             Text(title, style = MaterialTheme.typography.titleLargeEmphasized)
-            val stroke = Stroke(width = with(LocalDensity.current) { 6.dp.toPx() }, cap = StrokeCap.Round)
-            if (progress == null) {
-                LinearWavyProgressIndicator(Modifier.fillMaxWidth().height(14.dp), stroke = stroke, trackStroke = stroke)
-            } else {
-                val shown by animateFloatAsState(progress.coerceIn(0f, 1f), MaterialTheme.motionScheme.defaultEffectsSpec(), label = "taskProgress")
-                LinearWavyProgressIndicator(progress = { shown.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(14.dp), stroke = stroke, trackStroke = stroke)
-            }
+            WavyProgress(progress)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     step.orEmpty(),
@@ -287,6 +281,19 @@ fun TaskProgress(title: String, step: String?, progress: Float?, onCancel: (() -
                 }
             }
         }
+    }
+}
+
+/** Full-width wavy progress bar, indeterminate when [progress] is null. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun WavyProgress(progress: Float?, modifier: Modifier = Modifier) {
+    val stroke = Stroke(width = with(LocalDensity.current) { 6.dp.toPx() }, cap = StrokeCap.Round)
+    if (progress == null) {
+        LinearWavyProgressIndicator(modifier.fillMaxWidth().height(14.dp), stroke = stroke, trackStroke = stroke)
+    } else {
+        val shown by animateFloatAsState(progress.coerceIn(0f, 1f), MaterialTheme.motionScheme.defaultEffectsSpec(), label = "taskProgress")
+        LinearWavyProgressIndicator(progress = { shown.coerceIn(0f, 1f) }, modifier = modifier.fillMaxWidth().height(14.dp), stroke = stroke, trackStroke = stroke)
     }
 }
 

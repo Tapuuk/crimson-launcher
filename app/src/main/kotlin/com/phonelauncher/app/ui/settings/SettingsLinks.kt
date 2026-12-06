@@ -7,12 +7,26 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -21,7 +35,19 @@ import com.phonelauncher.app.R
 import com.phonelauncher.app.ui.components.AccountHead
 import com.phonelauncher.app.ui.components.GroupRow
 import com.phonelauncher.app.ui.components.IconBadge
+import com.phonelauncher.app.ui.components.InfoButton
+import com.phonelauncher.app.ui.components.MainButton
+import com.phonelauncher.app.ui.components.Seg
+import com.phonelauncher.app.ui.components.SegmentGap
+import com.phonelauncher.app.ui.components.SegmentedBox
 import com.phonelauncher.app.ui.components.SegmentedRow
+import com.phonelauncher.app.ui.components.Space
+import com.phonelauncher.app.ui.components.WavyProgress
+import com.phonelauncher.app.ui.home.UpdateWhySheet
+import com.phonelauncher.app.ui.home.errorText
+import com.phonelauncher.app.ui.home.explained
+import com.phonelauncher.app.ui.motion.AppMotion
+import com.phonelauncher.app.update.UpdateError
 import com.phonelauncher.app.update.UpdateState
 import com.phonelauncher.app.update.update
 import com.phonelauncher.core.model.Account
@@ -34,6 +60,10 @@ class SettingsLinks(
     /** The updater's state; null hides the Check for updates row. */
     val update: UpdateState? = null,
     val onCheckUpdates: () -> Unit = {},
+    /** A check is reading the release list; a known update stays visible meanwhile. */
+    val updateChecking: Boolean = false,
+    val onUpdate: () -> Unit = {},
+    val onAllowUpdate: () -> Unit = {},
 )
 
 /** True when the app ships more than one language; Android 13+ keeps a per-app choice in system settings. */
@@ -81,20 +111,73 @@ fun languageRow(links: SettingsLinks): GroupRow? = if (!links.languages) null el
 }
 
 fun updatesRow(links: SettingsLinks): GroupRow? = links.update?.let { state ->
-    GroupRow("updates") { seg ->
-        val current = BuildConfig.VERSION_NAME
+    GroupRow("updates") { seg -> UpdatesRow(seg, state, links) }
+}
+
+/** Check for updates, with the Update control sliding out under it while a newer build is known. */
+@Composable
+private fun UpdatesRow(seg: Seg, state: UpdateState, links: SettingsLinks) {
+    val update = state.update
+    Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
         SegmentedRow(
             seg, stringResource(R.string.update_check),
-            body = when (state) {
-                UpdateState.Checking -> stringResource(R.string.update_checking)
-                UpdateState.CheckFailed -> stringResource(R.string.update_check_failed)
-                UpdateState.Idle, UpdateState.UpToDate -> stringResource(R.string.update_up_to_date, current)
-                else -> state.update?.let { stringResource(R.string.update_version, it.versionName) }
+            body = when {
+                links.updateChecking || state == UpdateState.Checking -> stringResource(R.string.update_checking)
+                state == UpdateState.CheckFailed -> stringResource(R.string.update_check_failed)
+                update != null -> stringResource(R.string.update_version, update.versionName)
+                else -> stringResource(R.string.update_up_to_date, BuildConfig.VERSION_NAME)
             },
             leading = {
                 IconBadge(Icons.Filled.SystemUpdate, container = MaterialTheme.colorScheme.secondaryContainer, content = MaterialTheme.colorScheme.onSecondaryContainer)
             },
             onClick = links.onCheckUpdates,
         )
+        AnimatedVisibility(update != null, enter = AppMotion.expandIn(), exit = AppMotion.collapseOut()) {
+            SegmentedBox(Seg(1, 3)) {
+                UpdateControl(state, links)
+            }
+        }
     }
+}
+
+@Composable
+private fun ColumnScope.UpdateControl(state: UpdateState, links: SettingsLinks) {
+    var why by rememberSaveable { mutableStateOf<UpdateError?>(null) }
+    val note: @Composable (String) -> Unit = {
+        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.m), modifier = Modifier.fillMaxWidth()) {
+        when (state) {
+            is UpdateState.NeedsPermission -> {
+                note(stringResource(R.string.update_allow_body))
+                MainButton(stringResource(R.string.update_allow), onClick = links.onAllowUpdate, modifier = Modifier.fillMaxWidth())
+            }
+            is UpdateState.Downloading -> {
+                note(
+                    state.progress?.let { stringResource(R.string.update_downloading, (it * 100).toInt()) }
+                        ?: stringResource(R.string.update_downloading_unknown),
+                )
+                WavyProgress(state.progress)
+            }
+            is UpdateState.Installing -> if (state.canRecover) {
+                MainButton(stringResource(R.string.update_action), onClick = links.onUpdate, modifier = Modifier.fillMaxWidth(), icon = Icons.Filled.SystemUpdate)
+            } else {
+                MainButton(stringResource(R.string.update_installing), onClick = {}, modifier = Modifier.fillMaxWidth(), enabled = false, busy = true)
+            }
+            is UpdateState.Failed -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(errorText(state.error)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (state.error.explained) InfoButton({ why = state.error })
+                }
+                MainButton(stringResource(R.string.try_again), onClick = links.onUpdate, modifier = Modifier.fillMaxWidth())
+            }
+            else -> MainButton(stringResource(R.string.update_action), onClick = links.onUpdate, modifier = Modifier.fillMaxWidth(), icon = Icons.Filled.SystemUpdate)
+        }
+    }
+    why?.let { UpdateWhySheet(it, onDismiss = { why = null }) }
 }

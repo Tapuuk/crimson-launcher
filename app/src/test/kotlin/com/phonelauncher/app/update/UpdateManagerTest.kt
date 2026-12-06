@@ -9,8 +9,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import okhttp3.OkHttpClient
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
@@ -305,5 +307,138 @@ class UpdateManagerTest {
         m.check(manual = true)
         assertEquals(2, installer.abandoned)
         assertEquals(UpdateState.UpToDate, m.state.value)
+    }
+
+    @Test
+    fun settingsChecksOncePerSessionUntilRestart() {
+        repeat(3) { server.enqueue(releases(1300)) }
+        val m = manager()
+        m.checkOnSettings()
+        assertEquals(1300, (m.state.value as UpdateState.Available).update.versionCode)
+        m.checkOnSettings()
+        m.checkOnSettings()
+        assertEquals("later visits reuse the result", 1, server.requestCount)
+        manager().checkOnSettings()
+        assertEquals("a restart checks again, ignoring the six-hour throttle", 2, server.requestCount)
+    }
+
+    @Test
+    fun startupCheckCountsForTheSession() {
+        server.enqueue(releases(1300))
+        val m = manager()
+        m.checkOnStart()
+        m.checkOnSettings()
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun failedSettingsCheckRetriesOnTheNextVisit() {
+        server.enqueue(MockResponse.Builder().code(503).build())
+        server.enqueue(releases(1300))
+        val m = manager()
+        m.checkOnSettings()
+        assertEquals(UpdateState.Idle, m.state.value)
+        m.checkOnSettings()
+        assertEquals(2, server.requestCount)
+        assertEquals(1300, (m.state.value as UpdateState.Available).update.versionCode)
+    }
+
+    @Test
+    fun manualCheckAlwaysScansAgain() {
+        server.enqueue(releases(1300))
+        server.enqueue(releases(1310))
+        val m = manager()
+        m.checkOnSettings()
+        m.checkNow()
+        assertEquals(2, server.requestCount)
+        assertEquals(1310, (m.state.value as UpdateState.Available).update.versionCode)
+    }
+
+    @Test
+    fun foundUpdateIsRestoredAfterRestartEvenOffline() {
+        server.enqueue(releases(1300))
+        manager().checkOnStart()
+        assertEquals(1300, store.cachedUpdate?.versionCode)
+
+        server.enqueue(MockResponse.Builder().code(503).build())
+        val restarted = manager()
+        assertEquals(1300, (restarted.state.value as UpdateState.Available).update.versionCode)
+        restarted.checkOnSettings()
+        assertEquals("offline keeps the cached update", 1300, (restarted.state.value as UpdateState.Available).update.versionCode)
+        assertEquals(1300, store.cachedUpdate?.versionCode)
+
+        server.enqueue(MockResponse.Builder().code(429).build())
+        restarted.checkNow()
+        assertEquals("a failed manual check keeps Update", 1300, (restarted.state.value as UpdateState.Available).update.versionCode)
+    }
+
+    @Test
+    fun cachedUpdateIsDroppedOnceInstalled() {
+        store.cachedUpdate = AppUpdate(1300, "test-1300", "https://x/crimson-launcher-1300.apk", apkSha, 10)
+        assertEquals(UpdateState.Idle, manager(installed = 1300).state.value)
+        assertEquals(null, store.cachedUpdate)
+    }
+
+    @Test
+    fun newerReleaseReplacesTheCachedUpdate() {
+        val cached = AppUpdate(1300, "test-1300", "https://x/crimson-launcher-1300.apk", apkSha, 10)
+        store.cachedUpdate = cached
+        lateinit var m: UpdateManager
+        var during: Pair<UpdateState, Boolean>? = null
+        val newer = releases(1300, 1320)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                during = m.state.value to m.checking.value
+                return newer
+            }
+        }
+        m = manager()
+        m.checkOnSettings()
+        assertEquals("the cached update stays visible while checking", UpdateState.Available(cached) to true, during)
+        assertFalse(m.checking.value)
+        assertEquals(1320, (m.state.value as UpdateState.Available).update.versionCode)
+        assertEquals(1320, store.cachedUpdate?.versionCode)
+    }
+
+    @Test
+    fun manualRescanKeepsAKnownUpdateOnScreen() {
+        server.enqueue(releases(1300))
+        val m = manager()
+        m.checkNow()
+        var during: Pair<UpdateState, Boolean>? = null
+        val again = releases(1300)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                during = m.state.value to m.checking.value
+                return again
+            }
+        }
+        m.checkNow()
+        assertTrue("never collapses to Checking", during?.first is UpdateState.Available)
+        assertEquals(true, during?.second)
+        assertFalse(m.checking.value)
+    }
+
+    @Test
+    fun upToDateOrInstalledClearsTheCache() = runTest {
+        server.enqueue(releases(1300))
+        server.enqueue(releases())
+        val m = manager()
+        m.checkNow()
+        assertEquals(1300, store.cachedUpdate?.versionCode)
+        m.checkNow()
+        assertEquals(UpdateState.UpToDate, m.state.value)
+        assertEquals(null, store.cachedUpdate)
+
+        server.enqueue(releases(1300))
+        server.enqueue(apk())
+        val n = manager()
+        n.checkNow()
+        n.start()
+        assertTrue(n.state.value is UpdateState.Installing)
+        assertEquals(1300, store.cachedUpdate?.versionCode)
+        n.installEnded(PackageInstaller.STATUS_SUCCESS)
+        assertEquals(null, store.cachedUpdate)
+        assertEquals(UpdateState.Idle, manager().state.value)
     }
 }
