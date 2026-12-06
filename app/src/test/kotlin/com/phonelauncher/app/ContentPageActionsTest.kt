@@ -328,7 +328,10 @@ class ContentPageActionsTest {
         compose.onNodeWithContentDescription("Check for updates").performClick()
         waitFor("All packs are up to date")
         assertTrue(site.asked.all { it.first.isEmpty() })
-        assertEquals(setOf(DefaultModInstaller.sha1(old)), kotlinx.coroutines.runBlocking { ModLocks(w.paths, Dispatchers.IO).load(FakeData.FABRIC_ID) })
+        val expected = setOf(DefaultModInstaller.sha1(old))
+        val locks = ModLocks(w.paths, Dispatchers.IO)
+        compose.waitUntil(10_000) { kotlinx.coroutines.runBlocking { locks.load(FakeData.FABRIC_ID) } == expected }
+        assertEquals(expected, kotlinx.coroutines.runBlocking { locks.load(FakeData.FABRIC_ID) })
     }
 
     @Test fun dataPacksWithNoWorldChosenHaveNoUpdateCheckOrFolder() {
