@@ -89,7 +89,7 @@ jobs:
           exit "$missing"
 
       # Full history: versionCode is the commit count of HEAD, and the updater matches it in the asset name.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
