@@ -5,12 +5,12 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * Finds a pack file's twin on Modrinth when no file there has its hash: the same project, built for the same Minecraft
- * version and loader, with the same version number. A different version number is never taken.
+ * version and a loader whose mods the pack's loader runs, with the same version number. A different version number is never taken.
  */
 internal class SameVersionFinder(private val api: ModrinthApi) {
     class Found(val version: ModrinthApi.Version, val file: ModrinthApi.VersionFile)
 
-    suspend fun find(fileName: String, minecraftVersion: String, loader: String): Found? {
+    suspend fun find(fileName: String, minecraftVersion: String, loaders: List<String>): Found? {
         val stem = fileName.substringBeforeLast('.')
         val name = nameOf(stem)
         if (name.isBlank()) return null
@@ -18,7 +18,7 @@ internal class SameVersionFinder(private val api: ModrinthApi) {
         val hits = try {
             api.search(
                 query,
-                listOf(listOf("project_type:mod"), listOf("versions:$minecraftVersion"), listOf("categories:$loader")),
+                listOf(listOf("project_type:mod"), listOf("versions:$minecraftVersion"), loaders.map { "categories:$it" }),
                 0,
                 SEARCH_HITS,
             ).hits
@@ -32,7 +32,7 @@ internal class SameVersionFinder(private val api: ModrinthApi) {
             val keys = listOfNotNull(hit.slug, hit.title).map(::norm)
             if (keys.none { k -> wanted.any { sameName(k, it) } }) continue
             val versions = try {
-                api.projectVersions(hit.projectId, listOf(minecraftVersion), listOf(loader))
+                api.projectVersions(hit.projectId, listOf(minecraftVersion), loaders)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

@@ -1,5 +1,6 @@
 package com.phonelauncher.core.model
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,6 +14,16 @@ class MinecraftVersionTest {
         assertTrue(v("1.21.11") < v("26.1"))
         assertTrue(v("1.20").compareTo(v("1.20.0")) == 0)
         assertTrue(v("1.21-pre1") < v("1.21"))
+    }
+
+    @Test fun ordersQualifiersByKindThenNumber() {
+        assertTrue(v("1.21.5-pre2") < v("1.21.5-pre10"))
+        assertTrue(v("1.21.5-rc1") > v("1.21.5-pre10"))
+        val inOrder = listOf("26.1-snapshot-1", "26.1-snapshot-10", "26.1-pre-1", "26.1-pre-10", "26.1-rc-1", "26.1-rc-2", "26.1")
+        inOrder.zipWithNext().forEach { (a, b) -> assertTrue("$a < $b", v(a) < v(b)) }
+        assertEquals(inOrder, inOrder.reversed().sortedBy(::v))
+        assertTrue(v("1.14 Pre-Release 2") < v("1.14 Pre-Release 10"))
+        assertTrue(v("1.21-pre01").compareTo(v("1.21-pre1")) != 0)
     }
 
     @Test fun ranges() {

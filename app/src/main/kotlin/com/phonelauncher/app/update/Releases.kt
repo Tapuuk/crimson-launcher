@@ -16,11 +16,14 @@ data class AppUpdate(
     val sha256: String?,
     val sizeBytes: Long,
 ) {
-    /** The tag's version without its leading `v` for a tag like `v1.0.1`, otherwise `1.0.<versionCode>`. */
-    val versionName: String get() = releaseTag.matchEntire(tag)?.groupValues?.get(1) ?: "1.0.$versionCode"
+    /**
+     * The tag's version without its leading `v` for a tag like `v1.0.1` or `v1.2.0-beta.1`, otherwise the name the build
+     * gives itself from its commit count: `1.0.<versionCode - 1>`.
+     */
+    val versionName: String get() = releaseTag.matchEntire(tag)?.groupValues?.get(1) ?: "1.0.${(versionCode - 1).coerceAtLeast(0)}"
 
     private companion object {
-        val releaseTag = Regex("""v?(\d+\.\d+(?:\.\d+)*)""")
+        val releaseTag = Regex("""v?(\d+\.\d+(?:\.\d+)*(?:-[A-Za-z0-9._-]+)?)""")
     }
 }
 

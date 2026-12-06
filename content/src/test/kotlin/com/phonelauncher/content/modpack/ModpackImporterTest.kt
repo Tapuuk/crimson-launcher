@@ -1213,4 +1213,60 @@ class ModpackImporterTest {
         assertEquals("ERROR_BAD_MODPACK", last.stepCode)
         assertTrue(instances.state.value.isEmpty())
     }
+
+    private fun modrinthVersion(project: String, loader: String, mc: String, file: String, bytes: ByteArray, number: String = "1.0.0") =
+        """{"id":"v$project","project_id":"$project","version_number":"$number","version_type":"release","game_versions":["$mc"],"loaders":["$loader"],"date_published":"2024-01-01T00:00:00Z","files":[{"url":"https://cdn.modrinth.com/data/$project/versions/v/$file","filename":"$file","primary":true,"hashes":{"sha1":"${sha1Hex(bytes)}"}}],"dependencies":[]}"""
+
+    /** Answers a project's versions only when the request asks for [loader]. */
+    private fun versionsFor(project: String, loader: String, version: String) =
+        h.apis.answer("api.modrinth.com/v2/project/$project/version") { seen ->
+            com.phonelauncher.content.testing.FakeApis.Reply(200, if ("\"$loader\"" in seen.query.orEmpty()) "[$version]" else "[]")
+        }
+
+    @Test
+    fun aQuiltPackGetsAMissingModBuiltForFabric() = runTest {
+        val bytes = "fabric api".toByteArray()
+        versionsFor("FAPI", "fabric", modrinthVersion("FAPI", "fabric", "1.20.1", "fabric-api.jar", bytes))
+        val need = MissingFromPack.Need("FAPI", listOf("Some Mod"))
+        val added = MissingFromPack(com.phonelauncher.content.mods.ModrinthApi(h.http), { true }).resolve(need, "1.20.1", Loader.QUILT, emptySet())
+        assertEquals("mods/fabric-api.jar", added?.path)
+        assertEquals(sha1Hex(bytes), added?.meta?.sha1)
+    }
+
+    @Test
+    fun aNeoForge1201PackGetsAMissingModBuiltForForge() = runTest {
+        val bytes = "forge mod".toByteArray()
+        versionsFor("FMOD", "forge", modrinthVersion("FMOD", "forge", "1.20.1", "forge-mod.jar", bytes))
+        val need = MissingFromPack.Need("FMOD", listOf("Some Mod"))
+        val finder = MissingFromPack(com.phonelauncher.content.mods.ModrinthApi(h.http), { true })
+        assertEquals("mods/forge-mod.jar", finder.resolve(need, "1.20.1", Loader.NEOFORGE, emptySet())?.path)
+        assertNull(finder.resolve(need, "1.21.1", Loader.NEOFORGE, emptySet()))
+    }
+
+    @Test
+    fun aQuiltPackMissFindsItsTwinTaggedFabric() = runTest {
+        val pack = PackFile("mods/fabric-api-0.92.2+1.20.1.jar", url = "https://edge.forgecdn.net/files/1/2/fabric-api-0.92.2+1.20.1.jar")
+        val modrinthBytes = "the modrinth build".toByteArray()
+        serve(listOf(pack))
+        h.apis.answer("api.modrinth.com/v2/search") { seen ->
+            val both = "[\"categories:quilt\",\"categories:fabric\"]" in seen.query.orEmpty()
+            com.phonelauncher.content.testing.FakeApis.Reply(200, if (both) """{"hits":[{"project_id":"FAPI","slug":"fabric-api","title":"Fabric API"}]}""" else """{"hits":[]}""")
+        }
+        versionsFor("FAPI", "fabric", modrinthVersion("FAPI", "fabric", "1.20.1", "fabric-api-0.92.2+1.20.1.jar", modrinthBytes, number = "0.92.2+1.20.1"))
+        h.apis.route("api.modrinth.com/v2/projects", """[{"id":"FAPI","slug":"fabric-api","title":"Fabric API","project_type":"mod"}]""")
+        val plan = ready(pack(index(listOf(pack), deps = mapOf("minecraft" to "1.20.1", "quilt-loader" to "0.26.0"))))
+        val entry = plan.entries.single()
+        assertTrue(entry.differentBuild)
+        assertEquals("FAPI", entry.meta.projectId)
+        assertEquals(sha1Hex(modrinthBytes), entry.meta.sha1)
+        assertTrue(plan.notAvailable.isEmpty())
+    }
+
+    @Test
+    fun anMrpackStillFailsWhenModrinthIsUnreachable() = runTest {
+        val files = listOf(PackFile("mods/a.jar"))
+        val file = pack(index(files))
+        h.apis.close()
+        assertTrue(inspect(file).last() is ModpackInspection.Failed)
+    }
 }

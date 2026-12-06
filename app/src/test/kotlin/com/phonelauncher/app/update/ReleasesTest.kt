@@ -33,8 +33,8 @@ class ReleasesTest {
         assertEquals("test-aaa", found[0].tag)
         assertEquals(sha, found[0].sha256)
         assertNull(found[1].sha256)
-        assertEquals("1.0.1300", found[0].versionName)
-        assertEquals("1.0.1250", found[1].versionName)
+        assertEquals("1.0.1299", found[0].versionName)
+        assertEquals("1.0.1249", found[1].versionName)
     }
 
     @Test
@@ -43,9 +43,14 @@ class ReleasesTest {
         assertEquals("1.0.0", name("v1.0.0"))
         assertEquals("1.0.1", name("v1.0.1"))
         assertEquals("1.2", name("1.2"))
-        assertEquals("1.0.1400", name("v1"))
-        assertEquals("1.0.1400", name("test-abc123"))
-        assertEquals("1.0.1400", name("v1.0.1-beta"))
+        assertEquals("1.0.1399", name("v1"))
+        assertEquals("1.0.1399", name("test-abc123"))
+        assertEquals("1.0.1-beta", name("v1.0.1-beta"))
+        assertEquals("1.2.0-beta.1", name("v1.2.0-beta.1"))
+        assertEquals("1.0.1399", name("v1.2.0-"))
+        assertEquals("1.0.1399", name("v1.2.0-beta 1"))
+        assertEquals("1.0.0", AppUpdate(1, "test-abc", "https://github.com/x.apk", null, 0).versionName)
+        assertEquals("1.0.0", AppUpdate(0, "test-abc", "https://github.com/x.apk", null, 0).versionName)
     }
 
     @Test

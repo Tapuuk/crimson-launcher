@@ -270,4 +270,23 @@ class TechnicImportTest {
         val technicFromCurseForge = technicZip("From CF", versionJson(fabric1201), listOf("manifest.json" to cfManifest.toByteArray()))
         assertTrue(read(technicFromCurseForge) is PackContents.Technic)
     }
+
+    @Test
+    fun aLocalTechnicZipIsReadyWhenModrinthIsUnreachable() = runTest {
+        val pack = technicZip("Offline", versionJson(fabric1201))
+        h.apis.close()
+        val plan = ready(pack)
+        assertEquals(listOf("mods/a.jar"), plan.entries.map { it.path })
+        assertEquals(com.phonelauncher.core.model.ModSource.LOCAL, plan.entries.single().meta.source)
+    }
+
+    @Test
+    fun solderZipsWithWindowsSeparatorsMergeWithForwardSlashes() {
+        val first = zipOf(File(tmp.root, "one.zip"), listOf("mods\\a.jar" to "old a".toByteArray(), "config\\x.cfg" to "x=1".toByteArray()))
+        val second = zipOf(File(tmp.root, "two.zip"), listOf("mods/a.jar" to "new a".toByteArray()))
+        val target = File(tmp.root, "merged.zip")
+        TechnicFormat.merge(target, listOf(first, second))
+        val merged = java.util.zip.ZipFile(target).use { z -> z.entries().toList().associate { it.name to z.getInputStream(it).readBytes().decodeToString() } }
+        assertEquals(mapOf("config/x.cfg" to "x=1", "mods/a.jar" to "new a"), merged)
+    }
 }

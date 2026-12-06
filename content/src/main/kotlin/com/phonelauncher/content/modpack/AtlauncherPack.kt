@@ -156,8 +156,9 @@ internal object AtlauncherFormat {
             out.closeEntry()
             fun copy(zip: File, from: String, into: String) = ZipFile(zip).use { z ->
                 for (e in z.entries()) {
-                    if (e.isDirectory || !e.name.startsWith(from)) continue
-                    val rest = e.name.removePrefix(from)
+                    val name = e.name.replace('\\', '/')
+                    if (e.isDirectory || name.endsWith('/') || !name.startsWith(from)) continue
+                    val rest = name.removePrefix(from)
                     if (rest.isEmpty() || TechnicFormat.isZipJunk(rest)) continue
                     val path = OVERRIDES + SafePaths.relative(into + rest, "ATLauncher pack file path")
                     if (!written.add(path)) continue

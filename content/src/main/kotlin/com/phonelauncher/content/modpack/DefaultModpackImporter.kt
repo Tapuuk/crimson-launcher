@@ -1048,7 +1048,16 @@ class DefaultModpackImporter @Inject constructor(
             .getOrNull() ?: ProfileBuilder.DEFAULT_JAVA
     }
 
-    private suspend fun modrinthPlan(contents: PackContents.Modrinth): ModpackPlan {
+    /** With [localOnly] every file comes from the pack, so Modrinth only adds names and a failed lookup leaves the files local. */
+    private suspend fun modrinthPlan(contents: PackContents.Modrinth, localOnly: Boolean = false): ModpackPlan {
+        suspend fun <T> lookup(empty: T, block: suspend () -> T): T = if (!localOnly) block() else try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            empty
+        }
+
         val index = contents.index
         if (index.formatVersion != 1) {
             throw BadModpackException("This modpack needs a newer version of the launcher.", "formatVersion ${index.formatVersion}")
@@ -1090,11 +1099,13 @@ class DefaultModpackImporter @Inject constructor(
             Draft(path, sha1, sha512, url, f.fileSize, optional = f.env?.client == "optional")
         }.filter { it.path !in overrideMods } + overrideMods.values.map { Draft(it.path, it.sha1, null, null, it.size, fromPack = true) }
 
-        val bySha1 = modrinth.versionsForHashes(allDrafts.mapNotNull { it.sha1 }.distinct(), "sha1")
-        val bySha512 = modrinth.versionsForHashes(
-            allDrafts.filter { it.sha1 == null || (it.mirror && it.sha1 !in bySha1) }.mapNotNull { it.sha512 }.distinct(),
-            "sha512",
-        )
+        val bySha1 = lookup(emptyMap()) { modrinth.versionsForHashes(allDrafts.mapNotNull { it.sha1 }.distinct(), "sha1") }
+        val bySha512 = lookup(emptyMap()) {
+            modrinth.versionsForHashes(
+                allDrafts.filter { it.sha1 == null || (it.mirror && it.sha1 !in bySha1) }.mapNotNull { it.sha512 }.distinct(),
+                "sha512",
+            )
+        }
         val versionOf = { d: Draft -> d.different ?: d.sha1?.let(bySha1::get) ?: d.sha512?.let(bySha512::get) }
         // Only the exact same file counts; a different version of the mod could break the pack.
         val mirrored = allDrafts.filter { it.mirror }.associateWith { d ->
@@ -1124,7 +1135,7 @@ class DefaultModpackImporter @Inject constructor(
             .filter { it.dependencyType == "required" }
             .mapNotNull { it.projectId }
             .filter { it !in packProjects }
-        val projects = modrinth.projects((packProjects + outsideDeps).toList()).associateBy { it.id }
+        val projects = lookup(emptyList()) { modrinth.projects((packProjects + outsideDeps).toList()) }.associateBy { it.id }
 
         val entries = drafts.map { d ->
             val version = versionOf(d)
@@ -1200,7 +1211,7 @@ class DefaultModpackImporter @Inject constructor(
             }
         }
         val index = MrpackIndex(formatVersion = 1, game = "minecraft", versionId = version, name = name, dependencies = deps)
-        return modrinthPlan(PackContents.Modrinth(index, contents.overrides, contents.overrideMods))
+        return modrinthPlan(PackContents.Modrinth(index, contents.overrides, contents.overrideMods), localOnly = true)
     }
 
     /**
@@ -1280,11 +1291,12 @@ class DefaultModpackImporter @Inject constructor(
     private suspend fun findTwins(drafts: List<Draft>, mc: String, loader: Loader): Map<Draft, SameVersionFinder.Found> {
         if (drafts.isEmpty()) return emptyMap()
         val finder = SameVersionFinder(modrinth)
+        val loaders = ModrinthRepository.loaderNames(loader, mc) ?: listOf(loader.name.lowercase())
         val gate = Semaphore(PARALLEL_TWIN_LOOKUPS)
         return coroutineScope {
             drafts.take(MAX_TWIN_LOOKUPS).map { d ->
                 async {
-                    val found = gate.withPermit { finder.find(d.path.substringAfterLast('/'), mc, loader.name.lowercase()) }
+                    val found = gate.withPermit { finder.find(d.path.substringAfterLast('/'), mc, loaders) }
                     found?.takeIf { allowedUrl(it.file.url) && (it.file.hashes["sha1"] != null || it.file.hashes["sha512"] != null) }?.let { d to it }
                 }
             }.awaitAll().filterNotNull().toMap()
