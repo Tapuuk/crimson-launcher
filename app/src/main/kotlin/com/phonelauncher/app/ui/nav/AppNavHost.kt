@@ -40,6 +40,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -131,7 +132,7 @@ import com.phonelauncher.app.ui.logs.OtherLogsRoute as OtherLogsContent
 import com.phonelauncher.app.ui.logs.OtherLogsViewModel
 import com.phonelauncher.app.ui.settings.LicensesScreen
 import com.phonelauncher.app.ui.settings.SettingsLinks
-import com.phonelauncher.app.ui.settings.hasLanguageChoice
+import com.phonelauncher.app.ui.settings.languageChoice
 import com.phonelauncher.app.ui.settings.SettingsRoute as SettingsContent
 import com.phonelauncher.app.ui.home.UpdateBanner
 import com.phonelauncher.app.ui.home.allowUpdates
@@ -589,6 +590,7 @@ private fun NavGraphBuilder.graph(nav: NavHostController) {
             val updates = hiltViewModel<UpdateViewModel>()
             val update by updates.ui.collectAsStateWithLifecycle()
             LaunchedEffect(updates) { updates.checkOnSettings() }
+            val languages by produceState(languageChoice(context).known ?: false, context) { value = languageChoice(context).get() }
             LifecycleResumeEffect(updates) {
                 updates.resume()
                 onPauseOrDispose {}
@@ -600,7 +602,7 @@ private fun NavGraphBuilder.graph(nav: NavHostController) {
                 links = SettingsLinks(
                     onManageAccounts = { nav.safeNavigate(AccountsRoute) },
                     onJava = { nav.safeNavigate(JavaRoute) },
-                    languages = remember { hasLanguageChoice(context) },
+                    languages = languages,
                     update = update.state.takeIf { update.enabled },
                     onCheckUpdates = updates::check,
                     updateChecking = update.checking,

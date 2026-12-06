@@ -38,9 +38,11 @@ class LauncherPathsImpl internal constructor(
     private val io: CoroutineDispatcher,
 ) : LauncherPaths {
 
+    // Context.getFilesDir() is this same path but also checks and creates the folder on disk, which stalls the main
+    // thread when the graph is built there; ensureCreated() makes the folders instead.
     @Inject
     constructor(@ApplicationContext context: Context, @IoDispatcher io: CoroutineDispatcher) :
-        this({ context.filesDir }, io)
+        this({ File(context.applicationInfo.dataDir, "files") }, io)
 
     override val root: File by lazy { File(filesDir(), "game") }
     override val instancesDir: File by lazy { File(root, "instances") }

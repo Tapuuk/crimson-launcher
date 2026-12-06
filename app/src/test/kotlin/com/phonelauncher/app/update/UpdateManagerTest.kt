@@ -7,7 +7,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -420,6 +422,50 @@ class UpdateManagerTest {
         assertTrue("never collapses to Checking", during?.first is UpdateState.Available)
         assertEquals(true, during?.second)
         assertFalse(m.checking.value)
+    }
+
+    @Test
+    fun cachedUpdateAndDismissedBuildLoadOnTheIoDispatcher() = runTest {
+        store.cachedUpdate = AppUpdate(1300, "test-1300", "https://example.invalid/a.apk", apkSha, apkBytes.size.toLong())
+        store.dismissedCode = 1299
+        val io = StandardTestDispatcher(testScheduler)
+        val m = UpdateManager(
+            UpdateConfig(true, "Tapuuk/crimson-launcher", 1296, apiBase = server.url("/").toString().trimEnd('/')),
+            OkHttpClient.Builder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager).build(), store, signers, installer, { gameAlive }, tmp.root.resolve("update"),
+            CoroutineScope(UnconfinedTestDispatcher(testScheduler)), io, { now },
+        )
+        assertEquals(UpdateState.Idle, m.state.value)
+        assertEquals(0, m.dismissed.value)
+        advanceUntilIdle()
+        assertEquals(1300, (m.state.value as UpdateState.Available).update.versionCode)
+        assertEquals(1299, m.dismissed.value)
+    }
+
+    @Test
+    fun startupCheckReadsTheThrottleOffTheCallerThread() = runTest {
+        store.dismissedCode = 1299
+        val io = StandardTestDispatcher(testScheduler)
+        val m = UpdateManager(
+            UpdateConfig(true, "Tapuuk/crimson-launcher", 1296, apiBase = server.url("/").toString().trimEnd('/')),
+            OkHttpClient.Builder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager).build(), store, signers, installer, { gameAlive }, tmp.root.resolve("update"),
+            CoroutineScope(UnconfinedTestDispatcher(testScheduler)), io, { now },
+        )
+        server.enqueue(releases(1300))
+        m.checkOnStart()
+        advanceUntilIdle()
+        assertEquals(1299, m.dismissed.value)
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (m.state.value !is UpdateState.Available && System.nanoTime() < deadline) Thread.sleep(10)
+        assertEquals(1300, (m.state.value as UpdateState.Available).update.versionCode)
+    }
+
+    @Test
+    fun startupCheckSkipsWithinTheThrottle() = runTest {
+        store.lastCheckMs = now - 1_000
+        val m = manager()
+        m.checkOnStart()
+        assertEquals(0, server.requestCount)
+        assertEquals(UpdateState.Idle, m.state.value)
     }
 
     @Test

@@ -17,7 +17,7 @@ class ControllerViewModel @AssistedInject constructor(
     paths: LauncherPaths,
     @param:ApplicationContext context: Context,
 ) : ViewModel() {
-    val store = PadSettingsStore.inFiles(context.filesDir, instanceId?.let(paths::gameDir))
+    val store = PadSettingsStore.inFiles({ context.filesDir }, { instanceId?.let(paths::gameDir) })
 
     @AssistedFactory
     interface Factory {

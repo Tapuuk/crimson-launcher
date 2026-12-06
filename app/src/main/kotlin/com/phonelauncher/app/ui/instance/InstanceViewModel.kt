@@ -210,6 +210,9 @@ class InstanceViewModel @AssistedInject constructor(
     }
 
     private var newestSession: SessionSummary? = null
+
+    @Volatile
+    private var fileCap: FileCap? = null
     private val _state = MutableStateFlow(InstanceUiState())
     val state: StateFlow<InstanceUiState> = _state.asStateFlow()
     private val _events = Channel<InstanceEvent>(Channel.BUFFERED)
@@ -338,6 +341,7 @@ class InstanceViewModel @AssistedInject constructor(
         val max = maxOf(heap.maxHeapMb(device), min)
         val effective = auto.withOverrides(instance.settings.runnableFor(instance.minecraftVersion, engine.renderers()), defaults)
         newestSession = latestSession
+        val cap = readFileCap(instance)
         val fixes = allFixes
             .filter { it.undoneAtEpochMs == null && it.fix.isApplicable() && it.origin != PhoneSafeMode.ORIGIN }
             .sortedByDescending { it.appliedAtEpochMs }
@@ -368,7 +372,7 @@ class InstanceViewModel @AssistedInject constructor(
                     controlsLayouts = savedLayouts,
                     sustainedSupported = device.sustainedPerformanceSupported,
                 ),
-                heat = heatHint(shownInstance),
+                heat = heatHint(shownInstance, cap),
                 memoryShortfall = heap.memoryShortfall(device, instance.minecraftVersion, instance.loader, enabledModCount),
             )
         }
@@ -584,16 +588,35 @@ class InstanceViewModel @AssistedInject constructor(
     fun setMaxFps(fps: Int?) = updateSettings { it.copy(maxFps = fps) }
 
     /** Versions with no frame rate option get no hint, since the hint offers a lower Max framerate. */
-    private fun heatHint(instance: Instance): HeatHint? {
+    private fun heatHint(instance: Instance, fileCap: Int? = knownFileCap(instance)): HeatHint? {
         if (MaxFps.key(instance.minecraftVersion) == null) return null
-        val currentCap = if (paths != null && GameVersion(instance.minecraftVersion).known) {
-            GameOptionsFile(paths.gameDir(instance.id)).settings(instance.minecraftVersion)?.maxFps?.takeIf { it < 260 }
-                ?: instance.settings.maxFps
-        } else {
-            instance.settings.maxFps
-        }
-        return HeatHint.of(newestSession, currentCap, instance.settings.heatHintDismissedFor)
+        return HeatHint.of(newestSession, fileCap ?: instance.settings.maxFps, instance.settings.heatHintDismissedFor)
     }
+
+    private fun knownFileCap(instance: Instance): Int? =
+        fileCap?.takeIf { it.instanceId == instance.id && it.version == instance.minecraftVersion }?.maxFps
+
+    /** The frame rate cap in the game's options.txt, read off the main thread; null without one below 260. */
+    private suspend fun readFileCap(instance: Instance): Int? {
+        if (paths == null || MaxFps.key(instance.minecraftVersion) == null || !GameVersion(instance.minecraftVersion).known) return null
+        val cap = withContext(io) {
+            GameOptionsFile(paths.gameDir(instance.id)).settings(instance.minecraftVersion)?.maxFps?.takeIf { it < 260 }
+        }
+        fileCap = FileCap(instance.id, instance.minecraftVersion, cap)
+        return cap
+    }
+
+    private fun refreshHeat(instance: Instance) {
+        viewModelScope.launch {
+            val cap = readFileCap(instance)
+            _state.update { cur ->
+                val shown = cur.instance?.takeIf { it.id == instance.id && it.minecraftVersion == instance.minecraftVersion } ?: return@update cur
+                cur.copy(heat = heatHint(shown, cap))
+            }
+        }
+    }
+
+    private data class FileCap(val instanceId: String, val version: String, val maxFps: Int?)
 
     fun applyHeatHint() {
         val hint = _state.value.heat ?: return
@@ -710,6 +733,7 @@ class InstanceViewModel @AssistedInject constructor(
                 heat = heatHint(instance),
             )
         }
+        refreshHeat(instance)
     }
 
     private fun skippedPick(settings: InstanceSettings, minecraftVersion: String): SkippedPick? =

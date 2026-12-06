@@ -51,6 +51,9 @@ import com.phonelauncher.app.update.UpdateError
 import com.phonelauncher.app.update.UpdateState
 import com.phonelauncher.app.update.update
 import com.phonelauncher.core.model.Account
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Entry rows into the Accounts, Java and Language settings, which live on their own pages and dialogs. */
 class SettingsLinks(
@@ -69,6 +72,21 @@ class SettingsLinks(
 /** True when the app ships more than one language; Android 13+ keeps a per-app choice in system settings. */
 fun hasLanguageChoice(context: Context): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && (LocaleConfig(context).supportedLocales?.size() ?: 0) > 1
+
+/** Reads a value that never changes while the process lives once, off the main thread, and keeps it. */
+class OnceOnIo<T : Any>(private val read: () -> T) {
+    @Volatile
+    var known: T? = null
+        private set
+
+    suspend fun get(io: CoroutineDispatcher = Dispatchers.IO): T = known ?: withContext(io) { read() }.also { known = it }
+}
+
+private var languageChoice: OnceOnIo<Boolean>? = null
+
+/** [hasLanguageChoice], parsed from the app's locale config once per process and never on the main thread. */
+fun languageChoice(context: Context): OnceOnIo<Boolean> =
+    languageChoice ?: OnceOnIo { hasLanguageChoice(context.applicationContext) }.also { languageChoice = it }
 
 fun manageAccountsRow(default: Account?, links: SettingsLinks) = GroupRow("manage-accounts") { seg ->
     SegmentedRow(

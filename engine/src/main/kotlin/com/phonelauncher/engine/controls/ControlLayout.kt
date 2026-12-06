@@ -391,7 +391,11 @@ data class SavedLayout(val id: String, val name: String)
  * The player's layouts: the default one in `layout.json` and saved ones in `layouts/<id>.json`, all under [dir].
  * The default layout has no id.
  */
-class ControlLayoutLibrary(private val dir: File) {
+class ControlLayoutLibrary(dir: () -> File) {
+    constructor(dir: File) : this({ dir })
+
+    /** Resolved on first use, so building the library touches no disk. */
+    private val dir by lazy(dir)
     private val saved get() = File(dir, "layouts")
 
     fun list(): List<SavedLayout> =
@@ -449,5 +453,7 @@ class ControlLayoutLibrary(private val dir: File) {
         fun validId(id: String) = id.length in 1..64 && id.all { it.isLetterOrDigit() || it == '-' || it == '_' }
 
         fun inFiles(filesDir: File) = ControlLayoutLibrary(File(filesDir, "controls"))
+
+        fun inFiles(filesDir: () -> File) = ControlLayoutLibrary { File(filesDir(), "controls") }
     }
 }
