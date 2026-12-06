@@ -1,0 +1,105 @@
+diff --git a/MobileGlues-cpp/gl/glsl/essl_fixups.h b/MobileGlues-cpp/gl/glsl/essl_fixups.h
+new file mode 100644
+index 0000000..540025f
+--- /dev/null
++++ b/MobileGlues-cpp/gl/glsl/essl_fixups.h
+@@ -0,0 +1,57 @@
++#pragma once
++
++#include <cctype>
++#include <regex>
++#include <string>
++
++namespace essl_fixups {
++
++inline bool is_identifier_char(char c) {
++    return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
++}
++
++// True when `uniform` starts at pos as a whole word, not inside a name like _uniform_instance_00_00.
++inline bool is_uniform_keyword(const std::string& code, size_t pos) {
++    if (code.compare(pos, 7, "uniform") != 0) return false;
++    if (pos > 0 && is_identifier_char(code[pos - 1])) return false;
++    return pos + 7 < code.length() && !is_identifier_char(code[pos + 7]);
++}
++
++// ESSL only allows constant indexes into a fragment output array, while desktop GLSL allows any.
++// Each such array becomes a plain global the shader writes, and a new main copies its elements
++// into one output per element, at consecutive locations, after the shader's own main returns.
++inline std::string split_fragment_output_arrays(const std::string& essl) {
++    static const std::regex decl(
++        R"(layout\(location = (\d+)\) out ((?:(?:highp|mediump|lowp) )?\w+) (\w+)\[(\d+)\];)");
++    static const std::string main_head = "void main()\n{";
++    const size_t main_pos = essl.find(main_head);
++    if (main_pos == std::string::npos) return essl;
++
++    std::string out;
++    std::string copies;
++    size_t last = 0;
++    for (auto it = std::sregex_iterator(essl.begin(), essl.end(), decl); it != std::sregex_iterator(); ++it) {
++        const std::smatch& m = *it;
++        if (static_cast<size_t>(m.position()) > main_pos) break;
++        const int location = std::stoi(m[1]);
++        const std::string type = m[2];
++        const std::string name = m[3];
++        const int count = std::stoi(m[4]);
++        out.append(essl, last, m.position() - last);
++        out += type + " " + name + "[" + std::to_string(count) + "];";
++        for (int k = 0; k < count; ++k) {
++            const std::string element = name + "_mg" + std::to_string(k);
++            out += "\nlayout(location = " + std::to_string(location + k) + ") out " + type + " " + element + ";";
++            copies += "    " + element + " = " + name + "[" + std::to_string(k) + "];\n";
++        }
++        last = m.position() + m.length();
++    }
++    if (copies.empty()) return essl;
++    std::string rest = essl.substr(last);
++    rest.replace(rest.find(main_head), main_head.length(), "void _mg_split_main()\n{");
++    out += rest;
++    out += "\nvoid main()\n{\n    _mg_split_main();\n" + copies + "}\n";
++    return out;
++}
++
++} // namespace essl_fixups
+diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+index c7eee88..9b6f4d8 100644
+--- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
++++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+@@ -20,6 +20,7 @@
+ #include <algorithm>
+ #include <sstream>
+ #include "cache.h"
++#include "essl_fixups.h"
+ #include "../../version.h"
+ 
+ #define DEBUG 0
+@@ -249,7 +250,7 @@ std::string process_uniform_declarations(const std::string& glslCode) {
+     result.reserve(glslCode.length());
+ 
+     while (scan_pos < length) {
+-        if (glslCode.compare(scan_pos, 7, "uniform") == 0) {
++        if (essl_fixups::is_uniform_keyword(glslCode, scan_pos)) {
+             if (scan_pos > chunk_start) {
+                 result.append(glslCode, chunk_start, scan_pos - chunk_start);
+             }
+@@ -349,8 +350,9 @@ std::string processOutColorLocations(const std::string& glslCode) {
+ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
+                          int& return_code) {
+     std::string sha256_string(glsl_code);
++    // The suffix changes with the ESSL fixups, so translations an older build cached are not reused.
+     sha256_string += "\n//" + std::to_string(MAJOR) + "." + std::to_string(MINOR) + "." + std::to_string(REVISION) +
+-                     "|" + std::to_string(essl_version);
++                     "|" + std::to_string(essl_version) + "|essl-fixups-1";
+     const char* cachedESSL = Cache::get_instance().get(sha256_string.c_str());
+     if (cachedESSL) {
+         LOG_D("GLSL Hit Cache:\n%s\n-->\n%s", glsl_code, cachedESSL)
+@@ -867,6 +869,9 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
+     if (glsl_type != GL_COMPUTE_SHADER) {
+         essl = removeLayoutBinding(essl);
+     }
++    if (glsl_type == GL_FRAGMENT_SHADER) {
++        essl = essl_fixups::split_fragment_output_arrays(essl);
++    }
+     essl = processOutColorLocations(essl);
+     essl = forceSupporterOutput(essl);
+ 

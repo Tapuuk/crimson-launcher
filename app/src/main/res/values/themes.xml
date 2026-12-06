@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window shows before Compose draws, so it carries the page colour. Crimson is the default and always dark. -->
+    <style name="Theme.PhoneLauncher" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background_crimson</item>
+        <item name="android:colorBackground">@color/window_background_crimson</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <!-- With Follow system on: the system's light or dark wallpaper colours; values-night swaps the base for dark. -->
+    <style name="Theme.PhoneLauncher.Base" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.PhoneLauncher.Follow" parent="Theme.PhoneLauncher.Base" />
+</resources>

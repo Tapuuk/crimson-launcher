@@ -1,0 +1,21 @@
+{
+  "signatureId": "vulkan_failed",
+  "renderer": "native_vulkan",
+  "graphicsApi": "VULKAN",
+  "mods": [
+    {
+      "fileName": "VulkanMod_1.20.1-0.3.5.jar",
+      "modId": "vulkanmod",
+      "packages": [
+        "net.vulkanmod.vulkan.queue",
+        "net.vulkanmod.vulkan.device",
+        "net.vulkanmod.vulkan"
+      ]
+    }
+  ],
+  "suspect": "VulkanMod_1.20.1-0.3.5.jar",
+  "firstFix": {
+    "type": "switch_graphics_api",
+    "to": "OPENGL"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "signatureId": "gl_context_failed",
+  "renderer": "zink",
+  "firstFix": {
+    "type": "switch_renderer",
+    "to": "mobileglues"
+  }
+}

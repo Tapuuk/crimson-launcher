@@ -1,0 +1,16 @@
+{
+  "signatureId": "mod_code_exception",
+  "loader": "FORGE",
+  "minecraft": "1.20.1",
+  "java": 17,
+  "mods": [
+    { "fileName": "Connector-1.0.0-beta.49+1.20.1.jar", "modId": "connector", "packages": ["org.sinytra.connector.service"] },
+    { "fileName": "moonlight-1.20-2.16.34-forge.jar", "modId": "moonlight", "packages": ["net.mehvahdjukaar.moonlight.core.mixins"] },
+    { "fileName": "bclib-3.0.14.jar", "modId": "bclib", "name": "BCLib", "packages": ["org.betterx.bclib.client.models", "org.betterx.bclib.mixin.client"] },
+    { "fileName": "betterend-4.0.11.jar", "modId": "betterend", "name": "Better End", "packages": ["org.betterx.betterend.world.biome"] }
+  ],
+  "suspect": "bclib-3.0.14.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["bclib-3.0.14.jar"] },
+  "culprits": ["bclib-3.0.14.jar"],
+  "duringLoading": true
+}

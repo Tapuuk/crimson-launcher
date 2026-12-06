@@ -1,0 +1,6 @@
+{
+ "descriptors": {
+  "fabric.mod.json": "{\n\t\"schemaVersion\": 1,\n\t\"id\": \"cloth-gamerules\",\n\t\"version\": \"1.1.2+1.19.4\",\n\t\"name\": \"Cloth Gamerules\",\n\t\"description\": \"A Cloth Config screen version of the Gamerules menu.\",\n\t\"authors\": [\n\t\t\"Estecka\"\n\t],\n\t\"contact\": {\n\t\t\"homepage\": \"https://modrinth.com/mod/cloth-gamerules/\",\n\t\t\"sources\": \"https://github.com/Estecka/mc-Cloth-Gamerules\",\n\t\t\"issues\":  \"https://github.com/Estecka/mc-Cloth-Gamerules/issues\"\n\t},\n\t\"license\": \"MIT\",\n\t\"icon\": \"assets/cloth-gamerules/icon.png\",\n\t\"environment\": \"*\",\n\t\"entrypoints\": {\n\t\t\"main\": [\n\t\t\t\"tk.estecka.clothgamerules.TestRules\"\n\t\t],\n\t\t\"modmenu\": [\n\t\t\t\"tk.estecka.clothgamerules.ModMenu\"\n\t\t]\n\t},\n\t\"mixins\": [\n\t\t\"cloth-gamerules.mixins.json\"\n\t],\n\t\"depends\": {\n\t\t\"cloth-config\": \"*\",\n\t\t\"minecraft\": \"<1.21.2\",\n\t\t\"fabricloader\": \">=0.15.7\",\n\t\t\"fabric-api\": \"*\",\n\t\t\"java\": \">=17\"\n\t},\n\t\"recommends\": {\n\t\t\"cloth-config\": \">=10.1.117\",\n\t\t\"minecraft\": \"^1.19.4\"\n\t}\n}\n"
+ },
+ "nested": {}
+}

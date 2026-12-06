@@ -1,0 +1,10 @@
+{
+  "signatureId": "wrong_minecraft_version",
+  "minecraft": "1.18.1",
+  "java": 17,
+  "mods": [
+    { "fileName": "fabric-api-0.70.0+1.19.3.jar", "modId": "fabric-api", "packages": ["net.fabricmc.fabric.api.event"] }
+  ],
+  "suspect": "fabric-api-0.70.0+1.19.3.jar",
+  "firstFix": { "type": "update_mod", "fileName": "fabric-api-0.70.0+1.19.3.jar", "projectId": null }
+}

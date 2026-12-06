@@ -1,0 +1,11 @@
+# source: https://github.com/IrisShaders/Iris/issues/2631 [https://github.com/IrisShaders/Iris/issues/2631#issuecomment-2667465288]
+	- iris 1.8.4+mc1.21.4
+[00:50:59] [Render thread/INFO]: Using shaderpack: Bliss_v2.0.4_(Chocapic13_Shaders_edit).zip
+[00:51:01] [Render thread/INFO]: OpenGL debug message: id=1, source=SHADER COMPILER, type=ERROR, severity=HIGH, message='GLSL link failed for program 3, "": Attribute iris_Position is bound to generic attribute 0, but gl_Vertex is also used.
+[00:51:04] [Render thread/INFO]: [System] [CHAT] The shaderpack failed to load! Please report the error to the shader developer. Copy Info
+[00:51:04] [Render thread/ERROR]: Failed to create shader rendering pipeline, disabling shaders!
+net.irisshaders.iris.gl.shader.ShaderCompileException: BASIC: BASIC: Attribute iris_Position is bound to generic attribute 0, but gl_Vertex is also used.
+
+	at knot/net.irisshaders.iris.pipeline.programs.ShaderMap.checkLinkingState(ShaderMap.java:47) ~[iris-fabric-1.8.5+mc1.21.4.jar:?]
+	at knot/net.irisshaders.iris.pipeline.programs.ShaderMap.lambda$new$0(ShaderMap.java:32) ~[iris-fabric-1.8.5+mc1.21.4.jar:?]
+	at knot/net.irisshaders.iris.pipeline.programs.ShaderLoadingMap.forAllShaders(ShaderLoadingMap.java:28) ~[iris-fabric-1.8.5+mc1.21.4.jar:?]

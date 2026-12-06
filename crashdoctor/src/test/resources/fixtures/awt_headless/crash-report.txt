@@ -1,0 +1,41 @@
+# source: https://github.com/FCL-Team/FoldCraftLauncher/issues/769 [https://github.com/user-attachments/files/18299671/crash-2025-01-03_18.56.58-client.txt]
+---- Minecraft Crash Report ----
+// Why is it breaking :(
+
+Time: 2025-01-03 18:56:58
+Description: Unexpected error
+
+java.awt.HeadlessException
+	at java.desktop/sun.java2d.HeadlessGraphicsEnvironment.getDefaultScreenDevice(Unknown Source)
+	at java.desktop/sun.font.FontDesignMetrics.getDefaultFrc(Unknown Source)
+	at java.desktop/sun.font.FontDesignMetrics.getMetrics(Unknown Source)
+	at java.desktop/java.awt.Font.getStringBounds(Unknown Source)
+	at java.desktop/java.awt.Font.getStringBounds(Unknown Source)
+	at thunder.hack.gui.font.GlyphMap.generate(GlyphMap.java:86)
+	at thunder.hack.gui.font.GlyphMap.getGlyph(GlyphMap.java:44)
+	at thunder.hack.gui.font.FontRenderer.locateGlyph0(FontRenderer.java:143)
+	at it.unimi.dsi.fastutil.chars.Char2ObjectMap.computeIfAbsent(Char2ObjectMap.java:427)
+	at thunder.hack.gui.font.FontRenderer.locateGlyph1(FontRenderer.java:148)
+	at thunder.hack.gui.font.FontRenderer.getStringWidth(FontRenderer.java:303)
+	at thunder.hack.core.manager.client.ModuleManager.lambda$sortModules$4(ModuleManager.java:350)
+	at java.base/java.util.Comparator.lambda$comparing$77a9974f$1(Unknown Source)
+	at java.base/java.util.TimSort.countRunAndMakeAscending(Unknown Source)
+	at java.base/java.util.TimSort.sort(Unknown Source)
+	at java.base/java.util.Arrays.sort(Unknown Source)
+	at java.base/java.util.ArrayList.sort(Unknown Source)
+	at java.base/java.util.stream.SortedOps$RefSortingSink.end(Unknown Source)
+	at java.base/java.util.stream.Sink$ChainedReference.end(Unknown Source)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(Unknown Source)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(Unknown Source)
+	at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(Unknown Source)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(Unknown Source)
+	at java.base/java.util.stream.ReferencePipeline.collect(Unknown Source)
+	at thunder.hack.core.manager.client.ModuleManager.sortModules(ModuleManager.java:350)
+	at thunder.hack.features.modules.Module.enable(Module.java:136)
+	at thunder.hack.features.modules.Module.toggle(Module.java:176)
+	at thunder.hack.core.manager.client.ModuleManager.lambda$onKeyPressed$6(ModuleManager.java:377)
+	at java.base/java.util.ArrayList.forEach(Unknown Source)
+	at thunder.hack.core.manager.client.ModuleManager.onKeyPressed(ModuleManager.java:375)
+	at net.minecraft.class_309.handler$cgf002$thunderhack$onKey(class_309.java:2621)
+	at net.minecraft.class_309.method_1466(class_309.java)
+	at net.minecraft.class_309.method_22678(class_309.java:499)

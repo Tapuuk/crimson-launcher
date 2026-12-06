@@ -1,0 +1,13 @@
+# source: https://github.com/CaffeineMC/sodium/blob/dev/common/src/boot/java/net/caffeinemc/mods/sodium/client/compatibility/checks/PreLaunchChecks.java [verbatim tail of latest.log from a Crimson run on API 26: Fabric 26.3, loader 0.20.1, Java 25, MobileGlues, sodium-fabric-0.9.3-beta.5+mc26.3.jar alone]
+[13:37:25] [main/INFO]: Loaded configuration file for Sodium: 37 options available, 0 override(s) found
+[13:37:28] [main/INFO]: Problematic LWJGL version source: /data/data/com.phonelauncher.e/files/engine/components/lwjgl3/3.4.1/lwjgl.jar
+[13:37:28] [main/ERROR]: The game failed to start because the currently active LWJGL version is not compatible.
+
+Installed version: 3.4.1-snapshot
+Required version: 3.4.3
+
+You seem to be using CrimsonLauncher.
+
+You must change the LWJGL version in your launcher to continue. This is usually controlled by the settings for a profile or instance in your launcher.
+
+For more information, please see: https://link.caffeinemc.net/help/sodium/runtime-issue/lwjgl3/gh-2561

@@ -1,0 +1,16 @@
+{
+  "signatureId": "missing_dependency_neoforge",
+  "loader": "NEOFORGE",
+  "mods": [
+    {
+      "fileName": "cc_aeroworks-0.4.jar",
+      "modId": "cc_aeroworks"
+    }
+  ],
+  "suspect": "cc_aeroworks-0.4.jar",
+  "firstFix": {
+    "type": "install_mod",
+    "projectId": "teutonlib",
+    "name": "teutonlib"
+  }
+}

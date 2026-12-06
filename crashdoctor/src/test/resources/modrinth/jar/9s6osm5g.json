@@ -1,0 +1,10 @@
+{
+ "descriptors": {
+  "fabric.mod.json": "{\n  \"schemaVersion\": 1,\n  \"id\": \"cloth-config\",\n  \"name\": \"Cloth Config v15\",\n  \"description\": \"An API for config screens.\",\n  \"version\": \"15.0.140\",\n  \"authors\": [\n    \"shedaniel\"\n  ],\n  \"contact\": {\n    \"homepage\": \"https://minecraft.curseforge.com/projects/cloth-config\",\n    \"sources\": \"https://github.com/shedaniel/ClothConfig\",\n    \"issues\": \"https://github.com/shedaniel/ClothConfig/issues\"\n  },\n  \"license\": \"GNU LGPLv3\",\n  \"icon\": \"icon.png\",\n  \"entrypoints\": {\n    \"client\": [\n      \"me.shedaniel.autoconfig.example.ExampleInits::exampleCommonInit\"\n    ],\n    \"modmenu\": [\n      \"me.shedaniel.clothconfig2.fabric.ClothConfigModMenuDemo\"\n    ]\n  },\n  \"provides\": [\n    \"cloth-config2\"\n  ],\n  \"depends\": {\n    \"fabricloader\": \"\\u003e\\u003d0.14.0\",\n    \"minecraft\": \"\\u003e\\u003d1.21-\"\n  },\n  \"accessWidener\": \"cloth-config.accessWidener\",\n  \"custom\": {\n    \"modmenu\": {\n      \"badges\": [\n        \"library\"\n      ]\n    },\n    \"catalogue\": {\n      \"configFactory\": \"me.shedaniel.clothconfig2.fabric.ClothConfigCatalogueDemo\"\n    }\n  },\n  \"jars\": [\n    {\n      \"file\": \"META-INF/jars/basic-math-0.6.1.jar\"\n    }\n  ]\n}"
+ },
+ "nested": {
+  "META-INF/jars/basic-math-0.6.1.jar": {
+   "fabric.mod.json": "{\"schemaVersion\":1,\"id\":\"cloth-basic-math\",\"version\":\"0.6.1\",\"custom\":{\"modmenu\":{\"badges\":[\"library\"]}}}\n"
+  }
+ }
+}

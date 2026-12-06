@@ -1,0 +1,348 @@
+{
+  "arguments": {
+    "game": [
+      "--username",
+      "${auth_player_name}",
+      "--version",
+      "${version_name}",
+      "--gameDir",
+      "${game_directory}",
+      "--assetsDir",
+      "${assets_root}",
+      "--assetIndex",
+      "${assets_index_name}",
+      "--uuid",
+      "${auth_uuid}",
+      "--accessToken",
+      "${auth_access_token}",
+      "--userProperties",
+      "${user_properties}",
+      "--userType",
+      "${user_type}",
+      "--tweakClass",
+      "cpw.mods.fml.common.launcher.FMLTweaker",
+      {
+        "rules": [
+          {
+            "action": "allow",
+            "features": {
+              "is_demo_user": true
+            }
+          }
+        ],
+        "value": "--demo"
+      },
+      {
+        "rules": [
+          {
+            "action": "allow",
+            "features": {
+              "has_custom_resolution": true
+            }
+          }
+        ],
+        "value": [
+          "--width",
+          "${resolution_width}",
+          "--height",
+          "${resolution_height}"
+        ]
+      }
+    ],
+    "jvm": [
+      {
+        "rules": [
+          {
+            "action": "allow",
+            "os": {
+              "name": "windows"
+            }
+          }
+        ],
+        "value": "-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump"
+      },
+      {
+        "rules": [
+          {
+            "action": "allow",
+            "os": {
+              "arch": "x86"
+            }
+          }
+        ],
+        "value": "-Xss1M"
+      },
+      {
+        "rules": [
+          {
+            "action": "allow",
+            "os": {
+              "name": "osx"
+            }
+          }
+        ],
+        "value": [
+          "-XstartOnFirstThread"
+        ]
+      },
+      "-Djava.library.path=${natives_directory}",
+      "-cp",
+      "${classpath}",
+      "-Dfile.encoding=UTF-8",
+      "-Djava.system.class.loader=com.gtnewhorizons.retrofuturabootstrap.RfbSystemClassLoader",
+      "--enable-native-access",
+      "ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.io=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.lang.invoke=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.lang.ref=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.lang.reflect=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.lang=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.net.spi=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.net=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.nio.channels=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.nio.charset=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.nio.file=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.nio=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.text=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.time.chrono=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.time.format=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.time.temporal=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.time.zone=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.time=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.util.concurrent.atomic=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.util.concurrent.locks=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.util.jar=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.util.zip=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/java.util=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/jdk.internal.loader=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/jdk.internal.misc=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/jdk.internal.ref=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/jdk.internal.reflect=ALL-UNNAMED",
+      "--add-opens",
+      "java.base/sun.nio.ch=ALL-UNNAMED",
+      "--add-opens",
+      "java.desktop/com.sun.imageio.plugins.png=ALL-UNNAMED",
+      "--add-opens",
+      "java.desktop/sun.awt.image=ALL-UNNAMED",
+      "--add-opens",
+      "java.desktop/sun.awt=ALL-UNNAMED",
+      "--add-opens",
+      "java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
+      "--add-opens",
+      "java.sql.rowset/javax.sql.rowset.serial=ALL-UNNAMED",
+      "--add-opens",
+      "jdk.dynalink/jdk.dynalink.beans=ALL-UNNAMED",
+      "--add-opens",
+      "jdk.naming.dns/com.sun.jndi.dns=ALL-UNNAMED,java.naming"
+    ]
+  },
+  "assetIndex": {
+    "id": "1.7.10",
+    "sha1": "1863782e33ce7b584fc45b037325a1964e095d3e",
+    "size": 72996,
+    "totalSize": 112396854,
+    "url": "https://launchermeta.mojang.com/v1/packages/1863782e33ce7b584fc45b037325a1964e095d3e/1.7.10.json"
+  },
+  "assets": "1.7.10",
+  "complianceLevel": 0,
+  "id": "1.7.10-Forge10.13.4.1614-1.7.10-lwjgl3ify-3.1.0",
+  "javaVersion": {
+    "component": "java-runtime-epsilon",
+    "majorVersion": 25
+  },
+  "libraries": [
+    {
+      "downloads": {
+        "artifact": {
+          "path": "com/google/code/gson/gson/2.10.1/gson-2.10.1.jar",
+          "sha1": "b3add478d4382b78ea20b1671390a858002feb6c",
+          "size": 283367,
+          "url": "https://libraries.minecraft.net/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar"
+        }
+      },
+      "name": "com.google.code.gson:gson:2.10.1"
+    },
+    {
+      "downloads": {
+        "artifact": {
+          "sha1": "101c753b129dbdeed565798d259b2b9544ef3878",
+          "size": 126343,
+          "url": "https://repo1.maven.org/maven2/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux-arm64.jar"
+        }
+      },
+      "name": "org.lwjgl:lwjgl-natives-linux-arm64:3.4.3",
+      "rules": [
+        {
+          "action": "allow",
+          "os": {
+            "name": "linux-arm64"
+          }
+        }
+      ]
+    },
+    {
+      "downloads": {
+        "artifact": {
+          "sha1": "7ab5265a73d8a959ed62332d546536ae6be2f0d5",
+          "size": 1255440,
+          "url": "https://repo1.maven.org/maven2/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar"
+        }
+      },
+      "name": "org.lwjgl:lwjgl:3.4.3"
+    },
+    {
+      "downloads": {
+        "classifiers": {
+          "natives-linux": {
+            "path": "net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-linux.jar",
+            "sha1": "7ff832a6eb9ab6a767f1ade2b548092d0fa64795",
+            "size": 10362,
+            "url": "https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-linux.jar"
+          },
+          "natives-osx": {
+            "path": "net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-osx.jar",
+            "sha1": "53f9c919f34d2ca9de8c51fc4e1e8282029a9232",
+            "size": 12186,
+            "url": "https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-osx.jar"
+          },
+          "natives-windows": {
+            "path": "net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-windows.jar",
+            "sha1": "385ee093e01f587f30ee1c8a2ee7d408fd732e16",
+            "size": 155179,
+            "url": "https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-windows.jar"
+          }
+        }
+      },
+      "extract": {
+        "exclude": [
+          "META-INF/"
+        ]
+      },
+      "name": "net.java.jinput:jinput-platform:2.0.5",
+      "natives": {
+        "linux": "natives-linux",
+        "osx": "natives-osx",
+        "windows": "natives-windows"
+      }
+    },
+    {
+      "downloads": {
+        "classifiers": {
+          "natives-osx": {
+            "path": "tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-osx.jar",
+            "sha1": "62503ee712766cf77f97252e5902786fd834b8c5",
+            "size": 418331,
+            "url": "https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-osx.jar"
+          },
+          "natives-windows-32": {
+            "path": "tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-32.jar",
+            "sha1": "7c6affe439099806a4f552da14c42f9d643d8b23",
+            "size": 386792,
+            "url": "https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-32.jar"
+          },
+          "natives-windows-64": {
+            "path": "tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-64.jar",
+            "sha1": "39d0c3d363735b4785598e0e7fbf8297c706a9f9",
+            "size": 463390,
+            "url": "https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-64.jar"
+          }
+        }
+      },
+      "extract": {
+        "exclude": [
+          "META-INF/"
+        ]
+      },
+      "name": "tv.twitch:twitch-platform:5.16",
+      "natives": {
+        "linux": "natives-linux",
+        "osx": "natives-osx",
+        "windows": "natives-windows-${arch}"
+      },
+      "rules": [
+        {
+          "action": "allow"
+        },
+        {
+          "action": "disallow",
+          "os": {
+            "name": "linux"
+          }
+        }
+      ]
+    },
+    {
+      "downloads": {
+        "artifact": {
+          "sha1": "714c4eb02fe6f855d7738df5f584cc53b4c3cf1a",
+          "size": 7907045,
+          "url": "https://nexus.gtnewhorizons.com/repository/public/com/github/GTNewHorizons/lwjgl3ify/3.1.0/lwjgl3ify-3.1.0-forgePatches.jar"
+        }
+      },
+      "name": "com.github.GTNewHorizons:lwjgl3ify:3.1.0:forgePatches"
+    },
+    {
+      "downloads": {
+        "artifact": {
+          "sha1": "25fd97f72beca728112256938e03e8105b1b78cc",
+          "size": 3018833,
+          "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-universal.jar"
+        }
+      },
+      "name": "net.minecraftforge:forge:1.7.10-10.13.4.1614-1.7.10:universal"
+    },
+    {
+      "downloads": {
+        "artifact": {
+          "sha1": "521616dc7487b42bef0e803bd2fa3faf668101d7",
+          "size": 5762,
+          "url": "https://libraries.minecraft.net/lzma/lzma/0.0.1/lzma-0.0.1.jar"
+        }
+      },
+      "name": "lzma:lzma:0.0.1"
+    }
+  ],
+  "logging": {
+    "client": {
+      "argument": "-Dlog4j.configurationFile=${path}",
+      "file": {
+        "id": "client-1.7.xml",
+        "sha1": "50c9cc4af6d853d9fc137c84bcd153e2bd3a9a82",
+        "size": 966,
+        "url": "https://launcher.mojang.com/v1/objects/50c9cc4af6d853d9fc137c84bcd153e2bd3a9a82/client-1.7.xml"
+      },
+      "type": "log4j2-xml"
+    }
+  },
+  "mainClass": "com.gtnewhorizons.retrofuturabootstrap.MainStartOnFirstThread",
+  "minimumLauncherVersion": 21,
+  "releaseTime": "2026-11-03T09:33:40+01:00",
+  "time": "2026-11-03T09:33:40+01:00",
+  "type": "release"
+}

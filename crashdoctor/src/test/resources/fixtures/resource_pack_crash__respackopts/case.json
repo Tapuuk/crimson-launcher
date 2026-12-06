@@ -1,0 +1,23 @@
+{
+  "signatureId": "resource_pack_crash",
+  "minecraft": "1.21.10",
+  "mods": [
+    {
+      "fileName": "respackopts-4.14.0.jar",
+      "modId": "respackopts",
+      "packages": ["io.gitlab.jfronny.respackopts"]
+    },
+    {
+      "fileName": "libjf-3.19.4.jar",
+      "modId": "libjf",
+      "packages": ["io.gitlab.jfronny.libjf"]
+    }
+  ],
+  "suspect": "Enchantment Outlines.zip",
+  "suspectKind": "RESOURCE_PACK",
+  "firstFix": {
+    "type": "disable_resource_pack",
+    "pack": "Enchantment Outlines.zip"
+  },
+  "culprits": ["Enchantment Outlines.zip"]
+}

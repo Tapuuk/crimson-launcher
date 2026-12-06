@@ -1,0 +1,17 @@
+{
+  "signatureId": "mod_missing_feature",
+  "loader": "FORGE",
+  "minecraft": "1.20.1",
+  "java": 17,
+  "renderer": "gl4es",
+  "mods": [
+    { "fileName": "whatareyouvotingfor2023-1.20.1-1.2.5.jar", "modId": "whatareyouvotingfor", "name": "What Are You Voting For? 2023", "packages": ["net.mcreator.whatareyouvotingfor"] },
+    { "fileName": "drippyloadingscreen-3.1.2.jar", "modId": "drippyloadingscreen", "packages": ["de.keksuccino.drippyloadingscreen"], "mixinConfigs": ["drippyloadingscreen.mixins.json"] },
+    { "fileName": "accessories-1.0.0-beta49.jar", "modId": "accessories", "packages": ["io.wispforest.accessories"], "mixinConfigs": ["accessories-common.mixins.json"] }
+  ],
+  "suspect": "whatareyouvotingfor2023-1.20.1-1.2.5.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["whatareyouvotingfor2023-1.20.1-1.2.5.jar"] },
+  "duringLoading": true,
+  "culprits": ["whatareyouvotingfor2023-1.20.1-1.2.5.jar"],
+  "title": "What Are You Voting For? 2023 needs a feature this phone can’t provide"
+}

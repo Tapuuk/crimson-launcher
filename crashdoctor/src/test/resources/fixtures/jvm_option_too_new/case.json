@@ -1,0 +1,18 @@
+{
+  "signatureId": "jvm_option_too_new",
+  "loader": "FORGE",
+  "minecraft": "1.7.10",
+  "java": 21,
+  "runtimeOverride": 8,
+  "mods": [
+    {
+      "fileName": "lwjgl3ify-3.1.0.jar",
+      "modId": "lwjgl3ify",
+      "projectId": "eC4lt4Oy"
+    }
+  ],
+  "firstFix": {
+    "type": "switch_runtime",
+    "javaMajorVersion": 21
+  }
+}

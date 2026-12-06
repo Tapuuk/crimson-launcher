@@ -1,0 +1,48 @@
+# source: https://modrinth.com/modpack/better-mc-forge-bmc4/version/bdRIjRgs [run on an emulator: Forge 47.4.20 with Sinytra Connector 1.0.0-beta.49; head and mod block of the crash report, the rest cut]
+---- Minecraft Crash Report ----
+
+// There are four lights!
+
+Time: 2026-11-21 13:26:13
+Description: Mod loading error has occurred
+
+java.lang.Exception: Mod Loading has failed
+	at net.minecraftforge.logging.CrashReportExtender.dumpModLoadingCrashReport(CrashReportExtender.java:60) ~[forge-1.20.1-47.4.20-universal.jar%23801!/:?] {re:mixin,re:classloading}
+	at net.minecraftforge.client.loading.ClientModLoader.completeModLoading(ClientModLoader.java:135) ~[forge-1.20.1-47.4.20-universal.jar%23801!/:?] {re:mixin,re:classloading}
+	at net.minecraft.client.Minecraft.lambda$new$4(Minecraft.java:571) ~[client-1.20.1-20230612.114412-srg.jar%23796!/:?] {re:mixin,pl:accesstransformer:B}
+	at net.minecraft.client.gui.screens.LoadingOverlay.md41c8fd$accessories$lambda$addEventHook$0$0(LoadingOverlay.java:523) ~[client-1.20.1-20230612.114412-srg.jar%23796!/:?] {re:mixin,pl:mixin:APP:accessories-common.mixins.json:client.LoadingOverlayMixin from mod accessories,pl:mixin:A}
+	at net.minecraft.client.gui.screens.LoadingOverlay.m_88315_(LoadingOverlay.java:138) ~[client-1.20.1-20230612.114412-srg.jar%23796!/:?] {re:mixin,pl:mixin:APP:drippyloadingscreen.mixins.json:client.MixinLoadingOverlay from mod drippyloadingscreen,pl:mixin:A}
+	at net.minecraft.client.Minecraft.m_91374_(Minecraft.java:718) ~[client-1.20.1-20230612.114412-srg.jar%23796!/:?] {re:mixin,pl:accesstransformer:B}
+	at net.minecraft.client.main.Main.main(Main.java:218) ~[1.20.1.jar:?] {re:mixin}
+	at com.phonelauncher.boot.Boot.main(Boot.java:45) ~[?:?] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Render thread
+Suspected Mods:
+	Drippy Loading Screen (drippyloadingscreen), Version: 3.1.2
+		Mixin class: de.keksuccino.drippyloadingscreen.mixin.mixins.forge.client.MixinForgeLoadingOverlay
+		Target: net.minecraftforge.client.loading.ForgeLoadingOverlay
+		at TRANSFORMER/forge@47.4.20/net.minecraftforge.client.loading.ForgeLoadingOverlay.handler$gch000$drippyloadingscreen$cancelForgeCustomLoadingOverlayRenderingDrippy(ForgeLoadingOverlay.java:1527)
+
+	Accessories (accessories), Version: 1.0.0-beta49+1.20.1
+		Mixin class: io.wispforest.accessories.mixin.client.LoadingOverlayMixin
+		Target: net.minecraft.client.gui.screens.LoadingOverlay
+		at TRANSFORMER/minecraft@1.20.1/net.minecraft.client.gui.screens.LoadingOverlay.md41c8fd$accessories$lambda$addEventHook$0$0(LoadingOverlay.java:523)
+Stacktrace:
+	at net.minecraftforge.logging.CrashReportExtender.lambda$dumpModLoadingCrashReport$7(CrashReportExtender.java:63) ~[forge-1.20.1-47.4.20-universal.jar%23801!/:?] {re:mixin,re:classloading}
+-- MOD whatareyouvotingfor --
+Details:
+	Mod File: /data/user/0/com.phonelauncher.c3/files/game/instances/56981000-2749-4da6-b04e-5aa0045eabc0/mods/whatareyouvotingfor2023-1.20.1-1.2.5.jar
+	Failure message: What Are You Voting For? 2023 (whatareyouvotingfor) is missing a feature it requires to run
+		It requires openGLVersion 3.2 or above but 3.0 is available
+	Mod Version: 1.2.5
+	Mod Issue URL: https://change.me.to.your.issue.tracker.example.invalid/
+	Exception message: MISSING EXCEPTION MESSAGE
+Stacktrace:
+	at net.minecraftforge.logging.CrashReportExtender.lambda$dumpModLoadingCrashReport$7(CrashReportExtender.java:63) ~[forge-1.20.1-47.4.20-universal.jar%23801!/:?] {re:mixin,re:classloading}
+	at java.lang.Iterable.forEach(Iterable.java:75) ~[?:?] {re:mixin}
+	at net.minecraftforge.logging.CrashReportExtender.dumpModLoadingCrashReport(CrashReportExtender.java:61) ~[forge-1.20.1-47.4.20-universal.jar%23801!/:?] {re:mixin,re:classloading}

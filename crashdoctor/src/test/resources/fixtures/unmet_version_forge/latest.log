@@ -1,0 +1,6 @@
+# source: https://github.com/AlexModGuy/AlexsCaves/issues/1097 [the ModSorter line with a version that is present but too old, as ModSorter words it]
+you're missing citadel:
+`[18:57:38] [main/ERROR] [ne.mi.fm.lo.ModSorter/LOADING]: Missing or unsupported mandatory dependencies:
+Mod ID: 'citadel', Requested by: 'alexscaves', Expected range: '[2.6.0,)', Actual version: '2.5.3'`
+
+please close, as this is not an issue with the mod itself

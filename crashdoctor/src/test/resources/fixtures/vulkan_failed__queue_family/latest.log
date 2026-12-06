@@ -1,0 +1,16 @@
+# source: https://github.com/xCollateral/VulkanMod/issues/435
+[11:00:05] [Render thread/INFO]: [STDERR]: java.lang.RuntimeException: Failed to find queue family with transfer support
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.vulkanmod.vulkan.queue.Queue.findQueueFamilies(Queue.java:153)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.vulkanmod.vulkan.device.DeviceManager.isDeviceSuitable(DeviceManager.java:256)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.vulkanmod.vulkan.device.DeviceManager.getSuitableDevices(DeviceManager.java:91)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.vulkanmod.vulkan.device.DeviceManager.pickPhysicalDevice(DeviceManager.java:100)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.vulkanmod.vulkan.device.DeviceManager.init(DeviceManager.java:48)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.vulkanmod.vulkan.Vulkan.initVulkan(Vulkan.java:146)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.vulkanmod.vulkan.VRenderSystem.initRenderer(VRenderSystem.java:64)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at com.mojang.blaze3d.systems.RenderSystem.initRenderer(RenderSystem.java:1537)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.minecraft.class_310.<init>(class_310.java:534)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.minecraft.client.main.Main.main(Main.java:223)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:470)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[11:00:05] [Render thread/INFO]: [STDERR]: 	at org.prismlauncher.launcher.impl.StandardLauncher.launch(StandardLauncher.java:100)

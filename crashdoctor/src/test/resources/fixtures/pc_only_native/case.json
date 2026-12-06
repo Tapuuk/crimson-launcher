@@ -1,0 +1,21 @@
+{
+  "signatureId": "pc_only_native",
+  "mods": [
+    {
+      "fileName": "fabric-api-0.115.0+1.21.1.jar",
+      "modId": "fabric-api",
+      "packages": ["net.fabricmc.fabric.api.event"]
+    },
+    {
+      "fileName": "physics-mod-pro-v3.0.20-fabric-1.21.1.jar",
+      "modId": "physicsmod",
+      "packages": ["net.diebuddies.physics", "de.fabmax.physxjni", "physx"]
+    }
+  ],
+  "suspect": "physics-mod-pro-v3.0.20-fabric-1.21.1.jar",
+  "firstFix": {
+    "type": "disable_mods",
+    "fileNames": ["physics-mod-pro-v3.0.20-fabric-1.21.1.jar"]
+  },
+  "culprits": ["physics-mod-pro-v3.0.20-fabric-1.21.1.jar"]
+}

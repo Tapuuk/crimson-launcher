@@ -1,0 +1,14 @@
+# source: https://modrinth.com/modpack/fabulously-optimized/version/kKonWfiD [run on an emulator: Fabric Loader 0.13.3, Java 17, hydrogen 0.2 beside Sodium Extra]
+[23:26:35] [main/ERROR]: Incompatible mod set!
+net.fabricmc.loader.impl.FormattedException: Mod resolution encountered an incompatible mod set!
+A potential solution has been determined:
+	 - Install architectury, version 1.5.112 or later.
+	 - Replace 'OpenJDK 64-Bit Server VM' (java) 17 with any version between 8 (inclusive) and 16 (exclusive).
+Unmet dependency listing:
+	 - Mod 'Hydrogen' (hydrogen) 0.2 requires any version before 16 of 'OpenJDK 64-Bit Server VM' (java), but only the wrong version is present: 17!
+	 - Mod ''Slight' GUI Modifications' (slight-gui-modifications) 1.7.1 requires version 1.5.112 or later of architectury, which is missing!
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:190) ~[fabric-loader-0.13.3.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142) ~[fabric-loader-0.13.3.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:71) [fabric-loader-0.13.3.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.13.3.jar:?]
+	at com.phonelauncher.boot.Boot.main(Boot.java:45) [plboot.jar:?]

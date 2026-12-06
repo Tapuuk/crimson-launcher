@@ -1,0 +1,17 @@
+{
+  "signatureId": "wrong_minecraft_version",
+  "mods": [
+    {
+      "fileName": "wi-zoom-1.7-MC1.21.11.jar",
+      "modId": "wi_zoom",
+      "projectId": "wi-zoom"
+    }
+  ],
+  "suspect": "wi-zoom-1.7-MC1.21.11.jar",
+  "firstFix": {
+    "type": "update_mod",
+    "fileName": "wi-zoom-1.7-MC1.21.11.jar",
+    "projectId": "wi-zoom"
+  },
+  "culprits": ["wi-zoom-1.7-MC1.21.11.jar"]
+}

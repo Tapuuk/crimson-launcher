@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">Доступно обновление</string>
+    <string name="update_version">Версия %1$s</string>
+    <string name="update_action">Обновить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_allow">Разрешить</string>
+    <string name="update_allow_body">Разрешите установку из этого приложения</string>
+    <string name="update_downloading">Загрузка %1$d%%</string>
+    <string name="update_downloading_unknown">Загрузка…</string>
+    <string name="update_installing">Установка…</string>
+    <string name="update_failed">Ошибка обновления</string>
+    <string name="update_error_offline">Ошибка загрузки</string>
+    <string name="update_error_game">Сначала закройте игру</string>
+    <string name="update_error_digest">Загруженный файл повреждён</string>
+    <string name="update_error_signer">Подписано другим ключом</string>
+    <string name="update_error_install">Android не установил обновление</string>
+    <string name="update_why_signer">Android устанавливает обновление, только если оно подписано тем же ключом, что и установленное приложение. Эта версия подписана другим ключом, поэтому не установлена.</string>
+    <string name="update_why_digest">Загруженный файл не совпал с контрольной суммой релиза, поэтому удалён.</string>
+    <string name="update_check">Проверить обновления</string>
+    <string name="update_checking">Проверка…</string>
+    <string name="update_up_to_date">Последняя версия · %1$s</string>
+    <string name="update_check_failed">Не удалось проверить</string>
+</resources>

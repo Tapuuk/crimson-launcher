@@ -1,0 +1,10 @@
+{
+  "signatureId": "low_memory_killer",
+  "exitReason": "KILLED_BY_SYSTEM",
+  "signal": 9,
+  "firstFix": {
+    "type": "advice",
+    "code": "close_other_apps",
+    "fallbackText": "Close other apps before you play."
+  }
+}

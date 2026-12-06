@@ -1,0 +1,16 @@
+{
+  "signatureId": "missing_dependency_forge",
+  "loader": "FORGE",
+  "mods": [
+    {
+      "fileName": "alexscaves-2.0.2.jar",
+      "modId": "alexscaves"
+    }
+  ],
+  "suspect": "alexscaves-2.0.2.jar",
+  "firstFix": {
+    "type": "install_mod",
+    "projectId": "citadel",
+    "name": "citadel"
+  }
+}

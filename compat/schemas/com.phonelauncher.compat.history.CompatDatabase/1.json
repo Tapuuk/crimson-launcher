@@ -1,0 +1,102 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "982594721c4012828c85c442ce9a56b2",
+    "entities": [
+      {
+        "tableName": "mod_outcome",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `schemaVersion` INTEGER NOT NULL, `deviceKey` TEXT NOT NULL, `modKey` TEXT NOT NULL, `modVersion` TEXT, `minecraftVersion` TEXT NOT NULL, `loader` TEXT NOT NULL, `renderer` TEXT NOT NULL, `graphicsApi` TEXT NOT NULL, `result` TEXT NOT NULL, `atEpochMs` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "schemaVersion",
+            "columnName": "schemaVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceKey",
+            "columnName": "deviceKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modKey",
+            "columnName": "modKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modVersion",
+            "columnName": "modVersion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "minecraftVersion",
+            "columnName": "minecraftVersion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "loader",
+            "columnName": "loader",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "renderer",
+            "columnName": "renderer",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "graphicsApi",
+            "columnName": "graphicsApi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "result",
+            "columnName": "result",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "atEpochMs",
+            "columnName": "atEpochMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mod_outcome_deviceKey_modKey",
+            "unique": false,
+            "columnNames": [
+              "deviceKey",
+              "modKey"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mod_outcome_deviceKey_modKey` ON `${TABLE_NAME}` (`deviceKey`, `modKey`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '982594721c4012828c85c442ce9a56b2')"
+    ]
+  }
+}

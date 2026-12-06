@@ -1,0 +1,29 @@
+# source: https://github.com/AngelAuraMC/Amethyst-iOS/issues/336 [https://github.com/AngelAuraMC/Amethyst-iOS/issues/336#issuecomment-5853363148]
+[JavaLauncher] JAVA_HOME has been set to /private/var/containers/Bundle/Application/REDACTED/App.app/java_runtimes/java-8-openjdk
+[JavaLauncher] Max RAM allocation is set to 1914 MB
+[JavaLauncher] Reading custom JVM flags
+[Init] Found JLI lib
+[Init] Calling JLI_Launch
+[JIT26] Requesting 128 MB for JIT mapping
+[JIT26] Got JIT mapping 0x131cd8000 from debugger
+[JIT26] mapping at RW=0x139cd8000, RX=0x131cd8000
+PatchJNAAgent: premain called
+Arc Capes DNS Injector
+Parts of Alibaba's DCM library were used, please read https://github.com/alibaba/java-dns-cache-manipulator/blob/main/README.md for more info
+Added DNS cache entry: s.optifine.net/23.95.137.176
+Launching Minecraft 1.13
+Args init finished. Now starting game
+2026-09-27 10:24:55,779 main ERROR appender Console has no parameter that matches element Policies
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (malloc) failed to allocate 134217776 bytes for Chunk::new
+# An error report file with more information is saved as:
+# /private/var/mobile/Containers/Data/Application/REDACTED/Documents/instances/default/hs_err_pid6722.log
+#
+# Compiler replay data is saved as:
+# /private/var/mobile/Containers/Data/Application/REDACTED/Documents/instances/default/replay_pid6722.log
+exit(1) called
+[10:24:56] [Client thread/INFO]: LWJGL Version: 3.3.3-snapshot
+[thread 130563 also had an error]
+2026-09-27 10:25:04.261 AngelAuraAmethyst[6722:1090748] Successfully load keyboard extensions
+

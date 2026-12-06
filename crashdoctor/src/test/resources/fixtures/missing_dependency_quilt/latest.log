@@ -1,0 +1,25 @@
+# source: https://github.com/DrMango14/Create-Design-n-Decor/issues/24
+---- Quilt Loader: Failed to load ----
+Date/Time: 2024/05/10 23:35:20.3876
+Quilt Loader Version: 0.25.0
+
+-- Error 1 --
+
+Create: Design n' Decor requires version [0.92.1+1.20.1, ?) of fabric-api, which is missing!
+
+- <mods>/design_decor-0.4_fabric+1.20.1.jar
+
+
+-- Plugin State --
+
+Cycle number = 1
+Cycle Step = SOLVE
+
+Loaded Plugins (2):
+ - 'quilt_loader' (Builtin)
+ - 'quilted_fabric_loader' (Builtin)
+
+
+
+
+---- end of report ----

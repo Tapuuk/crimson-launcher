@@ -1,0 +1,17 @@
+{
+  "signatureId": "missing_dependency_forge_legacy",
+  "loader": "FORGE",
+  "mods": [
+    {
+      "fileName": "JourneyMapStages-1.12.2-2.0.9.jar",
+      "modId": "jmapstages"
+    }
+  ],
+  "suspect": "JourneyMapStages-1.12.2-2.0.9.jar",
+  "firstFix": {
+    "type": "install_mod",
+    "projectId": "journeymap",
+    "name": "journeymap"
+  },
+  "duringLoading": true
+}

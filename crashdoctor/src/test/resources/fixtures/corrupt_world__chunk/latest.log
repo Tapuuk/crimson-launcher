@@ -1,0 +1,43 @@
+# source: https://github.com/PaperMC/Paper/issues/1541 [https://github.com/PaperMC/Paper/issues/1541#issuecomment-427609311]
+[07:22:56] [PaperChunkLoader-3/ERROR]: Couldn't load chunk (world:446,-320)
+java.lang.ArrayIndexOutOfBoundsException: -190979
+	at java.util.ArrayList.elementData(ArrayList.java:418) ~[?:1.8.0_144]
+	at java.util.ArrayList.set(ArrayList.java:446) ~[?:1.8.0_144]
+	at net.minecraft.server.v1_13_R2.RegionFile.<init>(RegionFile.java:92) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.RegionFileCache.a(RegionFileCache.java:35) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.RegionFileCache.read(RegionFileCache.java:110) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.ChunkRegionLoader.a(ChunkRegionLoader.java:165) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.ChunkRegionLoader.a(ChunkRegionLoader.java:117) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.ChunkRegionLoader.loadChunk(ChunkRegionLoader.java:236) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.PaperAsyncChunkProvider$PendingChunk.loadChunk(PaperAsyncChunkProvider.java:291) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.PaperAsyncChunkProvider$PendingChunk.run(PaperAsyncChunkProvider.java:448) ~[patched_1.13.1.jar:git-Paper-335]
+	at com.destroystokyo.paper.util.PriorityQueuedExecutor.lambda$createPendingTask$1(PriorityQueuedExecutor.java:111) ~[patched_1.13.1.jar:git-Paper-335]
+	at com.destroystokyo.paper.util.PriorityQueuedExecutor$PendingTask.run(PriorityQueuedExecutor.java:219) ~[patched_1.13.1.jar:git-Paper-335]
+	at com.destroystokyo.paper.util.PriorityQueuedExecutor.processQueues(PriorityQueuedExecutor.java:166) ~[patched_1.13.1.jar:git-Paper-335]
+	at java.lang.Thread.run(Thread.java:748) [?:1.8.0_144]
+[07:22:56] [PaperChunkLoader-1/ERROR]: Couldn't load chunk (world:447,-320)
+java.lang.ArrayIndexOutOfBoundsException: -190979
+	at java.util.ArrayList.elementData(ArrayList.java:418) ~[?:1.8.0_144]
+	at java.util.ArrayList.set(ArrayList.java:446) ~[?:1.8.0_144]
+	at net.minecraft.server.v1_13_R2.RegionFile.<init>(RegionFile.java:92) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.RegionFileCache.a(RegionFileCache.java:35) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.RegionFileCache.read(RegionFileCache.java:110) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.ChunkRegionLoader.a(ChunkRegionLoader.java:165) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.ChunkRegionLoader.a(ChunkRegionLoader.java:117) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.ChunkRegionLoader.loadChunk(ChunkRegionLoader.java:236) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.PaperAsyncChunkProvider$PendingChunk.loadChunk(PaperAsyncChunkProvider.java:291) ~[patched_1.13.1.jar:git-Paper-335]
+	at net.minecraft.server.v1_13_R2.PaperAsyncChunkProvider$PendingChunk.run(PaperAsyncChunkProvider.java:448) ~[patched_1.13.1.jar:git-Paper-335]
+	at com.destroystokyo.paper.util.PriorityQueuedExecutor.lambda$createPendingTask$1(PriorityQueuedExecutor.java:111) ~[patched_1.13.1.jar:git-Paper-335]
+	at com.destroystokyo.paper.util.PriorityQueuedExecutor$PendingTask.run(PriorityQueuedExecutor.java:219) ~[patched_1.13.1.jar:git-Paper-335]
+	at com.destroystokyo.paper.util.PriorityQueuedExecutor.processQueues(PriorityQueuedExecutor.java:166) ~[patched_1.13.1.jar:git-Paper-335]
+	at java.lang.Thread.run(Thread.java:748) [?:1.8.0_144]
+[07:22:56] [PaperChunkLoader-6/ERROR]: Couldn't load chunk (world:445,-320)
+java.lang.ArrayIndexOutOfBoundsException: null
+[07:22:56] [PaperChunkLoader-1/ERROR]: Couldn't load chunk (world:444,-320)
+java.lang.ArrayIndexOutOfBoundsException: null
+[07:22:56] [PaperChunkLoader-6/ERROR]: Couldn't load chunk (world:443,-320)
+java.lang.ArrayIndexOutOfBoundsException: null
+[07:22:57] [PaperChunkLoader-8/ERROR]: Couldn't load chunk (world:442,-320)
+java.lang.ArrayIndexOutOfBoundsException: null
+[07:22:57] [PaperChunkLoader-1/ERROR]: Couldn't load chunk (world:441,-320)
+java.lang.ArrayIndexOutOfBoundsException: null

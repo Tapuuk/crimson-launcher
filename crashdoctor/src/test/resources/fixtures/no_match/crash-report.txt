@@ -1,0 +1,37 @@
+# source: https://github.com/CaffeineMC/sodium/issues/3759 [https://github.com/user-attachments/files/29267889/crash-2026-06-23_13.31.59-client.txt]
+---- Minecraft Crash Report ----
+// Don't do that.
+
+Time: 2026-06-23 13:31:59
+Description: Render Frame
+
+java.lang.RuntimeException: Exception thrown while executing job
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.compile.executor.ChunkJobResult.unwrap(ChunkJobResult.java:38)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionManager.collectChunkBuildResults(RenderSectionManager.java:688)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionManager.processChunkBuilds(RenderSectionManager.java:486)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer.setupTerrain(SodiumWorldRenderer.java:259)
+	at Genesis//net.minecraft.client.renderer.extract.LevelExtractor.handler$fli000$sodium$cullTerrain(LevelExtractor.java:5724)
+	at Genesis//net.minecraft.client.renderer.extract.LevelExtractor.extract(LevelExtractor.java:144)
+	at Genesis//net.minecraft.client.renderer.GameRenderer.extract(GameRenderer.java:398)
+	at Genesis//net.minecraft.client.Minecraft.renderFrame(Minecraft.java:1366)
+	at Genesis//net.minecraft.client.Minecraft.runTick(Minecraft.java:1269)
+	at Genesis//net.minecraft.client.Minecraft.run(Minecraft.java:959)
+	at Genesis//net.minecraft.client.main.Main.main(Main.java:292)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+	at com.moonsworth.lunar.genesis.ClientGameBootstrap.apply(Unknown Source)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+	at com.moonsworth.lunar.genesis.OIRIIRHRRCICIOCOHCCOORIOORHRRH.OIRIIRHRRCICIOCOHCCOORIOORHRRH(Unknown Source)
+	at com.moonsworth.lunar.genesis.Genesis.run(Unknown Source)
+	at com.moonsworth.lunar.genesis.Genesis.main(Unknown Source)
+Caused by: java.lang.NullPointerException: Cannot read the array length because "allQuads" is null
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.data.TopoGraphSorting.topoGraphSort(TopoGraphSorting.java:271)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.data.DynamicTopoData$DynamicTopoSorter.writeSort(DynamicTopoData.java:196)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.data.DynamicSorter.writeIndexBuffer(DynamicSorter.java:17)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.compile.tasks.ChunkBuilderSortingTask.execute(ChunkBuilderSortingTask.java:31)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.compile.tasks.ChunkBuilderSortingTask.execute(ChunkBuilderSortingTask.java:14)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.compile.executor.ChunkJobTyped.execute(ChunkJobTyped.java:47)
+	at Genesis//net.caffeinemc.mods.sodium.client.render.chunk.compile.executor.ChunkBuilder$WorkerRunnable.run(ChunkBuilder.java:192)
+	at java.base/java.lang.Thread.run(Unknown Source)
+

@@ -1,0 +1,49 @@
+# source: https://github.com/Globox1997/SpoiledZ/issues/14 [https://github.com/Globox1997/SpoiledZ/files/14000911/spoiled.txt]
+---- Minecraft Crash Report ----
+// Uh... Did I do that?
+
+Time: 2024-01-21 11:35:05
+Description: Initializing game
+
+java.lang.RuntimeException: Could not execute entrypoint stage 'client' due to errors, provided by 'moonlight'!
+	at LAUNCHER//net.fabricmc.loader.impl.FabricLoaderImpl.lambda$invokeEntrypoints$2(FabricLoaderImpl.java:388)
+	at LAUNCHER//net.fabricmc.loader.impl.util.ExceptionUtil.gatherExceptions(ExceptionUtil.java:33)
+	at LAUNCHER//net.fabricmc.loader.impl.FabricLoaderImpl.invokeEntrypoints(FabricLoaderImpl.java:386)
+	at LAUNCHER//net.fabricmc.loader.impl.game.minecraft.Hooks.startClient(Hooks.java:53)
+	at fudge.notenoughcrashes.fabric.mixinhandlers.ModLoaders.fabricEntrypoints(ModLoaders.java:9)
+	at net.minecraft.class_310.redirect$kng000$notenoughcrashes$catchFabricInit(class_310.java:43532)
+	at net.minecraft.class_310.<init>(class_310.java:458)
+	at net.minecraft.client.main.Main.main(Main.java:211)
+	at LAUNCHER//net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:470)
+	at LAUNCHER//net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74)
+	at LAUNCHER//net.fabricmc.loader.launch.knot.KnotClient.main(KnotClient.java:28)
+	at java.base/java.lang.invoke.MethodHandle.invokeWithArguments(MethodHandle.java:732)
+	at pro.gravit.utils.launch.ModuleLaunch.launch(Unknown Source)
+	at pro.gravit.launcher.client.ClientLauncherEntryPoint.launch(Unknown Source)
+	at pro.gravit.launcher.client.ClientLauncherEntryPoint.realMain(Unknown Source)
+	at pro.gravit.launcher.client.ClientLauncherEntryPoint.main(Unknown Source)
+Caused by: java.lang.RuntimeException: Failed to initialize registry objects for namespace [supplementaries]
+	at net.mehvahdjukaar.moonlight.api.platform.fabric.RegHelperImpl.lateRegisterEntries(RegHelperImpl.java:84)
+	at net.mehvahdjukaar.moonlight.fabric.MoonlightFabric.commonSetup(MoonlightFabric.java:61)
+	at net.mehvahdjukaar.moonlight.fabric.MoonlightFabricClient.onInitializeClient(MoonlightFabricClient.java:13)
+	at LAUNCHER//net.fabricmc.loader.impl.FabricLoaderImpl.invokeEntrypoints(FabricLoaderImpl.java:384)
+	... 13 more
+Caused by: java.lang.IllegalArgumentException: Cannot set property class_2746{name=spoiled, clazz=class java.lang.Boolean, values=[true, false]} as it does not exist in Block{minecraft:air}
+	at net.minecraft.class_2688.method_11657(class_2688.java:122)
+	at net.minecraft.class_2272.handler$nhn000$spoiledz$initMixin(class_2272.java:2530)
+	at net.minecraft.class_2272.<init>(class_2272.java:50)
+	at net.mehvahdjukaar.supplementaries.common.block.blocks.DirectionalCakeBlock.<init>(DirectionalCakeBlock.java:75)
+	at net.mehvahdjukaar.supplementaries.reg.ModRegistry.lambda$static$142(ModRegistry.java:706)
+	at net.mehvahdjukaar.moonlight.api.platform.fabric.RegistryQueue$EntryWrapper.initialize(RegistryQueue.java:89)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at net.mehvahdjukaar.moonlight.api.platform.fabric.RegistryQueue.initializeEntries(RegistryQueue.java:47)
+	at net.mehvahdjukaar.moonlight.api.platform.fabric.RegHelperImpl.lateRegisterEntries(RegHelperImpl.java:82)
+	... 16 more
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Render thread
+Stacktrace:

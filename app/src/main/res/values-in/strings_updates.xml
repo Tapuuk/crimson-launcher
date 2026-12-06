@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">Pembaruan tersedia</string>
+    <string name="update_version">Versi %1$s</string>
+    <string name="update_action">Perbarui</string>
+    <string name="update_later">Nanti</string>
+    <string name="update_allow">Izinkan</string>
+    <string name="update_allow_body">Izinkan pemasangan dari aplikasi ini</string>
+    <string name="update_downloading">Mengunduh %1$d%%</string>
+    <string name="update_downloading_unknown">Mengunduh…</string>
+    <string name="update_installing">Memasang…</string>
+    <string name="update_failed">Pembaruan gagal</string>
+    <string name="update_error_offline">Unduhan gagal</string>
+    <string name="update_error_game">Tutup permainan dulu</string>
+    <string name="update_error_digest">Unduhan rusak</string>
+    <string name="update_error_signer">Ditandatangani dengan kunci lain</string>
+    <string name="update_error_install">Android tidak memasangnya</string>
+    <string name="update_why_signer">Android hanya memasang pembaruan yang ditandatangani dengan kunci yang sama dengan aplikasi terpasang. Build ini ditandatangani dengan kunci lain, jadi tidak dipasang.</string>
+    <string name="update_why_digest">File yang diunduh tidak cocok dengan checksum di rilis, jadi dihapus.</string>
+    <string name="update_check">Periksa pembaruan</string>
+    <string name="update_checking">Memeriksa…</string>
+    <string name="update_up_to_date">Sudah terbaru · %1$s</string>
+    <string name="update_check_failed">Gagal memeriksa</string>
+</resources>

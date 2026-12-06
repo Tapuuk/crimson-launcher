@@ -1,0 +1,5 @@
+# source: https://github.com/GTNewHorizons/lwjgl3ify/releases/tag/3.1.0 (its version JSON, recorded on emulator-5554 running Minecraft 1.7.10 Forge 10.13.4.1614 with the Java version set to 8)
+OpenJDK 64-Bit Server VM warning: No monotonic clock was available - timed services may be adversely affected if the time-of-day clock changes
+Unrecognized option: --enable-native-access
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.

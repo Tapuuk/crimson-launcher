@@ -1,0 +1,21 @@
+{
+  "signatureId": "duplicate_mod",
+  "mods": [
+    {
+      "fileName": "kotlin-example-1.0.0.jar",
+      "modId": "fabric-example-mod-kotlin"
+    },
+    {
+      "fileName": "kotlin-example-1.0.1.jar",
+      "modId": "fabric-example-mod-kotlin"
+    }
+  ],
+  "suspect": "kotlin-example-1.0.0.jar",
+  "firstFix": {
+    "type": "disable_mods",
+    "fileNames": [
+      "kotlin-example-1.0.0.jar"
+    ]
+  },
+  "culprits": ["kotlin-example-1.0.0.jar"]
+}

@@ -1,0 +1,7 @@
+# source: https://github.com/MinecraftForge/FML/blob/master/src/main/java/net/minecraftforge/fml/common/MissingModsException.java
+[22:21:36] [Client thread/ERROR]: Unable to parse dependency for mod 'animalium' with dependency string 'after:BiomesOPlenty'. The modId 'BiomesOPlenty' must be all lowercase.
+[22:21:42] [Client thread/FATAL]: net.minecraftforge.fml.common.MissingModsException: Mod jmapstages (JMap Staged) requires [journeymap@[1.12.2-5.5.4,1.12.2-5.5.4]]
+[22:21:42] [Client thread/ERROR]: An exception was thrown, the game will display an error screen and halt.
+net.minecraftforge.fml.common.MissingModsException: Mod jmapstages (JMap Staged) requires [journeymap@[1.12.2-5.5.4,1.12.2-5.5.4]]
+	at net.minecraftforge.fml.common.Loader.sortModList(Loader.java:264) ~[Loader.class:?]
+	at net.minecraftforge.fml.common.Loader.loadMods(Loader.java:570) ~[Loader.class:?]

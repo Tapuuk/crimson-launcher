@@ -1,0 +1,14 @@
+{
+  "signatureId": "gl_context_failed",
+  "renderer": "mobileglues",
+  "mods": [
+    {
+      "fileName": "iris-fabric-1.8.8+mc1.21.1.jar",
+      "modId": "iris"
+    }
+  ],
+  "firstFix": {
+    "type": "switch_renderer",
+    "to": "gl4es"
+  }
+}

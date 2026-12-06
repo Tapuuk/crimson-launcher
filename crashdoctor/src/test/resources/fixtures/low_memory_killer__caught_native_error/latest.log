@@ -1,0 +1,59 @@
+# source: https://github.com/PojavLauncherTeam/PojavLauncher/issues/6607 [the UnsatisfiedLinkError trace from the pc_only_native fixture, here caught by the mod and logged at ERROR, then more loading until Android killed the process; lines after it written for this case]
+[22:44:10] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.10
+[22:44:12] [main/INFO]: Loading 48 mods:
+[22:44:16] [Render thread/ERROR]: [PhysicsMod] Native PhysX libraries failed to load, physics are off
+java.lang.UnsatisfiedLinkError: /data/data/net.kdt.pojavlaunch.debug/cache/de.fabmax.physx-jni/2.3.2/libPhysXJniBindings_64.so: dlopen failed: "/data/data/net.kdt.pojavlaunch.debug/cache/de.fabmax.physx-jni/2.3.2/libPhysXJniBindings_64.so" is for EM_X86_64 (62) instead of EM_AARCH64 (183) (Possible cause: can't load AMD 64 .so on a AARCH64 platform)
+	at java.base/jdk.internal.loader.NativeLibraries.load(Native Method)
+	at java.base/jdk.internal.loader.NativeLibraries$NativeLibraryImpl.open(NativeLibraries.java:331)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:197)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2418)
+	at java.base/java.lang.Runtime.load0(Runtime.java:852)
+	at java.base/java.lang.System.load(System.java:2021)
+	at knot//de.fabmax.physxjni.NativeLib.load(NativeLib.java:49)
+	at knot//de.fabmax.physxjni.Loader.load(Loader.java:35)
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part0.png
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part1.png
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part2.png
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part3.png
+[22:44:18] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part4.png
+[22:44:18] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part5.png
+[22:44:18] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part6.png
+[22:44:18] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part7.png
+[22:44:19] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part8.png
+[22:44:19] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part9.png
+[22:44:19] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part10.png
+[22:44:19] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part11.png
+[22:44:20] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part12.png
+[22:44:20] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part13.png
+[22:44:20] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part14.png
+[22:44:20] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part15.png
+[22:44:21] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part16.png
+[22:44:21] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part17.png
+[22:44:21] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part18.png
+[22:44:21] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part19.png
+[22:44:22] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part20.png
+[22:44:22] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part21.png
+[22:44:22] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part22.png
+[22:44:22] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part23.png
+[22:44:23] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part24.png
+[22:44:23] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part25.png
+[22:44:23] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part26.png
+[22:44:23] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part27.png
+[22:44:24] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part28.png
+[22:44:24] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part29.png
+[22:44:24] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part30.png
+[22:44:24] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part31.png
+[22:44:25] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part32.png
+[22:44:25] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part33.png
+[22:44:25] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part34.png
+[22:44:25] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part35.png
+[22:44:26] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part36.png
+[22:44:26] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part37.png
+[22:44:26] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part38.png
+[22:44:26] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part39.png
+[22:44:27] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part40.png
+[22:44:27] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part41.png
+[22:44:27] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part42.png
+[22:44:27] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part43.png
+[22:44:28] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/part44.png

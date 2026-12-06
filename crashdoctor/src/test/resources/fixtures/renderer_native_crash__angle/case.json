@@ -1,0 +1,10 @@
+{
+  "signatureId": "renderer_native_crash",
+  "renderer": "angle",
+  "exitReason": "NATIVE_CRASH",
+  "signal": 6,
+  "firstFix": {
+    "type": "switch_renderer",
+    "to": "mobileglues"
+  }
+}

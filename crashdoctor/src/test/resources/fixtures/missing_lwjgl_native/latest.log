@@ -1,0 +1,23 @@
+# source: https://github.com/FCL-Team/FoldCraftLauncher/issues/1670 [https://mclo.gs/MVFsX0g]
+DLOPEN: loading /data/app/~~Y4BfZ8PxrtTUIpW0eLLLDw==/com.tungsten.fcl-m-Yv5_D8G388hBDaAI9d5w==/lib/arm64/libopenal.so
+[10:15:02] [Render thread/INFO]: [STDOUT]: [MioLibPatcher/INFO]: Patch target class: org/lwjgl/system/Library
+[LWJGL] Failed to load a library. Possible solutions:
+	a) Add the directory that contains the shared library to -Djava.library.path or -Dorg.lwjgl.librarypath.
+	b) Add the JAR that contains the shared library to the classpath.
+[LWJGL] Enable debug mode with -Dorg.lwjgl.util.Debug=true for better diagnostics.
+[LWJGL] Enable the SharedLibraryLoader debug mode with -Dorg.lwjgl.util.DebugLoader=true for better diagnostics.
+[10:15:03] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[10:15:04] [Render thread/ERROR]: Failed to verify authentication
+java.lang.UnsatisfiedLinkError: Failed to dynamically load library: /system/lib64/libopenal.so(error = dlopen failed: library "/system/lib64/libopenal.so" needed or dlopened by "/data/app/~~Y4BfZ8PxrtTUIpW0eLLLDw==/com.tungsten.fcl-m-Yv5_D8G388hBDaAI9d5w==/lib/arm64/libpojavexec.so" is not accessible for the namespace "clns-7")
+	at org.lwjgl.system.linux.LinuxLibrary.loadLibrary(LinuxLibrary.java:34)
+	at org.lwjgl.system.linux.LinuxLibrary.<init>(LinuxLibrary.java:21)
+	at org.lwjgl.system.APIUtil.apiCreateLibrary(APIUtil.java:128)
+	at org.lwjgl.system.Library.loadNative(Library.java:382)
+	at org.lwjgl.system.Library.loadNative(Library.java:330)
+	at org.lwjgl.system.Library.loadNative(Library.java:239)
+	at org.lwjgl.openal.ALC.create(ALC.java:117)
+	at org.lwjgl.openal.ALC.create(ALC.java:74)
+	at org.lwjgl.openal.ALC.<clinit>(ALC.java:52)
+	at org.lwjgl.openal.ALC10.nalcIsExtensionPresent(ALC10.java:284)
+	at org.lwjgl.openal.ALC10.alcIsExtensionPresent(ALC10.java:320)
+	at egf.a(SourceFile:239)

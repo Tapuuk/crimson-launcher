@@ -1,0 +1,12 @@
+{
+  "signatureId": "incompatible_mods_fabric",
+  "minecraft": "1.20.1",
+  "mods": [
+    { "fileName": "somecontent-1.2.jar", "modId": "somecontent", "name": "Some Content Mod" },
+    { "fileName": "lithium-fabric-mc1.20.1-0.11.2.jar", "modId": "lithium", "name": "Lithium" }
+  ],
+  "suspect": "lithium-fabric-mc1.20.1-0.11.2.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["lithium-fabric-mc1.20.1-0.11.2.jar"] },
+  "culprits": ["lithium-fabric-mc1.20.1-0.11.2.jar"],
+  "title": "A mod can't be used together with lithium"
+}

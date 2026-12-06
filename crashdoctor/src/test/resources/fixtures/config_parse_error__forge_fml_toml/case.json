@@ -1,0 +1,15 @@
+{
+  "signatureId": "config_parse_error",
+  "loader": "FORGE",
+  "minecraft": "1.19.2",
+  "java": 17,
+  "suspect": "config/fml.toml",
+  "suspectKind": "CONFIG_FILE",
+  "firstFix": {
+    "type": "reset_config",
+    "path": "config/fml.toml"
+  },
+  "culprits": [
+    "config/fml.toml"
+  ]
+}

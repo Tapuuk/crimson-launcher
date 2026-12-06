@@ -1,0 +1,34 @@
+{
+  "signatureId": "mixin_apply_failure",
+  "loader": "NEOFORGE",
+  "mods": [
+    {
+      "fileName": "sodium-neoforge-0.6.13+mc1.21.1.jar",
+      "modId": "sodium",
+      "mixinConfigs": [
+        "sodium.mixins.json"
+      ],
+      "packages": [
+        "net.caffeinemc.mods.sodium.client.gui.widgets"
+      ]
+    },
+    {
+      "fileName": "sodiumoptionsapi-neoforge-1.0.10.jar",
+      "modId": "sodiumoptionsapi",
+      "mixinConfigs": [
+        "mixins.sodiumoptionsapi.json"
+      ],
+      "packages": [
+        "toni.sodiumoptionsapi"
+      ]
+    }
+  ],
+  "suspect": "sodiumoptionsapi-neoforge-1.0.10.jar",
+  "firstFix": {
+    "type": "disable_mods",
+    "fileNames": [
+      "sodiumoptionsapi-neoforge-1.0.10.jar"
+    ]
+  },
+  "culprits": ["sodiumoptionsapi-neoforge-1.0.10.jar"]
+}

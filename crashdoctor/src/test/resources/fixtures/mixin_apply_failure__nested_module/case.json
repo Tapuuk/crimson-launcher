@@ -1,0 +1,13 @@
+{
+  "signatureId": "mixin_apply_failure",
+  "minecraft": "1.16.5",
+  "java": 17,
+  "mods": [
+    { "fileName": "cloth-config-4.14.54-fabric.jar", "modId": "cloth-config2", "nested": ["cloth-basic-math", "cloth-client-events-v0"] },
+    { "fileName": "lithium-fabric-mc1.16.5-0.6.6.jar", "modId": "lithium" }
+  ],
+  "suspect": "cloth-config-4.14.54-fabric.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["cloth-config-4.14.54-fabric.jar"] },
+  "culprits": ["cloth-config-4.14.54-fabric.jar"],
+  "duringLoading": true
+}

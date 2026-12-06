@@ -1,0 +1,29 @@
+# source: https://github.com/PojavLauncherTeam/PojavLauncher/issues/6607 [the UnsatisfiedLinkError trace from the pc_only_native fixture, here caught by the mod and logged at ERROR, followed by an unrelated vanilla crash written for this case]
+[22:44:10] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.10
+[22:44:12] [main/INFO]: Loading 48 mods:
+[22:44:16] [Render thread/ERROR]: [PhysicsMod] Native PhysX libraries failed to load, physics are off
+java.lang.UnsatisfiedLinkError: /data/data/net.kdt.pojavlaunch.debug/cache/de.fabmax.physx-jni/2.3.2/libPhysXJniBindings_64.so: dlopen failed: "/data/data/net.kdt.pojavlaunch.debug/cache/de.fabmax.physx-jni/2.3.2/libPhysXJniBindings_64.so" is for EM_X86_64 (62) instead of EM_AARCH64 (183) (Possible cause: can't load AMD 64 .so on a AARCH64 platform)
+	at java.base/jdk.internal.loader.NativeLibraries.load(Native Method)
+	at java.base/jdk.internal.loader.NativeLibraries$NativeLibraryImpl.open(NativeLibraries.java:331)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:197)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:139)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2418)
+	at java.base/java.lang.Runtime.load0(Runtime.java:852)
+	at java.base/java.lang.System.load(System.java:2021)
+	at knot//de.fabmax.physxjni.NativeLib.load(NativeLib.java:49)
+	at knot//de.fabmax.physxjni.Loader.load(Loader.java:35)
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/blocks0.png
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/blocks1.png
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/blocks2.png
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/blocks3.png
+[22:44:17] [Render thread/INFO]: Loaded texture atlas minecraft:textures/atlas/blocks4.png
+[22:44:20] [Render thread/ERROR]: Unreported exception thrown!
+java.lang.NullPointerException: Cannot invoke "net.minecraft.class_1937.method_8510()" because "this.field_1687" is null
+	at knot//net.minecraft.class_310.method_1574(class_310.java:1974)
+	at knot//net.minecraft.class_310.method_1523(class_310.java:1288)
+	at knot//net.minecraft.class_310.method_1514(class_310.java:877)
+	at knot//net.minecraft.client.main.Main.main(Main.java:265)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:480)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[22:44:20] [Render thread/INFO]: Stopping!

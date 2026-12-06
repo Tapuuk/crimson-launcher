@@ -1,0 +1,5 @@
+{
+  "signatureId": "native_out_of_memory",
+  "loader": "VANILLA",
+  "firstFix": { "type": "set_heap", "heapMb": 2176 }
+}

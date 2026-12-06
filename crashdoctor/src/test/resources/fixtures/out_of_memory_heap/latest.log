@@ -1,0 +1,55 @@
+# source: https://github.com/PojavLauncherTeam/PojavLauncher/issues/2737 [https://github.com/PojavLauncherTeam/PojavLauncher/issues/2737#issuecomment-1041462646]
+[15:40:22] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/7_glass_gray/glass_pane_gray.properties
+[15:40:22] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/8_glass_silver/glass_pane_silver.properties
+[15:40:22] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/8_glass_silver/glass_silver.properties
+[15:40:22] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/9_glass_cyan/glass_cyan.properties
+[15:40:22] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/9_glass_cyan/glass_pane_cyan.properties
+[15:40:22] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/bookshelf.properties
+[15:40:23] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/glass.properties
+[15:40:23] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/glasspane.properties
+[15:40:23] [Client thread/INFO] [Config]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/sandstone.properties
+[15:40:23] [Client thread/INFO] [Config]: [OptiFine] Multipass connected textures: false
+[15:40:23] [Client thread/INFO] [Config]: [OptiFine] BetterGrass: Parsing default configuration optifine/bettergrass.properties
+[15:40:29] [Client thread/ERROR] [minecraft/TextureMap]: Using missing texture, unable to load mw:textures/items/scpguard_boots.png, java.io.FileNotFoundException
+[15:41:49] [Client thread/INFO] [Config]: [OptiFine] Custom loader sprites: 10
+[15:41:49] [Client thread/INFO] [Config]: [OptiFine] Sprite dependencies: 15
+[15:41:50] [Client thread/INFO] [minecraft/TextureMap]: Created: 2048x1024 textures-atlas
+[15:41:50] [Client thread/INFO] [Config]: [OptiFine] Animated sprites: 57
+[15:42:38] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #top in minecraft:models/block/orientable.json
+[15:42:38] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #top in minecraft:models/block/orientable.json
+[15:42:38] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #front in minecraft:models/block/orientable.json
+[15:42:38] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #side in minecraft:models/block/orientable.json
+[15:42:38] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #side in minecraft:models/block/orientable.json
+[15:42:38] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #side in minecraft:models/block/orientable.json
+[15:42:43] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #top in minecraft:models/block/orientable.json
+[15:42:43] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #top in minecraft:models/block/orientable.json
+[15:42:43] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #front in minecraft:models/block/orientable.json
+[15:42:43] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #side in minecraft:models/block/orientable.json
+[15:42:43] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #side in minecraft:models/block/orientable.json
+[15:42:43] [Client thread/WARN] [minecraft/ModelBlock]: Unable to resolve texture due to upward reference: #side in minecraft:models/block/orientable.json
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Thread-3"
+[16:35:08] [Client thread/INFO] [STDOUT]: [net.minecraft.crash.CrashReport:func_85057_a:359]: Negative index in crash report handler (0/8)
+[16:35:09] [Client thread/INFO] [STDOUT]: [net.minecraft.init.Bootstrap:func_179870_a:553]: ---- Minecraft Crash Report ----
+
+WARNING: coremods are present:
+  BetterFoliageLoader (BetterFoliage-MC1.12-2.3.1.jar)
+  ForgelinPlugin (Forgelin-1.8.4.jar)
+  weaponlib (mw_2.0-0.4.6.2_mc1.12.2.jar)
+  Quark Plugin (Quark-r1.6-179.jar)
+  ThiccEntities Plugin (thiccentities-1.4.jar)
+  LoadingPlugin (Bloodmoon-MC1.12.2-1.5.3.jar)
+Contact their authors BEFORE contacting forge
+
+// This doesn't make any sense!
+
+Time: 2/15/22 4:35 PM
+Description: Initializing game
+
+java.lang.OutOfMemoryError: Java heap space
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --

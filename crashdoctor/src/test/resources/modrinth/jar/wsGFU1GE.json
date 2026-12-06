@@ -1,0 +1,6 @@
+{
+ "descriptors": {
+  "fabric.mod.json": "{\n\t\"schemaVersion\": 1,\n\t\"id\": \"configsearch\",\n\t\"version\": \"1.1.0\",\n\t\"name\": \"Config Search\",\n\t\"description\": \"Search every mod's config options from one search bar in Mod Menu or Catalogue.\",\n\t\"authors\": [\n\t\t\"FinnDog\"\n\t],\n\t\"contact\": {\n\t\t\"ko-fi\": \"https://ko-fi.com/finndog\"\n\t},\n\t\"license\": \"LGPL-3.0-only\",\n\t\"icon\": \"assets/configsearch/icon.png\",\n\t\"environment\": \"client\",\n\t\"entrypoints\": {\n\t\t\"client\": [\n\t\t\t\"dev.finndog.configsearch.ConfigSearchClient\"\n\t\t],\n\t\t\"modmenu\": [\n\t\t\t\"dev.finndog.configsearch.compat.ModMenuEntry\"\n\t\t]\n\t},\n\t\"mixins\": [\n\t\t\"configsearch.mixins.json\"\n\t],\n\t\"depends\": {\n\t\t\"fabricloader\": \">=0.15.11\",\n\t\t\"minecraft\": \"~1.21.1\",\n\t\t\"java\": \">=21\",\n\t\t\"fabric-api\": \"*\"\n\t},\n\t\"suggests\": {\n\t\t\"modmenu\": \"*\",\n\t\t\"catalogue\": \"*\"\n\t},\n\t\"custom\": {\n\t\t\"catalogue\": {\n\t\t\t\"configFactory\": \"dev.finndog.configsearch.compat.CatalogueConfigFactory\"\n\t\t}\n\t}\n}\n"
+ },
+ "nested": {}
+}

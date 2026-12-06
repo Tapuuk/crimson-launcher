@@ -1,0 +1,40 @@
+# source: https://modrinth.com/modpack/fabulously-optimized/version/15.0.0-beta.4 [logcat of the same run: the :game process crash and its tombstone, trimmed to those lines]
+11-22 17:15:51.138 18963 19006 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 19006 (Thread-9), pid 18963 (auncher.fo:game)
+11-22 17:15:51.246 19120 19120 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+11-22 17:15:51.248   347   347 I tombstoned: received crash request for pid 19006
+11-22 17:15:51.248 19120 19120 I crash_dump64: performing dump of process 18963 (target tid = 19006)
+11-22 17:15:51.623   661   674 D FileUtils: Rounded bytes from 8429273088 to 16000000000
+11-22 17:15:51.678   301   301 I logd    : logdr: UID=10239 GID=10239 PID=19120 n tail=500 logMask=8 pid=18963 start=0ns deadline=0ns
+11-22 17:15:51.678   301   301 I logd    : logdr: UID=10239 GID=10239 PID=19120 n tail=500 logMask=1 pid=18963 start=0ns deadline=0ns
+11-22 17:15:51.658 19120 19120 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+11-22 17:15:51.658 19120 19120 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_arm64/emu64a16k:17/CE2A.260420.051.A3/16571990:userdebug/dev-keys'
+11-22 17:15:51.658 19120 19120 F DEBUG   : Kernel Release: '6.12.81-android16-6-g4f69fc7b210c-ab16167562'
+11-22 17:15:51.658 19120 19120 F DEBUG   : Revision: '0'
+11-22 17:15:51.658 19120 19120 F DEBUG   : ABI: 'arm64'
+11-22 17:15:51.658 19120 19120 F DEBUG   : Timestamp: 2026-11-22 17:15:51.259606499+0100
+11-22 17:15:51.658 19120 19120 F DEBUG   : Process uptime: 16s
+11-22 17:15:51.658 19120 19120 F DEBUG   : Page size: 16384 bytes
+11-22 17:15:51.658 19120 19120 F DEBUG   : Executable: /system/bin/app_process64
+11-22 17:15:51.658 19120 19120 F DEBUG   : Cmdline: com.phonelauncher.fo:game
+11-22 17:15:51.658 19120 19120 F DEBUG   : pid: 18963, ppid: 435, tid: 19006, name: Thread-9  >>> com.phonelauncher.fo:game <<<
+11-22 17:15:51.658 19120 19120 F DEBUG   : uid: 10239
+11-22 17:15:51.658 19120 19120 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+11-22 17:15:51.658 19120 19120 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+11-22 17:15:51.658 19120 19120 F DEBUG   : esr: 0000000082000006 (Instruction Abort Exception 0x20)
+11-22 17:15:51.658 19120 19120 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000 (read)
+11-22 17:15:51.658 19120 19120 F DEBUG   : Cause: null pointer dereference
+11-22 17:15:51.658 19120 19120 F DEBUG   :     x0  0000000000000000  x1  00007e0e6c268864  x2  00000007d4582058  x3  0000000000000002
+11-22 17:15:51.658 19120 19120 F DEBUG   :     x4  00000000924cc530  x5  00007e0df1bfea18  x6  0000000000000002  x7  00007e108203ed20
+11-22 17:15:51.658 19120 19120 F DEBUG   :     x8  0000000000000000  x9  00007e0e6c268864  x10 00007e108203f24c  x11 00007e0df1bfe830
+11-22 17:15:51.658 19120 19120 F DEBUG   :     x12 00007e0df0ba66d0  x13 0000000000000000  x14 00007e0e1e8eaaa8  x15 0000000029aaaaab
+11-22 17:15:51.658 19120 19120 F DEBUG   :     x16 00007e0e1e95cb18  x17 00007e123cf534c4  x18 00000007d537db88  x19 00007e0e468209f0
+11-22 17:15:51.658 19120 19120 F DEBUG   :     x20 00007e0e46820a08  x21 00007e0e52f95478  x22 00007e0df1bfea57  x23 00000007fdb6b758
+11-22 17:15:51.658 19120 19120 F DEBUG   :     x24 00007e0e46820a98  x25 000000000000007f  x26 00007e0df1bfec00  x27 000000000000007f
+11-22 17:15:51.658 19120 19120 F DEBUG   :     x28 00007e108203ed20  x29 00007e0e468209c0
+11-22 17:15:51.658 19120 19120 F DEBUG   :     lr  00007e0e6c26887c  sp  00007e0e468209c0  pc  0000000000000000  pst 0000000080001000
+11-22 17:15:51.658 19120 19120 F DEBUG   :     esr 0000000082000006  vg  0000000000000000
+11-22 17:15:51.658 19120 19120 F DEBUG   : 3 total frames
+11-22 17:15:51.658 19120 19120 F DEBUG   : backtrace:
+11-22 17:15:51.658 19120 19120 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+11-22 17:15:51.658 19120 19120 F DEBUG   :       #01 pc 0000000000008878  /data/app/~~C3wq9l9rFYs3OMcVHWEThQ==/com.phonelauncher.fo-Nz9PQKYrHiRlafpLsTPOmA==/lib/arm64/libpojavexec.so (pojavGetCurrentContext+20) (BuildId: d6534bf25a38885f27becee42ec4e5262988e3de)
+11-22 17:15:51.658 19120 19120 F DEBUG   :       #02 pc 00000000001a8070  <anonymous:7e0e34534000>

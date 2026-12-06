@@ -1,0 +1,43 @@
+# source: https://github.com/sp614x/optifine/issues/5900 [https://github.com/sp614x/optifine/issues/5900#issuecomment-877764901]
+18:41:17.177
+[Shaders] Loaded shaderpack: (internal)
+
+
+
+18:41:55.661
+[Shaders] No EXT_framebuffer_object
+18:41:55.665
+[CHAT] No EXT_framebuffer_object
+18:41:55.862
+Saving chunks for level 'ServerLevel[xxxxxx]'/minecraft:the_nether
+18:41:55.863
+Saving chunks for level 'ServerLevel[xxxxxx]'/minecraft:the_end
+18:41:56.698
+[Shaders] Error compiling vertex shader: /shaders/final.vsh
+18:41:56.698
+[Shaders] Shader info log: /shaders/final.vsh
+ERROR: 0:1: '' :  version '120' is not supported
+ERROR: 0:2: '' :  #version required and missing.
+ERROR: 0:3: 'varying' : syntax error: syntax error
+18:41:56.701
+[Shaders] Error compiling fragment shader: /shaders/final.fsh
+18:41:56.701
+[Shaders] Shader info log: /shaders/final.fsh
+ERROR: 0:1: '' :  version '120' is not supported
+ERROR: 0:2: '' :  #version required and missing.
+ERROR: 0:5: 'varying' : syntax error: syntax error
+18:41:56.702
+[Shaders] Error linking program: 15 (final)
+18:41:56.703
+[Shaders] OpenGL error: 1282 (Invalid operation), program: none, at: pre-useProgram
+18:41:56.704
+[Shaders] OpenGL error: 1282 (Invalid operation), program: final, at: useProgram
+18:41:56.705
+[Shaders] [Shaders] Error: Invalid program "final"
+18:41:56.705
+[CHAT] [Shaders] Error: Invalid program "final"
+18:41:57.070
+
+FATAL ERROR in native method: Thread[Render thread,10,main]: No context is current or a function that is not available in the current context was called. The JVM will abort execution.
+	at org.lwjgl.opengl.GL11.glPushMatrix(Native Method)
+	at net.optifine.shaders.Shaders.renderComposites(Shaders.java:5524)

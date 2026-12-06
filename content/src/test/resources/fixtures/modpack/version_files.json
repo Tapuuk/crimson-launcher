@@ -1,0 +1,223 @@
+{
+  "928a2598178c3a58b0638bab842f467d2e49251a": {
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ],
+    "loaders": [
+      "fabric"
+    ],
+    "environment": "client_only",
+    "id": "u1OEbNKx",
+    "project_id": "AANobbMI",
+    "author_id": "TEZXhE2U",
+    "name": "Sodium 0.6.13 for Fabric 1.21.1",
+    "version_number": "mc1.21.1-0.6.13-fabric",
+    "changelog": null,
+    "date_published": "2025-04-04T00:07:37.476142Z",
+    "version_type": "release",
+    "files": [
+      {
+        "id": "zDdYa3IL",
+        "hashes": {
+          "sha512": "13032e064c554fc8671573dadb07bc70e6ea2f68706c65c086c4feb1d2f664346a3414cbf9d1367b42b8d063a35e40f2f967ef9af31642e1f0093b852161fe91",
+          "sha1": "928a2598178c3a58b0638bab842f467d2e49251a"
+        },
+        "url": "https://cdn.modrinth.com/data/AANobbMI/versions/u1OEbNKx/sodium-fabric-0.6.13%2Bmc1.21.1.jar",
+        "filename": "sodium-fabric-0.6.13+mc1.21.1.jar",
+        "primary": true,
+        "size": 1297761,
+        "file_type": null
+      }
+    ],
+    "dependencies": []
+  },
+  "4e0df4011503b4b36ba69877ea7247c1a47fea00": {
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "environment": "client_only",
+    "id": "zsoi0dso",
+    "project_id": "YL57xq9U",
+    "author_id": "DzLrfrbK",
+    "name": "Iris 1.8.8 for Fabric 1.21.1",
+    "version_number": "1.8.8+1.21.1-fabric",
+    "changelog": null,
+    "date_published": "2025-02-20T15:04:02.182924Z",
+    "version_type": "release",
+    "files": [
+      {
+        "id": "szkSgPz2",
+        "hashes": {
+          "sha512": "2e6ba2ffa1e1a6799288245a7e0ac68ee8df1d41b98362189df58f535cae34fa9277801e4136633467341b7dae5be0e5c698011b480b3d91b66d3dd4f7567aa6",
+          "sha1": "4e0df4011503b4b36ba69877ea7247c1a47fea00"
+        },
+        "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/zsoi0dso/iris-fabric-1.8.8%2Bmc1.21.1.jar",
+        "filename": "iris-fabric-1.8.8+mc1.21.1.jar",
+        "primary": true,
+        "size": 2690177,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "AANobbMI",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  "c4a1c2b6de9915ac77ae46a005509d4acf09535d": {
+    "game_versions": [
+      "1.21.1"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "environment": "client_or_server_prefers_both",
+    "id": "XQJtuOTA",
+    "project_id": "gvQqBUqZ",
+    "author_id": "uhPSqlnd",
+    "name": "Lithium 0.15.3 for Fabric",
+    "version_number": "mc1.21.1-0.15.3-fabric",
+    "changelog": null,
+    "date_published": "2026-03-10T22:02:18.628608Z",
+    "version_type": "release",
+    "files": [
+      {
+        "id": "SulCihDd",
+        "hashes": {
+          "sha512": "8c576d519121b0c2521101d2209eccd85d560b097fcb847aa54c51cd0d3f3947676f01c8d99913f514487c8e0972a1cf5f3da0c9ef0ec9bacdf2baeb4eb7d1a7",
+          "sha1": "c4a1c2b6de9915ac77ae46a005509d4acf09535d"
+        },
+        "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/XQJtuOTA/lithium-fabric-0.15.3%2Bmc1.21.1.jar",
+        "filename": "lithium-fabric-0.15.3+mc1.21.1.jar",
+        "primary": true,
+        "size": 797398,
+        "file_type": null
+      }
+    ],
+    "dependencies": []
+  },
+  "8af1b0b9ee18eab5cd5e5c97c497f0e473c49e9a": {
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "environment": "client_only",
+    "id": "v6Xx3fbU",
+    "project_id": "mOgUt4GM",
+    "author_id": "uF4fzWRt",
+    "name": "v11.0.4 for 1.21",
+    "version_number": "11.0.4",
+    "changelog": null,
+    "date_published": "2026-03-25T00:45:03.878787Z",
+    "version_type": "release",
+    "files": [
+      {
+        "id": "dUoRkqI7",
+        "hashes": {
+          "sha1": "8af1b0b9ee18eab5cd5e5c97c497f0e473c49e9a",
+          "sha512": "45ea8f7e0749bc0eb98900f94486e323f153b199617fa43977b46472e4196ee5a6739f41a1e7f68e270f84a367df5f7f53c2a1f46145ad7d349ede4297895396"
+        },
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/v6Xx3fbU/modmenu-11.0.4.jar",
+        "filename": "modmenu-11.0.4.jar",
+        "primary": true,
+        "size": 973059,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "eXts2L7r",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  "60ca7077929e580633da0701286034bb24851f17": {
+    "game_versions": [
+      "1.20.6",
+      "1.21",
+      "1.21.1",
+      "1.21.2"
+    ],
+    "loaders": [
+      "minecraft"
+    ],
+    "environment": "unknown",
+    "id": "8MqRcuRv",
+    "project_id": "tN4E9NfV",
+    "author_id": "2avTeeAE",
+    "name": "5.6",
+    "version_number": "5.6",
+    "changelog": null,
+    "date_published": "2026-06-06T10:42:30.120120Z",
+    "version_type": "release",
+    "files": [
+      {
+        "id": "JgDkHL89",
+        "hashes": {
+          "sha512": "4bf3744174d631681eb1f94797f62085b6278c18db8989be48fdb2f5f373f93952b41e22a529fe45a2cdc43e973c3adbaa6be74c75fb01d1b5a9cdefc62227f3",
+          "sha1": "60ca7077929e580633da0701286034bb24851f17"
+        },
+        "url": "https://cdn.modrinth.com/data/tN4E9NfV/versions/8MqRcuRv/Chat%20Reporting%20Helper.zip",
+        "filename": "Chat Reporting Helper.zip",
+        "primary": true,
+        "size": 69671,
+        "file_type": null
+      }
+    ],
+    "dependencies": []
+  },
+  "90cd4212da24365fae24c0090234b053094b218b": {
+    "game_versions": [
+      "1.21.1"
+    ],
+    "loaders": [
+      "fabric"
+    ],
+    "environment": "client_or_server_prefers_both",
+    "id": "Lwt6YYHL",
+    "project_id": "P7dR8mSH",
+    "author_id": "JZA4dW8o",
+    "name": "[1.21.1] Fabric API 0.116.12+1.21.1",
+    "version_number": "0.116.12+1.21.1",
+    "changelog": null,
+    "date_published": "2026-05-11T12:22:21.766778Z",
+    "version_type": "release",
+    "files": [
+      {
+        "id": "7VOFAF0f",
+        "hashes": {
+          "sha512": "e2da98d9885b2d1c2d15b77bfdafa5df6c294cc96844ded739c8fd61a358fc69c4c391e3296534ea67806cb8ec8d250c0343c0b237c567d9740c586e6d67333a",
+          "sha1": "90cd4212da24365fae24c0090234b053094b218b"
+        },
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/Lwt6YYHL/fabric-api-0.116.12%2B1.21.1.jar",
+        "filename": "fabric-api-0.116.12+1.21.1.jar",
+        "primary": true,
+        "size": 2427037,
+        "file_type": null
+      }
+    ],
+    "dependencies": []
+  }
+}

@@ -1,0 +1,39 @@
+# source: https://piston-data.mojang.com/v1/objects/50c9cc4af6d853d9fc137c84bcd153e2bd3a9a82/client-1.7.xml (recorded with Minecraft 1.8.9's log4j-core 2.0-beta9 from https://libraries.minecraft.net/org/apache/logging/log4j/log4j-core/2.0-beta9/log4j-core-2.0-beta9.jar)
+[18:31:49] [Client thread/INFO]: Setting user: Player
+[18:31:49] [Client thread/INFO]: LWJGL Version: 2.9.4
+[18:31:49] [Client thread/WARN]: Unable to set display mode <1280x720> & keep "fullscreen"
+[18:31:49] [Client thread/FATAL]: Unreported exception thrown!
+java.lang.RuntimeException: No OpenGL context found in the current thread.
+	at org.lwjgl.opengl.GLContext.getCapabilities(GLContext.java:124) ~[?:?]
+	at org.lwjgl.opengl.GL11.glMatrixMode(GL11.java:2075) ~[?:?]
+	at net.minecraft.client.renderer.GlStateManager.matrixMode(GlStateManager.java:466) ~[?:?]
+	at net.minecraft.client.Minecraft.startGame(Minecraft.java:446) ~[?:?]
+	at net.minecraft.client.Minecraft.run(Minecraft.java:356) ~[?:?]
+	at net.minecraft.client.main.Main.main(Main.java:113) ~[?:?]
+[18:31:49] [Client thread/INFO]: [STDOUT]: ---- Minecraft Crash Report ----
+// Shall we play a game?
+
+Time: 18/11/26 18:40
+Description: Initializing game
+
+java.lang.RuntimeException: No OpenGL context found in the current thread.
+	at org.lwjgl.opengl.GLContext.getCapabilities(GLContext.java:124)
+	at org.lwjgl.opengl.GL11.glMatrixMode(GL11.java:2075)
+	at net.minecraft.client.renderer.GlStateManager.matrixMode(GlStateManager.java:466)
+	at net.minecraft.client.Minecraft.startGame(Minecraft.java:446)
+	at net.minecraft.client.Minecraft.run(Minecraft.java:356)
+	at net.minecraft.client.main.Main.main(Main.java:113)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.8.9
+	Operating System: Linux (aarch64) version 6.6
+	Java Version: 1.8.0_462, Temurin
+	LWJGL: 2.9.4
+	OpenGL: ~~ERROR~~ RuntimeException: No OpenGL context found in the current thread.
+[18:31:49] [Client thread/INFO]: #@!@# Game crashed! Crash report saved to: #@!@# /data/user/0/com.phonelauncher/files/game/instances/old/crash-reports/crash-2026-11-18_18.40.00-client.txt
+[18:31:49] [Client thread/INFO]: Stopping!

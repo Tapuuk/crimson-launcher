@@ -1,0 +1,7 @@
+{
+  "signatureId": "game_hung_heap_full",
+  "exitReason": "HUNG",
+  "heapMb": 1408,
+  "firstFix": { "type": "set_heap", "heapMb": 2112 },
+  "duringLoading": false
+}

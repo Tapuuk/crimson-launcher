@@ -1,0 +1,13 @@
+# source: https://forums.minecraftforge.net/topic/145592-failed-to-load-datapacks-cant-proceed-with-server-load-you-can-either-fix-your-datapacks-or-reset-to-vanilla-with-safemode [rebuilt around the error the thread quotes; the world and pack names and the zip error are made up]
+[12:00:00] [main/INFO]: Setting user: Player
+[12:00:05] [Server thread/INFO]: Starting integrated minecraft server version 1.21.1
+[12:00:05] [Server thread/ERROR]: Failed to open pack saves/New World/datapacks/AllMobHeads.zip
+java.util.zip.ZipException: zip END header not found
+	at java.base/java.util.zip.ZipFile$Source.findEND(ZipFile.java:1469)
+	at java.base/java.util.zip.ZipFile$Source.initCEN(ZipFile.java:1477)
+	at java.base/java.util.zip.ZipFile.<init>(ZipFile.java:191)
+	at net.minecraft.resource.ZipResourcePack$ZipFileWrapper.open(ZipResourcePack.java:204)
+	at net.minecraft.resource.ResourcePackManager.createResourcePacks(ResourcePackManager.java:95)
+	at net.minecraft.server.integrated.IntegratedServer.setupServer(IntegratedServer.java:73)
+	at net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:661)
+[12:00:05] [Server thread/ERROR]: Failed to load datapacks, can't proceed with server load

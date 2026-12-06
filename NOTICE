@@ -1,0 +1,77 @@
+Crimson Launcher
+Copyright (C) 2026 Crimson Launcher contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Lesser General Public License version 3 (see COPYING.LESSER
+and COPYING).
+
+It reuses the native launch engine of Amethyst-Android
+(https://github.com/AngelAuraMC/Amethyst-Android), LGPLv3, and the projects it
+credits. The full list follows.
+
+Third-party credits
+-------------------
+Launch engine
+- Amethyst-Android (AngelAuraMC): LGPL-3.0
+- PojavLauncher (PojavLauncherTeam): LGPL-3.0
+- Boardwalk JVM launcher: Apache License 2.0 / GNU GPLv2
+- androidnsbypass (alexytomi): MIT, with parts under BSD-2-Clause (Billy Laws)
+- bytehook and shadowhook (ByteDance): MIT
+- Caciocavallo (PojavLauncherTeam, AngelAuraMC caciocavallo17): GPL-2.0
+- MioLibPatcher (AngelAuraMC): no license published
+- forge_installer agent (part of Amethyst-Android): LGPL-3.0, bundles
+  org.json (JSON License)
+- On-screen controls (engine/controls): written for Crimson Launcher. They read
+  PojavLauncher's and Amethyst-Android's custom controls file format (LGPL-3.0)
+  and keep its special key codes (-1 keyboard, -3 to -11 mouse, scroll and menu)
+  so those layouts import; no source files were copied.
+
+Java runtimes
+- OpenJDK 8, 17, 21 and 25 for Android, built by AngelAuraMC
+  (angelauramc-openjdk-build): GNU GPLv2 with the Classpath Exception
+
+Renderers and audio
+- MobileGlues (MobileGL-Dev): LGPL-2.1
+- Mesa 3D (Zink, kopper): MIT
+- libdrm, linked statically into the Mesa libraries: MIT
+- Mesa 3D Turnip Vulkan driver (libvulkan_freedreno.so, arm64 only), built
+  from https://gitlab.freedesktop.org/mesa/mesa tag mesa-25.2.1 (commit
+  d6e3b017b2e38131a4918624c9c3c2792f477a96) by natives/turnip/build.sh: MIT
+- Krypton Wrapper (NG-GL4ES, https://github.com/BZLZHH/NG-GL4ES, release
+  R0.4.5, commit 6e153a1622a8d9ef903f7975aafbef2453571bab), built from source
+  by natives/krypton/build.sh: MIT;
+  based on gl4es and gl4es-114-extra (MIT), includes cJSON (MIT) and links
+  glslang (BSD-3-Clause and others, commit 7099c12) and SPIRV-Cross
+  (Apache License 2.0, commit adec7ac)
+- SimpleFPEWrapper (MobileGL-Dev): LGPL-3.0
+- SDL3 and sdl2-compat: zlib
+- OpenAL Soft: GNU Library GPL v2; includes oboe (Apache License 2.0) and
+  PFFFT (permissive PFFFT notice)
+- ANGLE 2.1.1 (git hash e8e258c38c46), prebuilt as Amethyst-Android ships it
+  in angle-release.aar: BSD-3-Clause style ANGLE license
+- SPIRV-Cross (Khronos): Apache License 2.0
+
+LWJGL and its bundled libraries
+- LWJGL 3 (AngelAuraMC fork): BSD-3-Clause
+- GLFW, nanosvg, nanovg, tinyfd: zlib
+- FreeType: FreeType Project License
+- libffi, Vulkan Memory Allocator: MIT
+- shaderc: Apache License 2.0
+- blendish, Khronos headers, liburing: see their license files
+
+Source for the LGPL native libraries
+The arm64 and armv7 libraries in the app are built from these sources by the
+scripts under natives/ in this repository:
+- MobileGlues: https://github.com/MobileGL-Dev/MobileGlues at commit
+  fbc4e412e353302607ba36489b2dd573b5becb25, natives/mobileglues/build.sh
+- SimpleFPEWrapper: https://github.com/MobileGL-Dev/SimpleFPEWrapper at commit
+  ca8c6af26ca2996c3d07be90cde0e72ebf815935, natives/simplefpewrapper/build.sh
+
+Libraries
+- JNA 5.17.0: LGPL-2.1 / Apache License 2.0
+- XZ for Java (org.tukaani:xz): public domain
+- OkHttp, Kotlin, kotlinx, AndroidX, Hilt: Apache License 2.0
+
+Fonts
+- Monocraft (IdreesInc): SIL Open Font License 1.1, used in the in-game
+  on-screen controls and overlay UI.

@@ -1,0 +1,8 @@
+{
+  "signatureId": "out_of_memory_heap",
+  "loader": "NEOFORGE",
+  "mods": [
+    { "fileName": "sodiumoptionsapi-neoforge-1.0.10.jar", "modId": "sodiumoptionsapi", "mixinConfigs": ["mixins.sodiumoptionsapi.json"] }
+  ],
+  "firstFix": { "type": "set_heap", "heapMb": 4416 }
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">Ёсць абнаўленне</string>
+    <string name="update_version">Версія %1$s</string>
+    <string name="update_action">Абнавіць</string>
+    <string name="update_later">Пазней</string>
+    <string name="update_allow">Дазволіць</string>
+    <string name="update_allow_body">Дазволіць усталёўку з гэтай праграмы</string>
+    <string name="update_downloading">Спампоўванне %1$d%%</string>
+    <string name="update_downloading_unknown">Спампоўванне…</string>
+    <string name="update_installing">Усталёўка…</string>
+    <string name="update_failed">Абнаўленне не ўдалося</string>
+    <string name="update_error_offline">Спампоўванне не ўдалося</string>
+    <string name="update_error_game">Спачатку закрыйце гульню</string>
+    <string name="update_error_digest">Спампаваны файл пашкоджаны</string>
+    <string name="update_error_signer">Падпісана іншым ключом</string>
+    <string name="update_error_install">Android не ўсталяваў яго</string>
+    <string name="update_why_signer">Android усталёўвае абнаўленне, толькі калі яно падпісана тым жа ключом, што і ўсталяваная праграма. Гэтая версія падпісана іншым ключом, таму яна не ўсталявана.</string>
+    <string name="update_why_digest">Спампаваны файл не супаў з кантрольнай сумай у рэлізе, таму ён выдалены.</string>
+    <string name="update_check">Праверыць абнаўленні</string>
+    <string name="update_checking">Праверка…</string>
+    <string name="update_up_to_date">Апошняя версія · %1$s</string>
+    <string name="update_check_failed">Не ўдалося праверыць</string>
+</resources>

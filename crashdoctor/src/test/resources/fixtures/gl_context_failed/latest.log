@@ -1,0 +1,21 @@
+# source: https://github.com/AngelAuraMC/Amethyst-Android/issues/393 [https://github.com/user-attachments/files/33642436/mc-26.3-zink.txt]
+Info: Launcher version: amethyst-legacy-20260921-330c6ea-debug-1.1.7
+Info: Selected Minecraft version: 26.3
+Info: Graphics device: Qualcomm Adreno (TM) 710 (OpenGL ES 3)
+
+Amethyst-Android: SDL support enabled!
+Amethyst-Android: SDL support enabled!
+[01:44:41] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[01:44:41] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.3
+[01:44:41] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[01:44:41] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: 
+[01:44:41] [Render thread/ERROR]: Failed to create backend OpenGL
+com.mojang.renderpearl.api.device.BackendCreationException: OpenGL is not supported: Could not load EGL library
+	at com.mojang.renderpearl.backend.opengl.GlBackend.loadLibrary(GlBackend.java:36)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:530)
+	at net.minecraft.client.main.Main.main(Main.java:278)
+[01:44:42] [Render thread/ERROR]: Failed to create backend Vulkan
+com.mojang.renderpearl.api.device.BackendCreationException: vkGetInstanceProcAddr mismatch
+	at com.mojang.renderpearl.backend.vulkan.VulkanBackend.loadLibrary(VulkanBackend.java:73)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:530)
+	at net.minecraft.client.main.Main.main(Main.java:278)

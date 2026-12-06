@@ -1,0 +1,77 @@
+[
+ {
+  "game_versions": [
+   "1.21.1"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "environment": "client_only",
+  "id": "Gey8aSGk",
+  "project_id": "wsGFU1GE",
+  "author_id": "eR2brCFq",
+  "featured": false,
+  "name": "Config Search 1.1.0-1.21.1 [FABRIC]",
+  "version_number": "1.1.0-fabric-1.21.1",
+  "changelog": "### Added\n- Support for Minecraft 26.3\n- Works with Catalogue: the search button now shows in Catalogue's mod list\n- Configs that only show up in Catalogue can now be searched\n\n### Changed\n- Mod Menu is no longer required, you can use Catalogue instead",
+  "changelog_url": null,
+  "date_published": "2026-09-27T16:04:26.805750Z",
+  "downloads": 113,
+  "version_type": "release",
+  "status": "listed",
+  "requested_status": null,
+  "files": [
+   {
+    "id": "5UtFdAFP",
+    "hashes": {
+     "sha1": "37933bd75d1cbd98de737c358b92895c215d70d3",
+     "sha512": "395c0b1cb9a856e28721df26424e57a01c0c9c5ff95e8787499143c7158cd5e4d1ba1e7a41ac27c7e675801a9db0208309c5d17ea39e51bd1a3ec3d36e16a558"
+    },
+    "url": "https://cdn.modrinth.com/data/wsGFU1GE/versions/Gey8aSGk/ConfigSearch-fabric-1.21.1-1.1.0.jar",
+    "filename": "ConfigSearch-fabric-1.21.1-1.1.0.jar",
+    "primary": true,
+    "size": 66176,
+    "file_type": null
+   }
+  ],
+  "dependencies": []
+ },
+ {
+  "game_versions": [
+   "1.21",
+   "1.21.1"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "environment": "client_only",
+  "id": "5MfNycUO",
+  "project_id": "wsGFU1GE",
+  "author_id": "eR2brCFq",
+  "featured": false,
+  "name": "Config Search 1.0.0+1.21.1",
+  "version_number": "1.0.0+1.21.1",
+  "changelog": "Initial release.\n\nAdds a search button to Mod Menu's Mods screen that searches every installed mod's config options at once. Type a word, get every matching option from every mod in one list, click a result to jump straight to that mod's config screen.\n\nSupported config libraries:\n- YetAnotherConfigLib (YACL) 3.x\n- Cloth Config\n- MidnightLib\n- Forge Config API Port (1.21.1+)\n- Configured by MrCrayfish (1.20.1 through 1.21.11)\n\nMods using other config systems still show up as a single result that opens their config screen.\n\nFabric only. Requires Mod Menu and Fabric API.",
+  "changelog_url": null,
+  "date_published": "2026-07-09T11:48:37.936452Z",
+  "downloads": 215,
+  "version_type": "release",
+  "status": "listed",
+  "requested_status": null,
+  "files": [
+   {
+    "id": "9foZ7Jvc",
+    "hashes": {
+     "sha512": "a58eb98ed23fdcb55f556bfd2c7988bfe363badcb81d2eef0a068c3a1a5356c97890f96f0d566f30341c1f01063749d33be925f75f7711815311109c5b382963",
+     "sha1": "eaafebc16406c9a1bd08c4dea32f8a03badba15b"
+    },
+    "url": "https://cdn.modrinth.com/data/wsGFU1GE/versions/5MfNycUO/configsearch-1.0.0%2B1.21.1.jar",
+    "filename": "configsearch-1.0.0+1.21.1.jar",
+    "primary": true,
+    "size": 58719,
+    "file_type": null
+   }
+  ],
+  "dependencies": []
+ }
+]

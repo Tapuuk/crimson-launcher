@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">Có bản cập nhật</string>
+    <string name="update_version">Phiên bản %1$s</string>
+    <string name="update_action">Cập nhật</string>
+    <string name="update_later">Để sau</string>
+    <string name="update_allow">Cho phép</string>
+    <string name="update_allow_body">Cho phép cài đặt từ ứng dụng này</string>
+    <string name="update_downloading">Đang tải %1$d%%</string>
+    <string name="update_downloading_unknown">Đang tải…</string>
+    <string name="update_installing">Đang cài…</string>
+    <string name="update_failed">Cập nhật thất bại</string>
+    <string name="update_error_offline">Tải thất bại</string>
+    <string name="update_error_game">Hãy đóng trò chơi trước</string>
+    <string name="update_error_digest">Tệp tải về bị hỏng</string>
+    <string name="update_error_signer">Được kí bằng khoá khác</string>
+    <string name="update_error_install">Android không cài được</string>
+    <string name="update_why_signer">Android chỉ cài bản cập nhật được kí bằng cùng khoá với ứng dụng đã cài. Bản dựng này được kí bằng khoá khác nên không được cài.</string>
+    <string name="update_why_digest">Tệp tải về không khớp mã kiểm tra của bản phát hành nên đã bị xoá.</string>
+    <string name="update_check">Kiểm tra cập nhật</string>
+    <string name="update_checking">Đang kiểm tra…</string>
+    <string name="update_up_to_date">Bản mới nhất · %1$s</string>
+    <string name="update_check_failed">Không kiểm tra được</string>
+</resources>

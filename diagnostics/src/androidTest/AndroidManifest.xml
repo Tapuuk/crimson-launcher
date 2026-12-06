@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Loopback sockets need it too; the app declares it for downloads. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <activity
+            android:name="com.phonelauncher.diagnostics.BlankActivity"
+            android:exported="false" />
+        <service
+            android:name="com.phonelauncher.diagnostics.RemoteRecorderService"
+            android:exported="false"
+            android:process=":recorder" />
+    </application>
+</manifest>

@@ -1,0 +1,227 @@
+diff --git a/MobileGlues-cpp/gl/drawing.cpp b/MobileGlues-cpp/gl/drawing.cpp
+index d3c9619..b861f8d 100644
+--- a/MobileGlues-cpp/gl/drawing.cpp
++++ b/MobileGlues-cpp/gl/drawing.cpp
+@@ -297,6 +297,98 @@ void* basevertex_staging(size_t bytes) {
+ 
+ } // namespace
+ 
++// Draws with basevertex added to each index, through a scratch index buffer, for drivers without
++// base vertex draws. A negative instancecount draws without instancing.
++static void draw_rebased_elements(GLenum mode, GLsizei count, GLenum type, const void* indices, GLint basevertex,
++                                  GLsizei instancecount) {
++    size_t indexSize;
++    switch (type) {
++    case GL_UNSIGNED_INT:
++        indexSize = sizeof(GLuint);
++        break;
++    case GL_UNSIGNED_SHORT:
++        indexSize = sizeof(GLushort);
++        break;
++    case GL_UNSIGNED_BYTE:
++        indexSize = sizeof(GLubyte);
++        break;
++    default:
++        return;
++    }
++
++    const size_t bytes = static_cast<size_t>(count) * indexSize;
++
++    // The tracked binding rather than a driver round trip. It is the driver's
++    // name, so it goes straight back to GLES.glBindBuffer, and it is asked for
++    // before the temporary bind below, which is the only window in which this
++    // function makes the two disagree. gl/gl.cpp's depth-clear triangle is the
++    // one path in the layer that leaves the driver on a vertex array the
++    // tracked state does not follow, and the element array binding is vertex
++    // array state; see the note on the accessor in gl/buffer.cpp.
++    const GLuint prevElementBuffer = mg_driver_bound_buffer(GL_ELEMENT_ARRAY_BUFFER);
++
++    void* tempIndices = basevertex_staging(bytes);
++
++    if (prevElementBuffer != 0) {
++        // Redundant on paper -- that buffer is already bound -- but it is what
++        // guarantees the map below reads the buffer this call resolved, the
++        // same way gl/restart.cpp and gl/multidraw.cpp do it.
++        GLES.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, prevElementBuffer);
++        // Read-only, and it has to stay a map: gl/buffer.cpp tracks a buffer's
++        // size but never its contents, so there is no shadow copy of the index
++        // data to rebase from.
++        void* srcData =
++            GLES.glMapBufferRange(GL_ELEMENT_ARRAY_BUFFER,
++                                  static_cast<GLintptr>(reinterpret_cast<uintptr_t>(indices)),
++                                  static_cast<GLsizeiptr>(bytes), GL_MAP_READ_BIT);
++        if (!srcData) {
++            // An immutable or persistently mapped index buffer cannot be read
++            // back, and there is no driver base vertex on this path to fall
++            // back to. Drop the draw rather than place the geometry at the
++            // wrong vertices.
++            return;
++        }
++        memcpy(tempIndices, srcData, bytes);
++        GLES.glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
++    } else {
++        if (!indices) return;
++        memcpy(tempIndices, indices, bytes);
++    }
++
++    switch (type) {
++    case GL_UNSIGNED_INT:
++        for (GLsizei j = 0; j < count; ++j) {
++            ((GLuint*)tempIndices)[j] += basevertex;
++        }
++        break;
++    case GL_UNSIGNED_SHORT:
++        for (GLsizei j = 0; j < count; ++j) {
++            ((GLushort*)tempIndices)[j] += basevertex;
++        }
++        break;
++    case GL_UNSIGNED_BYTE:
++        for (GLsizei j = 0; j < count; ++j) {
++            ((GLubyte*)tempIndices)[j] += basevertex;
++        }
++        break;
++    }
++
++    // One persistent scratch buffer instead of a glGenBuffers/glDeleteBuffers
++    // pair per draw call.
++    basevertex_check_context();
++    if (!g_basevertex_ibo) GLES.glGenBuffers(1, &g_basevertex_ibo);
++    GLES.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g_basevertex_ibo);
++    GLES.glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(bytes), tempIndices, GL_STREAM_DRAW);
++
++    if (instancecount < 0) {
++        GLES.glDrawElements(mode, count, type, nullptr);
++    } else {
++        GLES.glDrawElementsInstanced(mode, count, type, nullptr, instancecount);
++    }
++
++    GLES.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, prevElementBuffer);
++}
++
+ void glDrawElementsBaseVertex(GLenum mode, GLsizei count, GLenum type, const void* indices, GLint basevertex) {
+     LOG()
+     LOG_D("glDrawElementsBaseVertex, mode: %d, count: %d, type: %d, indices: %p, basevertex: %d", mode, count, type,
+@@ -323,88 +415,7 @@ void glDrawElementsBaseVertex(GLenum mode, GLsizei count, GLenum type, const voi
+         }
+         if (count <= 0) return;
+ 
+-        size_t indexSize;
+-        switch (type) {
+-        case GL_UNSIGNED_INT:
+-            indexSize = sizeof(GLuint);
+-            break;
+-        case GL_UNSIGNED_SHORT:
+-            indexSize = sizeof(GLushort);
+-            break;
+-        case GL_UNSIGNED_BYTE:
+-            indexSize = sizeof(GLubyte);
+-            break;
+-        default:
+-            return;
+-        }
+-
+-        const size_t bytes = static_cast<size_t>(count) * indexSize;
+-
+-        // The tracked binding rather than a driver round trip. It is the driver's
+-        // name, so it goes straight back to GLES.glBindBuffer, and it is asked for
+-        // before the temporary bind below, which is the only window in which this
+-        // function makes the two disagree. gl/gl.cpp's depth-clear triangle is the
+-        // one path in the layer that leaves the driver on a vertex array the
+-        // tracked state does not follow, and the element array binding is vertex
+-        // array state; see the note on the accessor in gl/buffer.cpp.
+-        const GLuint prevElementBuffer = mg_driver_bound_buffer(GL_ELEMENT_ARRAY_BUFFER);
+-
+-        void* tempIndices = basevertex_staging(bytes);
+-
+-        if (prevElementBuffer != 0) {
+-            // Redundant on paper -- that buffer is already bound -- but it is what
+-            // guarantees the map below reads the buffer this call resolved, the
+-            // same way gl/restart.cpp and gl/multidraw.cpp do it.
+-            GLES.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, prevElementBuffer);
+-            // Read-only, and it has to stay a map: gl/buffer.cpp tracks a buffer's
+-            // size but never its contents, so there is no shadow copy of the index
+-            // data to rebase from.
+-            void* srcData =
+-                GLES.glMapBufferRange(GL_ELEMENT_ARRAY_BUFFER,
+-                                      static_cast<GLintptr>(reinterpret_cast<uintptr_t>(indices)),
+-                                      static_cast<GLsizeiptr>(bytes), GL_MAP_READ_BIT);
+-            if (!srcData) {
+-                // An immutable or persistently mapped index buffer cannot be read
+-                // back, and there is no driver base vertex on this path to fall
+-                // back to. Drop the draw rather than place the geometry at the
+-                // wrong vertices.
+-                return;
+-            }
+-            memcpy(tempIndices, srcData, bytes);
+-            GLES.glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+-        } else {
+-            if (!indices) return;
+-            memcpy(tempIndices, indices, bytes);
+-        }
+-
+-        switch (type) {
+-        case GL_UNSIGNED_INT:
+-            for (GLsizei j = 0; j < count; ++j) {
+-                ((GLuint*)tempIndices)[j] += basevertex;
+-            }
+-            break;
+-        case GL_UNSIGNED_SHORT:
+-            for (GLsizei j = 0; j < count; ++j) {
+-                ((GLushort*)tempIndices)[j] += basevertex;
+-            }
+-            break;
+-        case GL_UNSIGNED_BYTE:
+-            for (GLsizei j = 0; j < count; ++j) {
+-                ((GLubyte*)tempIndices)[j] += basevertex;
+-            }
+-            break;
+-        }
+-
+-        // One persistent scratch buffer instead of a glGenBuffers/glDeleteBuffers
+-        // pair per draw call.
+-        basevertex_check_context();
+-        if (!g_basevertex_ibo) GLES.glGenBuffers(1, &g_basevertex_ibo);
+-        GLES.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g_basevertex_ibo);
+-        GLES.glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(bytes), tempIndices, GL_STREAM_DRAW);
+-
+-        GLES.glDrawElements(mode, count, type, nullptr);
+-
+-        GLES.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, prevElementBuffer);
++        draw_rebased_elements(mode, count, type, indices, basevertex, -1);
+ 
+         CHECK_GL_ERROR
+     } else {
+@@ -493,9 +504,8 @@ void glDrawElementsInstancedBaseVertex(GLenum mode, GLsizei count, GLenum type,
+         GLES.glDrawElementsInstancedBaseVertex(mode, count, type, indices, instancecount, basevertex);
+     } else if (basevertex == 0) {
+         GLES.glDrawElementsInstanced(mode, count, type, indices, instancecount);
+-    } else {
+-        DR_WARN_ONCE("glDrawElementsInstancedBaseVertex: no base vertex support on this context, drawing without it");
+-        GLES.glDrawElementsInstanced(mode, count, type, indices, instancecount);
++    } else if (count > 0) {
++        draw_rebased_elements(mode, count, type, indices, basevertex, instancecount);
+     }
+     CHECK_GL_ERROR
+ }
+diff --git a/MobileGlues-cpp/gles/loader.cpp b/MobileGlues-cpp/gles/loader.cpp
+index 726ff47..087a2c7 100644
+--- a/MobileGlues-cpp/gles/loader.cpp
++++ b/MobileGlues-cpp/gles/loader.cpp
+@@ -695,5 +695,17 @@ void init_target_gles() {
+         } else {
+             g_gles_func.glDrawElementsBaseVertex = nullptr;
+         }
++        // eglGetProcAddress hands back a stub that draws nothing for functions the driver lacks.
++        const char* suffix = g_gles_caps.GL_OES_draw_elements_base_vertex   ? "OES"
++                             : g_gles_caps.GL_EXT_draw_elements_base_vertex ? "EXT"
++                                                                            : nullptr;
++        g_gles_func.glDrawRangeElementsBaseVertex =
++            suffix ? (glDrawRangeElementsBaseVertex_PTR)proc_address(
++                         gles, (std::string("glDrawRangeElementsBaseVertex") + suffix).c_str())
++                   : nullptr;
++        g_gles_func.glDrawElementsInstancedBaseVertex =
++            suffix ? (glDrawElementsInstancedBaseVertex_PTR)proc_address(
++                         gles, (std::string("glDrawElementsInstancedBaseVertex") + suffix).c_str())
++                   : nullptr;
+     }
+ }

@@ -1,0 +1,34 @@
+# source: https://github.com/FCL-Team/FoldCraftLauncher/issues/1598 [https://github.com/user-attachments/files/28905298/hs_err_pid21500.log.txt]
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x00000076f3fc2c30, pid=21500, tid=21789
+#
+# JRE version: OpenJDK Android Runtime Environment (25.0.3) (build 25.0.3-internal-adhoc.runner.openjdk)
+# Java VM: OpenJDK 64-Bit Server VM (25.0.3-internal-adhoc.runner.openjdk, mixed mode, tiered, compressed oops, compressed class ptrs, g1 gc, linux-aarch64)
+# Problematic frame:
+# C  [libGLESv2_angle.so+0x166c30]
+#
+# Core dump will be written. Default location: core.21500 (may not exist)
+#
+# If you would like to submit a bug report, please visit:
+#   https://bugreport.java.com/bugreport/crash.jsp
+# The crash happened outside the Java Virtual Machine in native code.
+# See problematic frame for where to report the bug.
+#
+
+---------------  S U M M A R Y ------------
+
+
+Host: AArch64, 8 cores, 7G, Linux
+Time: Sat Jun 13 08:50:31 2026 CST elapsed time: 16.404722 seconds (0d 0h 0m 16s)
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x000000772354a800):  JavaThread "Render thread"        [_thread_in_native, id=21789, stack(0x00000076f2c5a000,0x00000076f2e57d50) (2039K)]
+
+Stack: [0x00000076f2c5a000,0x00000076f2e57d50],  sp=0x00000076f2e56c20,  free space=2035k
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+C  [libGLESv2_angle.so+0x166c30]
+C  [libmobileglues.so+0x5686d0]  glGetError+0x14
+j  org.lwjgl.system.JNI.callI(J)I+0

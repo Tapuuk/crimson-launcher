@@ -1,0 +1,23 @@
+# source: https://github.com/IrisShaders/Iris/issues/3292 [https://mclo.gs/7g9NKFX]
+[16:45:48] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:48] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:48] [Render thread/INFO]: OpenGL debug context activated.
+[16:45:48] [Render thread/INFO]: Modifying process environment to apply workarounds for the AMD graphics driver...
+[16:45:49] [ForkJoinPool.commonPool-worker-1/WARN]: [Iris Update Check] This version doesn't have an update index, skipping.
+[16:45:49] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:49] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:49] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:49] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:49] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:49] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:50] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:50] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:50] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:45:50] [UPnP Gateway Finder /**.**.**.**/INFO]: Found UPnP gateway: **.**.**.**
+[16:46:06] [Render thread/WARN]: Failed to create window:
+net.minecraft.class_1041$class_4716: GLFW error 65543: WGL: Failed to create OpenGL context
+	at net.minecraft.client.util.Window.throwGlError(Window.java:212)
+	at knot//org.lwjgl.glfw.GLFWErrorCallbackI.callback(GLFWErrorCallbackI.java:43)
+	at knot//org.lwjgl.system.JNI.invokePPPP(Native Method)
+	at knot//org.lwjgl.glfw.GLFW.nglfwCreateWindow(GLFW.java:2058)
+	at knot//org.lwjgl.glfw.GLFW.glfwCreateWindow(GLFW.java:2229)

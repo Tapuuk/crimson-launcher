@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    "Eras are checked top to bottom; the first whose 'since' is at or below the Minecraft version wins. Snapshots and pre-releases count as the release they lead to.",
+    "Each era lists renderers best first. The first one the phone supports is recommended; the rest, in order, form the fallback chain.",
+    "In an era with gameHasVulkanBackend, native Vulkan stays first unless it crashed before the first frame on this phone.",
+    "Zink is never picked on the emulator's GFXStream Vulkan or on software Vulkan (SwiftShader, llvmpipe): it crashes there with SIGSEGV, while MobileGlues runs.",
+    "native_vulkan needs what VulkanBackend checks, read from the 26.3 client: Vulkan 1.2, the device extensions VK_KHR_dynamic_rendering, VK_KHR_synchronization2, VK_EXT_vertex_attribute_divisor, VK_KHR_push_descriptor and VK_KHR_swapchain, by those names even where a newer Vulkan has them built in, and the features multiDrawIndirect, drawIndirectFirstInstance, samplerAnisotropy, shaderDrawParameters, timelineSemaphore, hostQueryReset, synchronization2, dynamicRendering and vertexAttributeInstanceRateDivisor. When only the Vulkan version is known (the native probe failed) the extensions and features are unknown and the gate lets the renderer through; the pre-first-frame crash fallback covers a wrong guess. Without them Minecraft drops to OpenGL inside its Vulkan window, and the engine's GL bridge can't draw to a window Vulkan already used, so the screen stays black. MobileGlues as its own chain entry starts clean instead.",
+    "Mojang's Vulkan backend first shipped in 26.2 Snapshot 1. Only no Vulkan or a missing VK_KHR_dynamic_rendering rules it out; the game crashes on start there.",
+    "lastResort renderers are added at the end of every chain they fit, so each chain reaches a renderer the engine ships.",
+    "Renderer ABIs and GPU needs are first guesses until the device matrix runs.",
+    "gpuEnv sets driver switches for matching GPUs: Turnip for Zink on Adreno 6xx-7xx (the engine loads it on Android 9+, arm64 only) and ANGLE under MobileGlues on Mali with Vulkan 1.2. Each is dropped while the latest launch with it crashed in the renderer before its first frame, so the next launch uses the system driver.",
+    "TODO(device-test): Turnip stops at Adreno 799 until a device test covers Adreno 8xx.",
+    "LTW is not shipped: its license history (relicensed from All Rights Reserved, with takedown demands against launchers that bundled it) makes it a risk for a fallback MobileGlues and Zink already cover."
+  ],
+  "eras": [
+    {
+      "id": "vulkan_backend",
+      "since": "26.2",
+      "gameHasVulkanBackend": true,
+      "renderers": [
+        "native_vulkan",
+        "mobileglues",
+        "zink"
+      ]
+    },
+    {
+      "id": "modern",
+      "since": "1.17",
+      "weeklySnapshotSince": "20w45a",
+      "renderers": [
+        "mobileglues",
+        "zink"
+      ]
+    },
+    {
+      "id": "legacy",
+      "renderers": [
+        "gl4es",
+        "mobileglues",
+        "zink"
+      ]
+    }
+  ],
+  "renderers": [
+    {
+      "id": "native_vulkan",
+      "name": "Vulkan (built into Minecraft)",
+      "api": "VULKAN",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
+      "vulkan": {
+        "min": "1.2",
+        "extensions": [
+          {
+            "name": "VK_KHR_dynamic_rendering"
+          },
+          {
+            "name": "VK_KHR_synchronization2"
+          },
+          {
+            "name": "VK_EXT_vertex_attribute_divisor"
+          },
+          {
+            "name": "VK_KHR_push_descriptor"
+          },
+          {
+            "name": "VK_KHR_swapchain"
+          }
+        ],
+        "features": [
+          "multiDrawIndirect",
+          "drawIndirectFirstInstance",
+          "samplerAnisotropy",
+          "shaderDrawParameters",
+          "timelineSemaphore",
+          "hostQueryReset",
+          "synchronization2",
+          "dynamicRendering",
+          "vertexAttributeInstanceRateDivisor"
+        ]
+      }
+    },
+    {
+      "id": "mobileglues",
+      "name": "MobileGlues",
+      "api": "OPENGL",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
+      "minGles": "3.2",
+      "gpuEnv": [
+        {
+          "vendor": "ARM_MALI",
+          "vulkanMin": "1.2",
+          "env": {
+            "PL_MG_ENABLE_ANGLE": "1"
+          },
+          "reason": {
+            "code": "driver_angle",
+            "fallbackText": "MobileGlues draws through ANGLE on Mali GPUs when the phone has Vulkan 1.2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "zink",
+      "name": "Zink",
+      "api": "OPENGL",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64",
+        "x86"
+      ],
+      "vulkan": {
+        "min": "1.1",
+        "notOn": [
+          "GFXStream"
+        ]
+      },
+      "gpuEnv": [
+        {
+          "vendor": "QUALCOMM_ADRENO",
+          "adrenoMin": 600,
+          "adrenoMax": 799,
+          "minSdk": 28,
+          "abis": [
+            "arm64-v8a"
+          ],
+          "env": {
+            "POJAV_LOAD_TURNIP": "1"
+          },
+          "reason": {
+            "code": "driver_turnip",
+            "fallbackText": "Zink uses the Turnip driver, which runs it better than the system driver on Adreno GPUs."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gl4es",
+      "name": "Krypton Wrapper",
+      "api": "OPENGL",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a"
+      ],
+      "minGles": "3.0"
+    }
+  ],
+  "lastResort": [
+    "mobileglues"
+  ],
+  "jvmFlags": [
+    "-XX:+UnlockExperimentalVMOptions",
+    "-XX:+UseG1GC",
+    "-XX:MaxGCPauseMillis=50",
+    "-XX:G1NewSizePercent=20",
+    "-XX:G1ReservePercent=20",
+    "-XX:G1HeapRegionSize=32M"
+  ],
+  "xmsMaxMb": 512
+}

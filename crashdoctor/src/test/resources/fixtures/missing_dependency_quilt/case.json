@@ -1,0 +1,16 @@
+{
+  "signatureId": "missing_dependency_quilt",
+  "loader": "QUILT",
+  "mods": [
+    {
+      "fileName": "design_decor-0.4_fabric+1.20.1.jar",
+      "modId": "design_decor"
+    }
+  ],
+  "suspect": "design_decor-0.4_fabric+1.20.1.jar",
+  "firstFix": {
+    "type": "install_mod",
+    "projectId": "fabric-api",
+    "name": "fabric-api"
+  }
+}

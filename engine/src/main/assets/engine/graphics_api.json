@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "key": "preferredGraphicsBackend",
+  "values": { "OPENGL": "\"opengl\"", "VULKAN": "\"vulkan\"" },
+  "launchArg": "--graphicsBackend",
+  "launchArgValues": { "OPENGL": "opengl", "VULKAN": "vulkan" },
+  "minecraft": { "min": "26.2" },
+  "verified": true,
+  "source": "client 26.2 jar: Options.processOptions handles \"preferredGraphicsBackend\" as an OptionInstance<PreferredGraphicsApi>; the codec writes JSON strings default/opengl/vulkan and reads them with LenientJsonParser. Minecraft resets that option to default after a startup it thinks crashed, so the launch argument graphicsBackend (Main, joptsimple enum converter) is passed too; it overrides the option."
+}

@@ -1,0 +1,21 @@
+# Two pads at once, then unplug one while it still holds a button, a trigger and a stick.
+# A/B/X/Y/Start/Select/Mode are left out: apps that ignore them get DPAD_CENTER/BACK/DEL/SPACE/MENU/HOME.
+connect xbox
+connect noguide
+controller com.phonelauncher
+list
+ui Xbox Wireless Controller
+ui 8BitDo Retro Pad
+@1 stick left 0.6 0
+down lb
+trigger right 1
+sleep 400
+disconnect
+sleep 800
+list
+ui Xbox Wireless Controller
+ui 8BitDo Retro Pad
+@1 stick left 0 0
+disconnect all
+sleep 800
+ui No controller connected

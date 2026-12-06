@@ -1,0 +1,16 @@
+diff --git a/src/gl/getter.cpp b/src/gl/getter.cpp
+index 3e3dcb9..942f42c 100644
+--- a/src/gl/getter.cpp
++++ b/src/gl/getter.cpp
+@@ -1040,6 +1040,11 @@ extern "C"
+         case GL_CONTEXT_PROFILE_MASK:
+             *params = GL_CONTEXT_COMPATIBILITY_PROFILE_BIT;
+             break;
++        // GL_CONTEXT_FLAGS: the emulator's GPU contexts report the forward-compatible bit, which makes LWJGL 3.3 skip
++        // the legacy entry points (glFogfv) of a compatibility context.
++        case 0x821E:
++            *params = 0;
++            break;
+         case GL_MAX_IMAGE_UNITS: {
+             int es_params = 16;
+             gles_glGetIntegerv(pname, &es_params);

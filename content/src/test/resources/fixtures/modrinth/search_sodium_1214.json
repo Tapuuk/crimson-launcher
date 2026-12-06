@@ -1,0 +1,720 @@
+{
+ "hits": [
+  {
+   "project_id": "AANobbMI",
+   "project_type": "mod",
+   "slug": "sodium",
+   "author": "jellysquid3",
+   "title": "Sodium",
+   "description": "A high-performance rendering engine replacement for Minecraft, which greatly improves frame rates and reduces micro-stutter.",
+   "categories": [
+    "fabric",
+    "neoforge",
+    "optimization",
+    "quilt"
+   ],
+   "display_categories": [
+    "fabric",
+    "neoforge",
+    "optimization",
+    "quilt"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 253751616,
+   "icon_url": "https://cdn.modrinth.com/data/AANobbMI/295862f4724dc3f78df3447ad6072b2dcd3ef0c9_96.webp",
+   "latest_version": "c3YkZvne"
+  },
+  {
+   "project_id": "PtjYWJkn",
+   "project_type": "mod",
+   "slug": "sodium-extra",
+   "author": "FlashyReese",
+   "title": "Sodium Extra",
+   "description": "A Sodium addon that adds features that shouldn't be in Sodium.",
+   "categories": [
+    "cursed",
+    "fabric",
+    "neoforge",
+    "optimization",
+    "quilt",
+    "utility"
+   ],
+   "display_categories": [
+    "cursed",
+    "fabric",
+    "neoforge",
+    "optimization",
+    "quilt",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 107661092,
+   "icon_url": "https://cdn.modrinth.com/data/PtjYWJkn/0df4fb22a11e1dcb5e83cb0aadd275b571aca7a9_96.webp",
+   "latest_version": "f4TfteNb"
+  },
+  {
+   "project_id": "Bh37bMuy",
+   "project_type": "mod",
+   "slug": "reeses-sodium-options",
+   "author": "FlashyReese",
+   "title": "Reese's Sodium Options",
+   "description": "Alternative Options Menu for Sodium",
+   "categories": [
+    "fabric",
+    "neoforge",
+    "quilt",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "neoforge",
+    "quilt",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 89077671,
+   "icon_url": "https://cdn.modrinth.com/data/Bh37bMuy/icon.png",
+   "latest_version": "KoUrx3jJ"
+  },
+  {
+   "project_id": "EIa1eiMm",
+   "project_type": "mod",
+   "slug": "sodium-shadowy-path-blocks",
+   "author": "Rynnavinx",
+   "title": "Sodium Shadowy Path Blocks (SSPB)",
+   "description": "Reintroduces vanilla-like smooth lighting to non-full blocks (e.g. dirt paths and how they have dark shading when directly next to a full block) when using Sodium. ",
+   "categories": [
+    "decoration",
+    "fabric",
+    "neoforge",
+    "quilt"
+   ],
+   "display_categories": [
+    "decoration",
+    "fabric",
+    "neoforge",
+    "quilt"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 25561556,
+   "icon_url": "https://cdn.modrinth.com/data/EIa1eiMm/7ea3bc26470ba1f45b1c980d5058b033a752396b_96.webp",
+   "latest_version": "swAX3plf"
+  },
+  {
+   "project_id": "Es5v4eyq",
+   "project_type": "mod",
+   "slug": "sodium-options-api",
+   "author": "Txni",
+   "title": "Sodium Options API",
+   "description": "Config API for adding Sodium options with a better categories menu",
+   "categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "utility"
+   ],
+   "versions": [
+    "1.21.1",
+    "1.21.4",
+    "1.21.5"
+   ],
+   "downloads": 21518802,
+   "icon_url": "https://cdn.modrinth.com/data/Es5v4eyq/7bff17babb498584c0edd74211d97435b651c11f_96.webp",
+   "latest_version": "dMzvef0h"
+  },
+  {
+   "project_id": "PxQSWIcD",
+   "project_type": "mod",
+   "slug": "sodium-dynamic-lights",
+   "author": "Txni",
+   "title": "Sodium Dynamic Lights",
+   "description": "Multiloader port of LambDynLights that adds Sodium options integration",
+   "categories": [
+    "decoration",
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "utility"
+   ],
+   "display_categories": [
+    "decoration",
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization"
+   ],
+   "versions": [
+    "1.21.1",
+    "1.21.4",
+    "1.21.5"
+   ],
+   "downloads": 20262953,
+   "icon_url": "https://cdn.modrinth.com/data/PxQSWIcD/a5ab5515213391934e18baaf487c87e4b24ebfa3_96.webp",
+   "latest_version": "VAUPePoi"
+  },
+  {
+   "project_id": "vqqx0QiE",
+   "project_type": "mod",
+   "slug": "sodium-extras",
+   "author": "Txni",
+   "title": "Sodium Extras",
+   "description": "An add-on mod for Sodium that adds new features and customization.",
+   "categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization"
+   ],
+   "versions": [
+    "1.21.1",
+    "1.21.4",
+    "1.21.5"
+   ],
+   "downloads": 13055283,
+   "icon_url": "https://cdn.modrinth.com/data/vqqx0QiE/3fcad840acf5e9e27fc71fa195f89a769f6ad27a_96.webp",
+   "latest_version": "YPgAqjpx"
+  },
+  {
+   "project_id": "Yg1VT27P",
+   "project_type": "mod",
+   "slug": "sodium-options-mod-compat",
+   "author": "Txni",
+   "title": "Sodium Options Mod Compat",
+   "description": "Adds compatibility for various mods through Sodium Options API",
+   "categories": [
+    "decoration",
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "utility"
+   ],
+   "display_categories": [
+    "decoration",
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "utility"
+   ],
+   "versions": [
+    "1.21.1",
+    "1.21.4"
+   ],
+   "downloads": 6703107,
+   "icon_url": "https://cdn.modrinth.com/data/Yg1VT27P/ca677a47214e6428dca89dbfc80efa49e14de0b6_96.webp",
+   "latest_version": "C8El2MOS"
+  },
+  {
+   "project_id": "G8yJPRdl",
+   "project_type": "mod",
+   "slug": "sodium-core-shader-support",
+   "author": "linusdev",
+   "title": "Sodium Core Shader Support",
+   "description": "Enables resourcepacks to be able to replace sodium's shaders, similar to resourcepacks being able to replace vanilla's core shaders.",
+   "categories": [
+    "fabric",
+    "game-mechanics",
+    "neoforge"
+   ],
+   "display_categories": [
+    "fabric",
+    "game-mechanics",
+    "neoforge"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 1123672,
+   "icon_url": "https://cdn.modrinth.com/data/G8yJPRdl/2d322f159405e6c26b1962acb6b0b23ba11aded8.png",
+   "latest_version": "UUsdNhfO"
+  },
+  {
+   "project_id": "696WgnvT",
+   "project_type": "mod",
+   "slug": "sodium-extra-information",
+   "author": "anvian",
+   "title": "Sodium Extra Information",
+   "description": "A Sodium Extra addon that adds more in-game information.",
+   "categories": [
+    "cursed",
+    "fabric",
+    "game-mechanics",
+    "management",
+    "neoforge",
+    "optimization",
+    "quilt",
+    "utility"
+   ],
+   "display_categories": [
+    "cursed",
+    "fabric",
+    "neoforge",
+    "optimization",
+    "quilt",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 763557,
+   "icon_url": "https://cdn.modrinth.com/data/696WgnvT/410287c4b17a1ee494689368e9d1ced47716a05b_96.webp",
+   "latest_version": "pJ18GKr4"
+  },
+  {
+   "project_id": "iVSjpXol",
+   "project_type": "mod",
+   "slug": "sodium-fullbright",
+   "author": "luaq",
+   "title": "Sodium Fullbright",
+   "description": "Changes the maximum brightness option in Sodium from 100% to 1000%",
+   "categories": [
+    "fabric",
+    "game-mechanics",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "game-mechanics",
+    "utility"
+   ],
+   "versions": [
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 636609,
+   "icon_url": "https://cdn.modrinth.com/data/iVSjpXol/8a82946fe3d8066a885939ee904842c237ef8211_96.webp",
+   "latest_version": "mMVj8SDc"
+  },
+  {
+   "project_id": "tu2FohxL",
+   "project_type": "mod",
+   "slug": "better-sodium-video-settings-button",
+   "author": "Pieman",
+   "title": "Better Sodium Video Settings Button",
+   "description": "Moves the sodium video settings button",
+   "categories": [
+    "decoration",
+    "fabric",
+    "neoforge",
+    "utility"
+   ],
+   "display_categories": [
+    "decoration",
+    "fabric",
+    "neoforge",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8"
+   ],
+   "downloads": 565515,
+   "icon_url": "https://cdn.modrinth.com/data/tu2FohxL/d8c1c91a9e4f43e91a472528e008273c94443550.png",
+   "latest_version": "74SUZVpC"
+  },
+  {
+   "project_id": "5vV6tCDu",
+   "project_type": "mod",
+   "slug": "mc1.16.5-sodium-chinese-localization-pack",
+   "author": "LoongLy",
+   "title": "\u94a0-\u6c49\u5316\u6a21\u7ec4\uff08Sodium Chinese Localization Mod\uff09",
+   "description": "A project can translate you sodium mod into Chinese",
+   "categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "quilt"
+   ],
+   "display_categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "quilt"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 451227,
+   "icon_url": "https://cdn.modrinth.com/data/5vV6tCDu/3cae0cf6b0407d6484f02f4a2cd314b019032be6_96.webp",
+   "latest_version": "Efdv3nyn"
+  },
+  {
+   "project_id": "sTkQBVyo",
+   "project_type": "mod",
+   "slug": "xanders-sodium-options",
+   "author": "IMB11",
+   "title": "Xander's Sodium Options",
+   "description": "Minecraft-style Sodium options powered by YACL.",
+   "categories": [
+    "fabric",
+    "management",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "management",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5"
+   ],
+   "downloads": 254271,
+   "icon_url": "https://cdn.modrinth.com/data/sTkQBVyo/97ae55a771cade26987d40dfe43ef402097fe578_96.webp",
+   "latest_version": "VfezHoQ6"
+  },
+  {
+   "project_id": "6cp26sMV",
+   "project_type": "mod",
+   "slug": "sodium-device-check",
+   "author": "LoongLy",
+   "title": "Sodium/Embeddium Device Check \u94a0/\u94f7-\u8bbe\u5907\u68c0\u6d4b",
+   "description": "A minecraft mod can check you hardware and software",
+   "categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "quilt"
+   ],
+   "display_categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "quilt"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 96802,
+   "icon_url": "https://cdn.modrinth.com/data/6cp26sMV/566749d82bb3afd534387e6f74a0c2d5fb1a0707_96.webp",
+   "latest_version": "qcnGIqtt"
+  },
+  {
+   "project_id": "xtym7fz7",
+   "project_type": "mod",
+   "slug": "se-leafculling",
+   "author": "pepelys",
+   "title": "Sodium/Embeddium Leaf Culling",
+   "description": "A continuation of SodiumLeafCulling for Sodium/Embeddium.\n(Old: SodiumLeafCulling-Unofficial)",
+   "categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "forge",
+    "neoforge",
+    "optimization",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 55949,
+   "icon_url": "https://cdn.modrinth.com/data/xtym7fz7/f5c0d8d1918bef508399f5699e87fbf084415acc_96.webp",
+   "latest_version": "EBAAfmCQ"
+  },
+  {
+   "project_id": "DZoJWpsh",
+   "project_type": "mod",
+   "slug": "sneaky-sodium",
+   "author": "ananasem",
+   "title": "Sneaky Sodium",
+   "description": "Just hides away the Sodium video settings, because I like a vanilla feel of the game.",
+   "categories": [
+    "fabric",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 26549,
+   "icon_url": "https://cdn.modrinth.com/data/DZoJWpsh/a673678a2c42665bb75799393f081c7c7e5ae32c_96.webp",
+   "latest_version": "o9cHVeWw"
+  },
+  {
+   "project_id": "hoTWysuQ",
+   "project_type": "mod",
+   "slug": "sodium-relief",
+   "author": "Erotoro",
+   "title": "Sodium Relief",
+   "description": "Reduces inventory tooltip & hover stutter for smoother GUIs \u2014 a lightweight client-side optimization mod and Sodium companion. Caches tooltip layouts & text-width measurements. No FPS cost, no gameplay changes.",
+   "categories": [
+    "fabric",
+    "optimization",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "optimization",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 12452,
+   "icon_url": "https://cdn.modrinth.com/data/hoTWysuQ/df5f0d5d28f84e9013903f62a29d293a35e9fc02_96.webp",
+   "latest_version": "TMybGIUW"
+  },
+  {
+   "project_id": "ULCw7CiK",
+   "project_type": "mod",
+   "slug": "sodiumprofiles",
+   "author": "Knightiix",
+   "title": "Sodium Profiles",
+   "description": "Sodium Profiles Slug: sodium-profiles Summary: Switch between Sodium video presets with a single key while you play. Performance, Balanced, Quality and up to five of your own, no menus involved.",
+   "categories": [
+    "fabric",
+    "game-mechanics",
+    "management",
+    "optimization"
+   ],
+   "display_categories": [
+    "fabric",
+    "game-mechanics",
+    "management",
+    "optimization"
+   ],
+   "versions": [
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 351,
+   "icon_url": "https://cdn.modrinth.com/data/ULCw7CiK/9792c6747a9be4726004e8226277f2099b8bfe1b_96.webp",
+   "latest_version": "ZpgOVm3P"
+  },
+  {
+   "project_id": "RSeLon5O",
+   "project_type": "mod",
+   "slug": "particle-core",
+   "author": "fzzyhmstrs",
+   "title": "Particle Core",
+   "description": "Particle optimizations: Culling, rendering optimizations, configurable particle-type-specific spawn reduction, and potion particle disabling. Compatible with Sodium, improves performance over Sodium alone.",
+   "categories": [
+    "fabric",
+    "forge",
+    "game-mechanics",
+    "management",
+    "neoforge",
+    "optimization",
+    "quilt",
+    "utility"
+   ],
+   "display_categories": [
+    "fabric",
+    "forge",
+    "game-mechanics",
+    "neoforge",
+    "optimization",
+    "quilt",
+    "utility"
+   ],
+   "versions": [
+    "1.21",
+    "1.21.1",
+    "1.21.10",
+    "1.21.11",
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9"
+   ],
+   "downloads": 18903293,
+   "icon_url": "https://cdn.modrinth.com/data/RSeLon5O/147110a6a4457b2f287f68fc626771f0f8ef2cde_96.webp",
+   "latest_version": "8MSsUBJM"
+  }
+ ],
+ "offset": 0,
+ "limit": 20,
+ "total_hits": 36
+}

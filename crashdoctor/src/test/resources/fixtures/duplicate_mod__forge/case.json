@@ -1,0 +1,22 @@
+{
+  "signatureId": "duplicate_mod",
+  "loader": "FORGE",
+  "mods": [
+    {
+      "fileName": "xenon-1.20.1-0.3.1.jar",
+      "modId": "rubidium"
+    },
+    {
+      "fileName": "embeddium-0.3.30+mc1.20.1.jar",
+      "modId": "embeddium"
+    }
+  ],
+  "suspect": "xenon-1.20.1-0.3.1.jar",
+  "firstFix": {
+    "type": "disable_mods",
+    "fileNames": [
+      "xenon-1.20.1-0.3.1.jar"
+    ]
+  },
+  "culprits": ["xenon-1.20.1-0.3.1.jar"]
+}

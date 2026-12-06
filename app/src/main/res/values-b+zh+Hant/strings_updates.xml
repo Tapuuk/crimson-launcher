@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">有可用的更新</string>
+    <string name="update_version">版本 %1$s</string>
+    <string name="update_action">更新</string>
+    <string name="update_later">稍後</string>
+    <string name="update_allow">允許</string>
+    <string name="update_allow_body">允許此應用程式安裝其他應用程式</string>
+    <string name="update_downloading">正在下載 %1$d%%</string>
+    <string name="update_downloading_unknown">正在下載…</string>
+    <string name="update_installing">正在安裝…</string>
+    <string name="update_failed">更新失敗</string>
+    <string name="update_error_offline">下載失敗</string>
+    <string name="update_error_game">請先關閉遊戲</string>
+    <string name="update_error_digest">下載的檔案已損毀</string>
+    <string name="update_error_signer">簽署金鑰不同</string>
+    <string name="update_error_install">Android 未安裝此更新</string>
+    <string name="update_why_signer">Android 只會安裝與已安裝應用程式使用相同金鑰簽署的更新。此版本使用其他金鑰簽署，因此未安裝。</string>
+    <string name="update_why_digest">下載的檔案與發布版本上的校驗碼不符，因此已刪除。</string>
+    <string name="update_check">檢查更新</string>
+    <string name="update_checking">檢查中…</string>
+    <string name="update_up_to_date">已是最新版本 · %1$s</string>
+    <string name="update_check_failed">無法檢查</string>
+</resources>

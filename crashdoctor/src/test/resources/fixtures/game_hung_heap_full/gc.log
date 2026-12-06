@@ -1,0 +1,9 @@
+# source: https://github.com/Tapuuk/crimson-launcher (SevTech: Ages 3.2.3 on Forge 1.12.2, Java 8 G1 log, 1408 MB heap)
+Java HotSpot(TM) 64-Bit Server VM (25.0-b70) for linux-aarch64 JRE (1.8.0), built on Jan 1 2020
+180.205: [GC pause (G1 Evacuation Pause) (young), 0.0412300 secs]
+   [Eden: 0.0B(256.0M)->0.0B(256.0M) Survivors: 0.0B->0.0B Heap: 1380.5M(1408.0M)->1380.5M(1408.0M)]
+188.912: [Full GC (Allocation Failure)  1394M->1205M(1408M), 1.8302000 secs]
+   [Eden: 0.0B(256.0M)->0.0B(256.0M) Survivors: 0.0B->0.0B Heap: 1394.0M(1408.0M)->1205.0M(1408.0M)]
+192.108: [Full GC (Allocation Failure)  1396M->1203M(1408M), 1.8450000 secs]
+194.384: [Full GC (Allocation Failure)  1392M->1202M(1408M), 1.8611900 secs]
+196.771: [Full GC (Allocation Failure)  1393M->1204M(1408M), 1.8730000 secs]

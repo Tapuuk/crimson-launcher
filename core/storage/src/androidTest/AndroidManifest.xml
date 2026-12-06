@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service
+            android:name="com.phonelauncher.core.storage.SettingsWriterService"
+            android:exported="false"
+            android:process=":writer" />
+    </application>
+</manifest>

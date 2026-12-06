@@ -1,0 +1,44 @@
+{
+  "signatureId": "launcher_video_modes",
+  "minecraft": "1.21.10",
+  "mods": [
+    {
+      "fileName": "sodium-fabric-0.7.3+mc1.21.10.jar",
+      "modId": "sodium",
+      "packages": [
+        "net.caffeinemc.mods.sodium"
+      ]
+    },
+    {
+      "fileName": "cubes-without-borders-3.0.0+mc1.21.5.jar",
+      "modId": "cubes-without-borders"
+    },
+    {
+      "fileName": "respackopts-4.14.0.jar",
+      "modId": "respackopts",
+      "packages": [
+        "io.gitlab.jfronny.respackopts"
+      ]
+    },
+    {
+      "fileName": "libjf-3.19.4.jar",
+      "modId": "libjf",
+      "packages": [
+        "io.gitlab.jfronny.libjf"
+      ]
+    },
+    {
+      "fileName": "iris-fabric-1.9.7+mc1.21.10.jar",
+      "modId": "iris",
+      "packages": [
+        "net.irisshaders.iris"
+      ]
+    }
+  ],
+  "suspect": "display",
+  "suspectKind": "LAUNCHER",
+  "firstFix": {
+    "type": "share_session"
+  },
+  "title": "Crimson's display info broke Video Settings"
+}

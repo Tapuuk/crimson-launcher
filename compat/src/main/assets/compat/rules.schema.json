@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rules.schema.json",
+  "title": "PhoneLauncher compatibility rules",
+  "description": "Static compatibility rules. A rule applies when its match hits the mod and every non-empty appliesTo field matches the instance. Local history on the phone beats these verdicts. Unknown keys are rejected by the app.",
+  "type": "object",
+  "required": ["schemaVersion", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 2 },
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+  },
+  "$defs": {
+    "version": { "type": "string", "pattern": "^v?[0-9]+(\\.[0-9]+)*([-+].*)?$" },
+    "versionRange": {
+      "description": "Inclusive bounds; a missing side is open.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": { "$ref": "#/$defs/version" },
+        "max": { "$ref": "#/$defs/version" }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "match", "verdict", "reason", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "description": "Unique, stable. Prefix with the source, e.g. pojav-, vulkanmod-.", "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "match": {
+          "description": "Any one id matching is enough; versionRange then narrows by the mod's own version (build metadata after '+' is ignored; an unknown mod version still matches).",
+          "type": "object",
+          "additionalProperties": false,
+          "anyOf": [{ "required": ["modrinthId"] }, { "required": ["modId"] }],
+          "dependentRequired": { "modrinthSlug": ["modrinthId"] },
+          "properties": {
+            "modrinthId": { "description": "Modrinth project id (base62, e.g. AANobbMI), not the slug.", "type": "string", "minLength": 1 },
+            "modrinthSlug": { "description": "Modrinth slug, for people reading the file; matching uses modrinthId, which must be set too.", "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+            "modId": { "description": "Id inside the jar: fabric.mod.json id, quilt id or mods.toml modId.", "type": "string", "minLength": 1 },
+            "versionRange": { "$ref": "#/$defs/versionRange" }
+          }
+        },
+        "appliesTo": {
+          "description": "Empty or missing fields mean any.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minecraft": { "$ref": "#/$defs/versionRange" },
+            "loaders": { "type": "array", "items": { "enum": ["VANILLA", "FABRIC", "QUILT", "FORGE", "NEOFORGE"] }, "uniqueItems": true },
+            "renderers": { "description": "RendererId values: gl4es, mobileglues, zink, native_vulkan.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "gpuVendors": { "type": "array", "items": { "enum": ["QUALCOMM_ADRENO", "ARM_MALI", "IMG_POWERVR", "SAMSUNG_XCLIPSE", "NVIDIA", "INTEL", "OTHER"] }, "uniqueItems": true },
+            "graphicsApis": { "type": "array", "items": { "enum": ["OPENGL", "VULKAN"] }, "uniqueItems": true },
+            "withMods": { "description": "Mod ids or Modrinth project ids; the rule applies only while one of them is installed and enabled.", "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "verdict": { "enum": ["WORKS", "RISKY", "BROKEN"] },
+        "reason": {
+          "type": "object",
+          "required": ["code", "fallbackText"],
+          "additionalProperties": false,
+          "properties": {
+            "code": { "description": "snake_case; the app shows string resource reason_<code> when it exists.", "type": "string", "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$" },
+            "fallbackText": { "description": "Short, simple words.", "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        "fix": {
+          "description": "Optional one-tap fix (core/model Fix). 'to': null on switch_renderer means the next renderer in the fallback chain.",
+          "type": "object",
+          "required": ["type"],
+          "oneOf": [
+            { "properties": { "type": { "const": "install_mod" }, "projectId": { "type": "string" }, "name": { "type": "string" }, "source": { "enum": ["MODRINTH", "LOCAL"] } }, "required": ["projectId", "name"], "additionalProperties": false },
+            { "properties": { "type": { "const": "disable_mods" }, "fileNames": { "type": "array", "items": { "type": "string" } } }, "required": ["fileNames"], "additionalProperties": false },
+            { "properties": { "type": { "const": "switch_renderer" }, "to": { "type": ["string", "null"] } }, "required": ["to"], "additionalProperties": false },
+            { "properties": { "type": { "const": "switch_graphics_api" }, "to": { "enum": ["OPENGL", "VULKAN"] } }, "required": ["to"], "additionalProperties": false },
+            { "properties": { "type": { "const": "switch_runtime" }, "javaMajorVersion": { "type": "integer" } }, "required": ["javaMajorVersion"], "additionalProperties": false },
+            { "properties": { "type": { "const": "advice" }, "code": { "type": "string" }, "fallbackText": { "type": "string" } }, "required": ["code", "fallbackText"], "additionalProperties": false }
+          ]
+        },
+        "source": { "description": "Where the claim comes from.", "type": "string", "pattern": "^https://" }
+      }
+    }
+  }
+}

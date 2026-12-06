@@ -1,0 +1,16 @@
+# source: https://github.com/lucko/spark/issues/565 [https://github.com/lucko/spark/issues/565]
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x0000000000000000, pid=457400, tid=458222
+#
+# JRE version: OpenJDK Runtime Environment Temurin-25.0.2+10 (25.0.2+10) (build 25.0.2+10-LTS)
+# Java VM: OpenJDK 64-Bit Server VM Temurin-25.0.2+10 (25.0.2+10-LTS, mixed mode, sharing, tiered, compact obj headers, z gc, linux-amd64)
+# Problematic frame:
+# C  [spark-2d229ae697ab-libasyncProfiler.so.tmp+0x270e9][thread 458223 also had an error]
+  VMThread::nativeThreadId(JNIEnv_*, _jobject*)+0x59
+#
+# Core dump will be written. Default location: Core dumps may be processed with "/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E" (or dumping to /.../minecraft/core.457400)
+#
+# An error report file with more information is saved as:
+# /.../hs_err_pid457400.log

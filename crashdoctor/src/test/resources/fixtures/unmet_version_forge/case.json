@@ -1,0 +1,10 @@
+{
+  "signatureId": "unmet_version_forge",
+  "loader": "FORGE",
+  "mods": [
+    { "fileName": "alexscaves-2.0.2.jar", "modId": "alexscaves" }
+  ],
+  "suspect": "alexscaves-2.0.2.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["alexscaves-2.0.2.jar"] },
+  "culprits": ["alexscaves-2.0.2.jar"]
+}

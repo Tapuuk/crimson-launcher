@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug adds demo mode's share folder, which lives under files/launcher. -->
+<paths>
+    <files-path name="share" path="game/cache/share/" />
+    <files-path name="demo-share" path="launcher/cache/share/" />
+</paths>

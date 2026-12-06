@@ -1,0 +1,23 @@
+{
+  "signatureId": "pc_only_native",
+  "minecraft": "1.20.1",
+  "java": 17,
+  "mods": [
+    {
+      "fileName": "fabric-api-0.92.12+1.20.1.jar",
+      "modId": "fabric-api",
+      "packages": ["net.fabricmc.fabric.api.event"]
+    },
+    {
+      "fileName": "physics-mod-3.0.20-mc-1.20.1-fabric.jar",
+      "modId": "physicsmod",
+      "packages": ["net.diebuddies.physics", "de.fabmax.physxjni", "physx"]
+    }
+  ],
+  "suspect": "physics-mod-3.0.20-mc-1.20.1-fabric.jar",
+  "firstFix": {
+    "type": "disable_mods",
+    "fileNames": ["physics-mod-3.0.20-mc-1.20.1-fabric.jar"]
+  },
+  "culprits": ["physics-mod-3.0.20-mc-1.20.1-fabric.jar"]
+}

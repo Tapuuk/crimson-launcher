@@ -1,0 +1,13 @@
+{
+  "signatureId": "mod_code_exception",
+  "mods": [
+    {
+      "fileName": "sodium-fabric-0.9.0+mc26.2.jar",
+      "modId": "sodium"
+    }
+  ],
+  "suspect": "sodium-fabric-0.9.0+mc26.2.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["sodium-fabric-0.9.0+mc26.2.jar"] },
+  "culprits": ["sodium-fabric-0.9.0+mc26.2.jar"],
+  "duringLoading": true
+}

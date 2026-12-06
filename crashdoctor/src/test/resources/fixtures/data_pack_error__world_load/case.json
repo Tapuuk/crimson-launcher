@@ -1,0 +1,10 @@
+{
+  "signatureId": "data_pack_error",
+  "suspect": "AllMobHeads.zip",
+  "suspectKind": "DATA_PACK",
+  "firstFix": {
+    "type": "disable_data_pack",
+    "pack": "AllMobHeads.zip",
+    "world": "New World"
+  }
+}

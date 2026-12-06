@@ -1,0 +1,17 @@
+{
+  "signatureId": "wrong_minecraft_version",
+  "loader": "FORGE",
+  "mods": [
+    {
+      "fileName": "omo-1.0.jar",
+      "modId": "omo"
+    }
+  ],
+  "suspect": "omo-1.0.jar",
+  "firstFix": {
+    "type": "update_mod",
+    "fileName": "omo-1.0.jar",
+    "projectId": null
+  },
+  "culprits": ["omo-1.0.jar"]
+}

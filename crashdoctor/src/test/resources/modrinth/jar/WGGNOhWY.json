@@ -1,0 +1,6 @@
+{
+ "descriptors": {
+  "fabric.mod.json": "{\n  \"schemaVersion\": 1,\n  \"id\": \"inputbooster\",\n  \"version\": \"2.0.3\",\n  \"name\": \"InputBooster\",\n  \"description\": \"Ultra-fast input registration for low-FPS PvP players. Auto-active at 200-500Hz. No toggle needed. Compatible with Sodium.\",\n  \"authors\": [\n    \"Ahaduzzaman Khan\"\n  ],\n  \"contact\": {\n    \"homepage\": \"https://modrinth.com/mod/inputbooster\",\n    \"issues\": \"https://github.com/ahaduzzamankhan/inputbooster/issues\"\n  },\n  \"license\": \"MIT\",\n  \"icon\": \"assets/inputbooster/icon.png\",\n  \"environment\": \"client\",\n  \"entrypoints\": {\n    \"client\": [\n      \"dev.inputbooster.InputBoosterMod\"\n    ]\n  },\n  \"mixins\": [\n    \"inputbooster.mixins.json\"\n  ],\n  \"depends\": {\n    \"fabricloader\": \">=0.18.5\",\n    \"fabric-api\": \"*\",\n    \"minecraft\": \">=1.21.1 <=1.21.11\",\n    \"java\": \">=17\"\n  },\n  \"suggests\": {\n    \"fabulously_optimized\": \"*\",\n    \"animatica\": \"*\"\n  }\n}"
+ },
+ "nested": {}
+}

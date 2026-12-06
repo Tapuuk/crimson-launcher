@@ -1,0 +1,9 @@
+{
+  "signatureId": "gl_context_failed",
+  "loader": "VANILLA",
+  "renderer": "gl4es",
+  "firstFix": {
+    "type": "switch_renderer",
+    "to": "mobileglues"
+  }
+}

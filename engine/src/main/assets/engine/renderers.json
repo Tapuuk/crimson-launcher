@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "renderers": [
+    {
+      "capability": {
+        "id": "mobileglues",
+        "displayName": "MobileGlues",
+        "maxGlVersion": "4.0",
+        "needsVulkan": false,
+        "abis": ["ARM64_V8A", "ARMEABI_V7A"],
+        "verified": false,
+        "notes": "OpenGL on the phone's GLES 3.2 driver. Max GL version is what MobileGlues reports on GLES 3.2; TODO(device-test) on Adreno and Mali."
+      },
+      "engineId": "opengles_mobileglues",
+      "graphicsApi": "OPENGL",
+      "glLibrary": "libmobileglues.so",
+      "eglLibrary": "libmobileglues.so",
+      "useSfpew": true,
+      "env": { "LIBGL_ES": "3" }
+    },
+    {
+      "capability": {
+        "id": "zink",
+        "displayName": "Zink (OpenGL over Vulkan)",
+        "maxGlVersion": "4.6",
+        "needsVulkan": true,
+        "abis": ["ARM64_V8A", "ARMEABI_V7A"],
+        "verified": false,
+        "notes": "Mesa Zink with the kopper Android EGL. TODO(device-test) on Turnip, Adreno and Mali drivers."
+      },
+      "engineId": "opengles3_desktopgl_zink_kopper",
+      "graphicsApi": "OPENGL",
+      "glLibrary": "libglxshim.so",
+      "eglLibrary": "libEGL_mesa.so",
+      "useSfpew": false,
+      "env": {
+        "MESA_GL_VERSION_OVERRIDE": "4.6COMPAT",
+        "MESA_GLSL_VERSION_OVERRIDE": "460",
+        "GALLIUM_DRIVER": "zink",
+        "MESA_LOADER_DRIVER_OVERRIDE": "zink",
+        "MESA_ANDROID_NO_KMS_SWRAST": "1"
+      }
+    },
+    {
+      "capability": {
+        "id": "gl4es",
+        "displayName": "Krypton Wrapper",
+        "maxGlVersion": "3.1",
+        "needsVulkan": false,
+        "minecraft": { "max": "1.16.5" },
+        "abis": ["ARM64_V8A", "ARMEABI_V7A"],
+        "verified": false,
+        "notes": "Krypton Wrapper (NG-GL4ES R0.4.5) on the phone's GLES 3 driver, through the engine's GL4ES bridge and the system EGL. Reports GL 3.1, below the 3.2 core profile Minecraft 1.17 needs. TODO(device-test) on Adreno and Mali."
+      },
+      "engineId": "opengles3",
+      "graphicsApi": "OPENGL",
+      "glLibrary": "libng_gl4es.so",
+      "eglLibrary": "libEGL.so",
+      "useSfpew": false,
+      "env": {
+        "LIBGL_ES": "3",
+        "LIBGL_GL": "31",
+        "LIBGL_USE_MC_COLOR": "1"
+      }
+    },
+    {
+      "capability": {
+        "id": "native_vulkan",
+        "displayName": "Vulkan (Minecraft's own)",
+        "needsVulkan": true,
+        "minecraft": { "min": "26.2" },
+        "abis": ["ARM64_V8A"],
+        "verified": false,
+        "notes": "Minecraft's Vulkan backend on the system driver. 64-bit only, as Minecraft has required since 1.20.5. Needs Vulkan 1.2, VK_KHR_dynamic_rendering, VK_KHR_synchronization2, VK_EXT_vertex_attribute_divisor and VK_KHR_push_descriptor. MobileGlues stays loaded for the GL calls LWJGL makes before the backend is picked."
+      },
+      "engineId": "opengles_mobileglues",
+      "graphicsApi": "VULKAN",
+      "glLibrary": "libmobileglues.so",
+      "eglLibrary": "libmobileglues.so",
+      "useSfpew": true,
+      "env": { "LIBGL_ES": "3" }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "signatureId": "renderer_native_crash",
+  "loader": "NEOFORGE",
+  "renderer": "gl4es",
+  "exitReason": "NATIVE_CRASH",
+  "signal": 6,
+  "firstFix": {
+    "type": "switch_renderer",
+    "to": "mobileglues"
+  }
+}

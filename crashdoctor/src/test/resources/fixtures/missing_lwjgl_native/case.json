@@ -1,0 +1,9 @@
+{
+  "signatureId": "missing_lwjgl_native",
+  "loader": "VANILLA",
+  "firstFix": {
+    "type": "advice",
+    "code": "repair_game_files",
+    "fallbackText": "Use Download all on the game's Version page."
+  }
+}

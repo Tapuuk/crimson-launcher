@@ -1,0 +1,14 @@
+{
+  "signatureId": "no_match",
+  "mods": [
+    {
+      "fileName": "lithium-fabric-0.17.0+mc26.2.jar",
+      "modId": "lithium"
+    }
+  ],
+  "firstFix": {
+    "type": "advice",
+    "code": "unknown_crash",
+    "fallbackText": "Share the session so someone can look at the logs."
+  }
+}

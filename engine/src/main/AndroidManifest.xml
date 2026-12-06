@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- SDL offers the phone's vibrator as a haptic device; rumble throws without this. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+
+    <application
+        android:allowNativeHeapPointerTagging="false"
+        android:isGame="true"
+        tools:targetApi="36">
+
+        <activity
+            android:name="com.phonelauncher.engine.game.GameActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|navigation|touchscreen|locale|layoutDirection|fontScale|fontWeightAdjustment|colorMode|grammaticalGender|mcc|mnc"
+            android:excludeFromRecents="false"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:process=":game"
+            android:resizeableActivity="false"
+            android:screenOrientation="sensorLandscape"
+            android:taskAffinity="com.crimsonlauncher.game"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <service
+            android:name="com.phonelauncher.engine.game.GameService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:process=":game">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs the Minecraft Java game the user started; the game's JVM lives in this process." />
+        </service>
+
+        <service
+            android:name="com.phonelauncher.engine.game.InstallerService"
+            android:exported="false"
+            android:process=":installer" />
+    </application>
+</manifest>

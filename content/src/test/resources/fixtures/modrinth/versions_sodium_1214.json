@@ -1,0 +1,827 @@
+[
+ {
+  "id": "74SUZVpC",
+  "project_id": "tu2FohxL",
+  "name": "BSVSB 1.21 v4.0.0-alpha.0 Fabric",
+  "version_number": "4.0.0-alpha.0",
+  "game_versions": [
+   "1.21",
+   "1.21.1",
+   "1.21.2",
+   "1.21.3",
+   "1.21.4",
+   "1.21.5",
+   "1.21.6",
+   "1.21.7",
+   "1.21.8"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [],
+  "date_published": "2024-09-14T23:43:03.296536Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "7a765762dba61a9511c52760cc1624b70978f45c",
+     "sha512": "ef36262e3d9a3385868c4ee5e33794750e52ffbdcce41c6a8bcc16edd0986ef182829c2288907e1a06e8ea392bbc80ea4006060143bd935f5d1ef182b9338b2a"
+    },
+    "url": "https://cdn.modrinth.com/data/tu2FohxL/versions/74SUZVpC/bsvsb-fabric-4.0.0-alpha.0.jar",
+    "filename": "bsvsb-fabric-4.0.0-alpha.0.jar",
+    "primary": true,
+    "size": 20255
+   }
+  ]
+ },
+ {
+  "id": "f4TfteNb",
+  "project_id": "PtjYWJkn",
+  "name": "[Fabric] Sodium Extra 0.6.1 for Minecraft 1.21.4",
+  "version_number": "mc1.21.4-0.6.1+fabric",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric",
+   "quilt"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "YL57xq9U",
+    "file_name": null,
+    "dependency_type": "optional"
+   },
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "Bh37bMuy",
+    "file_name": null,
+    "dependency_type": "optional"
+   }
+  ],
+  "date_published": "2024-12-04T02:04:16.764960Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "c3bd0d2121653fec3c0f82a841d88e85e87f9796",
+     "sha512": "84f33cff29ecdb535cc65d836839003c8739765e0a464e011486ceaf744693b5d40f36c4ea4b117f7f00139c1dbf1b3b0e51170f4055afa03567e4079358a0e9"
+    },
+    "url": "https://cdn.modrinth.com/data/PtjYWJkn/versions/f4TfteNb/sodium-extra-fabric-0.6.1%2Bmc1.21.4.jar",
+    "filename": "sodium-extra-fabric-0.6.1+mc1.21.4.jar",
+    "primary": true,
+    "size": 360180
+   }
+  ]
+ },
+ {
+  "id": "C8El2MOS",
+  "project_id": "Yg1VT27P",
+  "name": "SodiumOptionsModCompat Fabric 1.0.0 for 1.21.4",
+  "version_number": "fabric-1.21.4-1.0.0",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "Es5v4eyq",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2025-01-01T03:52:56.239920Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "9c5ab3b6ba0e096567b60b0c5c74b8e570205da9",
+     "sha512": "31e9ebed92bb2e912e4539ef66060a8b834a49aa10b1368d18f4fea89cf2fb7d12573658aa5e31a6262345d98b3410edb87ef8e64b75b49c25cd2ee8128334f1"
+    },
+    "url": "https://cdn.modrinth.com/data/Yg1VT27P/versions/C8El2MOS/sodiumoptionsmodcompat-fabric-1.0.0-1.21.4.jar",
+    "filename": "sodiumoptionsmodcompat-fabric-1.0.0-1.21.4.jar",
+    "primary": true,
+    "size": 866493
+   }
+  ]
+ },
+ {
+  "id": "VAUPePoi",
+  "project_id": "PxQSWIcD",
+  "name": "SodiumDynamicLights Fabric 1.0.10 for 1.21.4",
+  "version_number": "fabric-1.21.4-1.0.10",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "Es5v4eyq",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2025-01-02T01:22:44.219412Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "77d63a2da096d3e4cc18f2bfeb4ccc035f7f555a",
+     "sha512": "7cffd92b17db25748b1d8af5cffd9f383959f42b7a138f64f6b34aa7441f089e1a4fe84482a190d8b1396dfb3c4deb72dad94c5be5eb04a80d23fdaab89bcbca"
+    },
+    "url": "https://cdn.modrinth.com/data/PxQSWIcD/versions/VAUPePoi/sodiumdynamiclights-fabric-1.0.10-1.21.4.jar",
+    "filename": "sodiumdynamiclights-fabric-1.0.10-1.21.4.jar",
+    "primary": true,
+    "size": 914311
+   }
+  ]
+ },
+ {
+  "id": "KoUrx3jJ",
+  "project_id": "Bh37bMuy",
+  "name": "[Fabric] Reese's Sodium Options 1.8.3",
+  "version_number": "mc1.21.4-1.8.3+fabric",
+  "game_versions": [
+   "1.21",
+   "1.21.1",
+   "1.21.2",
+   "1.21.3",
+   "1.21.4",
+   "1.21.5"
+  ],
+  "loaders": [
+   "fabric",
+   "quilt"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "PtjYWJkn",
+    "file_name": null,
+    "dependency_type": "optional"
+   },
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "YL57xq9U",
+    "file_name": null,
+    "dependency_type": "optional"
+   }
+  ],
+  "date_published": "2025-01-15T20:35:48.053463Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "c72f07a8f139f0420cbce29bd9eb29fb24db427f",
+     "sha512": "42fd766fb3f4064938389599a53c3baad29e40e6ab9cdae9a4302eaa8b2daa96af9128978348549ef47122ecf2663b2e81e5155d01a4be4eba4d03c7e6974dba"
+    },
+    "url": "https://cdn.modrinth.com/data/Bh37bMuy/versions/KoUrx3jJ/reeses-sodium-options-fabric-1.8.3%2Bmc1.21.4.jar",
+    "filename": "reeses-sodium-options-fabric-1.8.3+mc1.21.4.jar",
+    "primary": true,
+    "size": 81067
+   }
+  ]
+ },
+ {
+  "id": "dMzvef0h",
+  "project_id": "Es5v4eyq",
+  "name": "SodiumOptionsAPI Fabric 1.0.10 for 1.21.4",
+  "version_number": "fabric-1.21.4-1.0.10",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2025-01-18T20:48:20.732007Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "a9bf768be6b332aa525fe5130dcddf5f4904b84f",
+     "sha512": "36875f0dd58ab7f24bcc3be49c38a7a2b9454681e0c350e15c453d937bd878cacac5a6d32c0a293b2880024cf453df8f78235f192a76fe65376f247e0e0a35cf"
+    },
+    "url": "https://cdn.modrinth.com/data/Es5v4eyq/versions/dMzvef0h/sodiumoptionsapi-fabric-1.0.10-1.21.4.jar",
+    "filename": "sodiumoptionsapi-fabric-1.0.10-1.21.4.jar",
+    "primary": true,
+    "size": 918374
+   }
+  ]
+ },
+ {
+  "id": "mMVj8SDc",
+  "project_id": "iVSjpXol",
+  "name": "Sodium Fullbright 1.0.1",
+  "version_number": "1.0.1",
+  "game_versions": [
+   "1.21.1",
+   "1.21.10",
+   "1.21.2",
+   "1.21.3",
+   "1.21.4",
+   "1.21.5",
+   "1.21.6",
+   "1.21.7",
+   "1.21.8",
+   "1.21.9"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2025-02-14T19:00:43.931577Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "ab6c16597108fc7b95797ade983e2460bba565a0",
+     "sha512": "5cec82e166b63821df4583ec087d8275e9d26c5485301506b78814ac7ca1bafb694ee89ff32631f3e71540e755fe448d4c50a54334793b7b7809366954887ebe"
+    },
+    "url": "https://cdn.modrinth.com/data/iVSjpXol/versions/mMVj8SDc/sodium-fullbright-1.0.1.jar",
+    "filename": "sodium-fullbright-1.0.1.jar",
+    "primary": true,
+    "size": 12139
+   }
+  ]
+ },
+ {
+  "id": "o9cHVeWw",
+  "project_id": "DZoJWpsh",
+  "name": "Sneaky Sodium 1.0.3",
+  "version_number": "1.0.3",
+  "game_versions": [
+   "1.21.4",
+   "1.21.5"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2025-03-25T22:21:16.670373Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "be4c6ac81d026fed798dd8dfa638b3a56135cc6b",
+     "sha512": "c2c214d85f4418b325051ecb4a6dd7e721f69ad55d2930da161f127490172960dca0a9f9236387a62319315544b63dbdfe191cd34f47a05d73ee388ea05e728d"
+    },
+    "url": "https://cdn.modrinth.com/data/DZoJWpsh/versions/o9cHVeWw/sneakysodium-1.0.3.jar",
+    "filename": "sneakysodium-1.0.3.jar",
+    "primary": true,
+    "size": 19220
+   }
+  ]
+ },
+ {
+  "id": "VfezHoQ6",
+  "project_id": "sTkQBVyo",
+  "name": "Xander's Sodium Options 2.4.2",
+  "version_number": "2.4.2+1.21.5",
+  "game_versions": [
+   "1.21.4",
+   "1.21.5"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "Bh37bMuy",
+    "file_name": null,
+    "dependency_type": "incompatible"
+   },
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2025-04-03T16:16:29.670659Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "07afc7b68cc8b17ac6abb0271af430129865a805",
+     "sha512": "9d36193ee3d1cb7fe2e49cbf0534f14229934bb1c7ec82e09b78c6f573016c6d9a5954554b326ee01b8432dbe1b0fb37ee0973a8136e107670fa256132588844"
+    },
+    "url": "https://cdn.modrinth.com/data/sTkQBVyo/versions/VfezHoQ6/xanders-sodium-options-2.4.2%2B1.21.5.jar",
+    "filename": "xanders-sodium-options-2.4.2+1.21.5.jar",
+    "primary": true,
+    "size": 1400273
+   }
+  ]
+ },
+ {
+  "id": "c3YkZvne",
+  "project_id": "AANobbMI",
+  "name": "Sodium 0.6.13 for Fabric 1.21.4",
+  "version_number": "mc1.21.4-0.6.13-fabric",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [],
+  "date_published": "2025-04-04T00:09:49.666331Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "c881d2db971207c396b5629632437f1520c0c478",
+     "sha512": "2c72ca2ddfd27e29ff6c24fccdf6f3d80857bd1014c707017f96cb4a424f94918e53ba21d85f22e3c9171803f8d2c12c99ae857d38d8e85546cc65960b95a2f1"
+    },
+    "url": "https://cdn.modrinth.com/data/AANobbMI/versions/c3YkZvne/sodium-fabric-0.6.13%2Bmc1.21.4.jar",
+    "filename": "sodium-fabric-0.6.13+mc1.21.4.jar",
+    "primary": true,
+    "size": 1306799
+   }
+  ]
+ },
+ {
+  "id": "YPgAqjpx",
+  "project_id": "vqqx0QiE",
+  "name": "SodiumExtras Fabric 1.0.8 for 1.21.4",
+  "version_number": "fabric-1.21.4-1.0.8",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2025-04-10T17:04:46.186852Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "d7d68d6fd2f418c63e82fc0766cb4fd8b6bce9bb",
+     "sha512": "5666c9e90cbc23e64907ce0c062ef2293b60a9e8417aee5eecec85785b7a37f3f6a4bfb8e126c0b123978b2bd33584590a25a5147b989106779599a3c9f16cd3"
+    },
+    "url": "https://cdn.modrinth.com/data/vqqx0QiE/versions/YPgAqjpx/sodiumextras-fabric-1.0.8-1.21.4.jar",
+    "filename": "sodiumextras-fabric-1.0.8-1.21.4.jar",
+    "primary": true,
+    "size": 959020
+   }
+  ]
+ },
+ {
+  "id": "qcnGIqtt",
+  "project_id": "6cp26sMV",
+  "name": "Sodium Device Check \u94a0-\u8bbe\u5907\u68c0\u6d4b 4.2.9.1",
+  "version_number": "4.2.9.1",
+  "game_versions": [
+   "1.21",
+   "1.21.1",
+   "1.21.10",
+   "1.21.2",
+   "1.21.3",
+   "1.21.4",
+   "1.21.5",
+   "1.21.6",
+   "1.21.7",
+   "1.21.8",
+   "1.21.9"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2025-07-28T06:32:29.797734Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "3734b8dcf852f5748e264c7aa361da8cab736ef6",
+     "sha512": "575e3cd59be319f332a300c6c6f71c1b1fb4fa0b6d10ec6adc104ee2fd67c361240562c9f1912bc8da0afbcbb8b24ea33cc19c68fb3132e16c6468d7375660d5"
+    },
+    "url": "https://cdn.modrinth.com/data/6cp26sMV/versions/qcnGIqtt/sodium-device-check-fabric-4.2.9.1.jar",
+    "filename": "sodium-device-check-fabric-4.2.9.1.jar",
+    "primary": true,
+    "size": 196752
+   }
+  ]
+ },
+ {
+  "id": "UUsdNhfO",
+  "project_id": "G8yJPRdl",
+  "name": "SodiumCoreShaderSupport",
+  "version_number": "1.4.0-sodium0.6.13-fabric",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [],
+  "date_published": "2025-10-03T21:32:14.013309Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "3a8f6576405ab78f83f189b248c3e940882bd7b1",
+     "sha512": "b255e5879be1f94f02eb878ca1c0a7247b2a372ee0b58c718e3153467fb8d55e18d1c2e1d450436a9307791898ff7423fcab814cc0e31ed5447345285bceeec8"
+    },
+    "url": "https://cdn.modrinth.com/data/G8yJPRdl/versions/UUsdNhfO/sodiumcoreshadersupport-1.4.0-mc1.21.4-sodium0.6.13-fabric.jar",
+    "filename": "sodiumcoreshadersupport-1.4.0-mc1.21.4-sodium0.6.13-fabric.jar",
+    "primary": true,
+    "size": 47663
+   }
+  ]
+ },
+ {
+  "id": "8MSsUBJM",
+  "project_id": "RSeLon5O",
+  "name": "particle_core-0.3.3+1.21.4",
+  "version_number": "0.3.3+1.21.4",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric",
+   "quilt"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "Ha28R6CL",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "hYykXjDp",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2026-02-05T20:36:21.693511Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "28ccad7845c079465d7530fcd4008b28d6891402",
+     "sha512": "bb21410cf28690cc996eb933ff680c7852b5f230ff3e8f3cb15c20f0cba4a6998edff37469b3f8d5613f049e526cb7fbd37faa0e17bf0799af8794ea69be80c3"
+    },
+    "url": "https://cdn.modrinth.com/data/RSeLon5O/versions/8MSsUBJM/particle_core-0.3.3%2B1.21.4.jar",
+    "filename": "particle_core-0.3.3+1.21.4.jar",
+    "primary": true,
+    "size": 147396
+   }
+  ]
+ },
+ {
+  "id": "pJ18GKr4",
+  "project_id": "696WgnvT",
+  "name": "SodiumExtraInformation-2.6.0",
+  "version_number": "2.6.0",
+  "game_versions": [
+   "1.21.2",
+   "1.21.3",
+   "1.21.4",
+   "1.21.5",
+   "1.21.6",
+   "1.21.7",
+   "1.21.8"
+  ],
+  "loaders": [
+   "fabric",
+   "quilt"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "PuTjrq4T",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "PtjYWJkn",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2026-05-01T01:22:51.258797Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "8023610d20a8980119554047ec3775db8cc20836",
+     "sha512": "0c35e51f45cfa6adb09bc0713723af5393e0d48379d8c0714118cb7d5731f0ce71e9ebb6994f51f2c9699cc5455f3db86b48c63e73af48f4dc99163c20dade92"
+    },
+    "url": "https://cdn.modrinth.com/data/696WgnvT/versions/pJ18GKr4/SodiumExtraInformation-fabric-2.6.0.jar",
+    "filename": "SodiumExtraInformation-fabric-2.6.0.jar",
+    "primary": true,
+    "size": 64833
+   }
+  ]
+ },
+ {
+  "id": "swAX3plf",
+  "project_id": "EIa1eiMm",
+  "name": "SSPB 4.1.0 for Sodium 0.6.0 to 0.8.13 / Fabric",
+  "version_number": "4.1.0-fabric",
+  "game_versions": [
+   "1.21",
+   "1.21.1",
+   "1.21.2",
+   "1.21.3",
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric",
+   "quilt"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2026-05-25T23:30:46.614473Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "b326e0370fb1a6270cab51f7a11befdc1f5251b3",
+     "sha512": "8af615434c1ed713ee2ad0b21cc5f0d467ce1c863033c533dc112506f72e9c07ea11fd574120a7b2e95c2593b8c05dcefb2e14c0c1f14f7a18e5e5a02ceecf0a"
+    },
+    "url": "https://cdn.modrinth.com/data/EIa1eiMm/versions/swAX3plf/sodium-shadowy-path-blocks-fabric-4.1.0.jar",
+    "filename": "sodium-shadowy-path-blocks-fabric-4.1.0.jar",
+    "primary": true,
+    "size": 78261
+   }
+  ]
+ },
+ {
+  "id": "TMybGIUW",
+  "project_id": "hoTWysuQ",
+  "name": "Sodium Relief 1.3.0 for MC 1.21.4",
+  "version_number": "1.3.0+1.21.4",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "mOgUt4GM",
+    "file_name": null,
+    "dependency_type": "optional"
+   },
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "optional"
+   },
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2026-07-01T16:03:55.465772Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "7d923bf2b682e4c1de4c4d19c1718d747a9f6abf",
+     "sha512": "25733b74a1fc6a6c7ea5886706d58532529fea21baad0df14387ee21a4934da00bdc4fdaf64be682ad9774bb0a65c7267e814c46dc4c28510e7018d44ffe5b53"
+    },
+    "url": "https://cdn.modrinth.com/data/hoTWysuQ/versions/TMybGIUW/sodiumrelief-mc1214-1.3.0.jar",
+    "filename": "sodiumrelief-mc1214-1.3.0.jar",
+    "primary": true,
+    "size": 101057
+   }
+  ]
+ },
+ {
+  "id": "Efdv3nyn",
+  "project_id": "5vV6tCDu",
+  "name": "\u94a0-\u6c49\u5316\u6a21\u7ec4\uff08Sodium Chinese Localization Mod\uff09 3.17.8",
+  "version_number": "3.17.8",
+  "game_versions": [
+   "1.21",
+   "1.21.1",
+   "1.21.10",
+   "1.21.2",
+   "1.21.3",
+   "1.21.4",
+   "1.21.5",
+   "1.21.6",
+   "1.21.7",
+   "1.21.8",
+   "1.21.9"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2026-08-30T11:16:37.745063Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "9eba1307c344698eec847507c3b119b3b1c2d794",
+     "sha512": "85de11072ae7cc6ac3bfaf54e203599642343cf58d1f3e3eeae19ea862412179e4c5d3ec571adaadd927b23b07a91bb198c2e9b63bb5dbdbf7632cbc62848e23"
+    },
+    "url": "https://cdn.modrinth.com/data/5vV6tCDu/versions/Efdv3nyn/sclp-fabric-3.17.8.jar",
+    "filename": "sclp-fabric-3.17.8.jar",
+    "primary": true,
+    "size": 168931
+   }
+  ]
+ },
+ {
+  "id": "ZpgOVm3P",
+  "project_id": "ULCw7CiK",
+  "name": "Sodium Profiles 1.0.0+mc1.21.4",
+  "version_number": "1.0.0+mc1.21.4",
+  "game_versions": [
+   "1.21.10",
+   "1.21.11",
+   "1.21.4",
+   "1.21.5",
+   "1.21.6",
+   "1.21.7",
+   "1.21.8",
+   "1.21.9"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": "c3YkZvne",
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2026-09-15T14:23:55.437966Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "81313497f509169c276b58f4b30e155ddb153d73",
+     "sha512": "82ac96f823d29e6138c81347a13fe640f584f6b78ea62bd586e070a2a547ea2d3b68d33c68f5cc69d47adfb570c84e1735da7008a416777b1b0fced5a5bd8669"
+    },
+    "url": "https://cdn.modrinth.com/data/ULCw7CiK/versions/ZpgOVm3P/quickprofiles-1.0.0%2Bmc1.21.4.jar",
+    "filename": "quickprofiles-1.0.0+mc1.21.4.jar",
+    "primary": true,
+    "size": 114378
+   }
+  ]
+ },
+ {
+  "id": "EBAAfmCQ",
+  "project_id": "xtym7fz7",
+  "name": "Sodium/Embeddium LeafCulling 4.3.0 - Minecraft 1.21.4 Fabric",
+  "version_number": "4.3.0+mc1.21.4-fabric",
+  "game_versions": [
+   "1.21.4"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "AANobbMI",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ],
+  "date_published": "2026-11-15T05:55:59.796419Z",
+  "files": [
+   {
+    "hashes": {
+     "sha1": "002af886ca2e3792d97c780e6fa67f55988b4887",
+     "sha512": "4e91bca66f2a4686518e93abae7f88e602d53a7244d0a7287de1cb046257b8ffebf7db48aaae93b86c62777aa3344d5d9529ada8eb58c77928e8f507a6bbb977"
+    },
+    "url": "https://cdn.modrinth.com/data/xtym7fz7/versions/EBAAfmCQ/seleafculling-fabric-4.3.0%2B1.21.4.jar",
+    "filename": "seleafculling-fabric-4.3.0+1.21.4.jar",
+    "primary": true,
+    "size": 151862
+   }
+  ]
+ }
+]

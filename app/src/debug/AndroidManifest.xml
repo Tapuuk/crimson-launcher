@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
+    <application>
+        <activity
+            android:name=".debug.BricksActivity"
+            android:exported="true"
+            android:theme="@style/Theme.PhoneLauncher" />
+        <activity
+            android:name=".debug.OverlayTestActivity"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+    </application>
+</manifest>

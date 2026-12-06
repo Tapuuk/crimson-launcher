@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">Update available</string>
+    <string name="update_version">Version %1$s</string>
+    <string name="update_action">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_allow">Allow</string>
+    <string name="update_allow_body">Allow installs from this app</string>
+    <string name="update_downloading">Downloading %1$d%%</string>
+    <string name="update_downloading_unknown">Downloading…</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_failed">Update failed</string>
+    <string name="update_error_offline">Download failed</string>
+    <string name="update_error_game">Close the game first</string>
+    <string name="update_error_digest">The download was damaged</string>
+    <string name="update_error_signer">Signed with a different key</string>
+    <string name="update_error_install">Android didn\'t install it</string>
+    <string name="update_why_signer">Android only installs an update signed with the same key as the installed app. This build was signed with another key, so it was not installed.</string>
+    <string name="update_why_digest">The downloaded file didn\'t match the checksum on the release, so it was deleted.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">Up to date · %1$s</string>
+    <string name="update_check_failed">Couldn\'t check</string>
+</resources>

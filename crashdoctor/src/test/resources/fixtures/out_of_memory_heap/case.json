@@ -1,0 +1,5 @@
+{
+  "signatureId": "out_of_memory_heap",
+  "loader": "FORGE",
+  "firstFix": { "type": "set_heap", "heapMb": 4416 }
+}

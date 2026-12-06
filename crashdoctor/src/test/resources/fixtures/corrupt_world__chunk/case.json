@@ -1,0 +1,8 @@
+{
+  "signatureId": "corrupt_world",
+  "firstFix": {
+    "type": "advice",
+    "code": "restore_world_backup",
+    "fallbackText": "Restore a backup of this world, or play another world."
+  }
+}

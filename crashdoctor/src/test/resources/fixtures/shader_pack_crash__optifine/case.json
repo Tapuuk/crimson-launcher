@@ -1,0 +1,13 @@
+{
+  "signatureId": "shader_pack_crash",
+  "loader": "FORGE",
+  "mods": [
+    {
+      "fileName": "OptiFine_1.17.1_HD_U_G9.jar"
+    }
+  ],
+  "suspect": "OptiFine_1.17.1_HD_U_G9.jar",
+  "firstFix": {
+    "type": "disable_shaders"
+  }
+}

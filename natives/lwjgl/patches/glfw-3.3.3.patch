@@ -1,0 +1,61 @@
+--- a/org/lwjgl/glfw/GLFW.java
++++ b/org/lwjgl/glfw/GLFW.java
+@@ -967,8 +967,8 @@
+     }
+ 
+     public static void glfwSetWindowMonitor(@NativeType("GLFWwindow *") long window, @NativeType("GLFWmonitor *") long monitor, int xpos, int ypos, int width, int height, int refreshRate) {
+-        // weird calculation to fake pointer
+-        mGLFWWindowMonitor = window * monitor;
++        // Games look this handle up among glfwGetMonitors(), so it has to be the monitor itself.
++        mGLFWWindowMonitor = monitor;
+     }
+ 
+     public static int glfwGetWindowAttrib(@NativeType("GLFWwindow *") long window, int attrib) {
+@@ -1073,7 +1073,12 @@
+     // GLFW Window functions
+     public static long nglfwCreateContext(long share) {
+         return invokePP(share, Functions.CreateContext);
++    }
++
++    private static boolean glVersionHigher(int major, int minor, int currentMajor, int currentMinor) {
++        return major > currentMajor || (major == currentMajor && minor > currentMinor);
+     }
++
+     public static long glfwCreateWindow(int width, int height, CharSequence title, long monitor, long share) {
+         // Create an ACTUAL EGL context
+         long ptr = nglfwCreateContext(share);
+@@ -1135,8 +1140,11 @@
+                     APIVersion apiVersion = apiParseVersion(versionString);
+                     int parsedGlMajor = apiVersion.major;
+                     int parsedGlMinor = apiVersion.minor;
+-                    if (3 <= parsedGlMajor && parsedGlMajor <= 4) glMajor = parsedGlMajor;
+-                    if (3 <= parsedGlMinor && parsedGlMinor <= 6) glMinor = parsedGlMinor;
++                    if (3 <= parsedGlMajor && parsedGlMajor <= 4 && 0 <= parsedGlMinor && parsedGlMinor <= 6
++                            && glVersionHigher(parsedGlMajor, parsedGlMinor, glMajor, glMinor)) {
++                        glMajor = parsedGlMajor;
++                        glMinor = parsedGlMinor;
++                    }
+                     System.out.println("Driver "+glDriver+" GL string returned "+ parsedGlMajor + parsedGlMinor);
+                 } catch (Throwable ignored){} // In case the string is invalid/garbage
+             }
+@@ -1145,12 +1153,15 @@
+                 IntBuffer version = stack.ints(0, 0);
+                 callPV(GL_MAJOR_VERSION, memAddress(version, 0), GetIntegerv);
+                 int parsedGlMajor = version.get(0);
+-                int parsedGlMinor = version.get(1);
+-                if (callI(GetError) == GL_NO_ERROR &&
+-                        3 <= parsedGlMajor && parsedGlMajor <= 4) glMajor = parsedGlMajor;
++                boolean majorOk = callI(GetError) == GL_NO_ERROR;
+                 callPV(GL_MINOR_VERSION, memAddress(version, 1), GetIntegerv);
+-                if (callI(GetError) == GL_NO_ERROR &&
+-                        3 <= parsedGlMinor && parsedGlMinor <= 4) glMinor = parsedGlMinor;
++                boolean minorOk = callI(GetError) == GL_NO_ERROR;
++                int parsedGlMinor = version.get(1);
++                if (majorOk && minorOk && 3 <= parsedGlMajor && parsedGlMajor <= 4 && 0 <= parsedGlMinor && parsedGlMinor <= 4
++                        && glVersionHigher(parsedGlMajor, parsedGlMinor, glMajor, glMinor)) {
++                    glMajor = parsedGlMajor;
++                    glMinor = parsedGlMinor;
++                }
+                 System.out.println("Driver "+glDriver+" GL version returned "+ parsedGlMajor + parsedGlMinor);
+             }
+             System.out.println("Using GL version "+glMajor+glMinor+" for GLFW window context!");

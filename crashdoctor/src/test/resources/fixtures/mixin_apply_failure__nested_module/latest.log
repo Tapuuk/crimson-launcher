@@ -1,0 +1,7 @@
+# source: https://modrinth.com/modpack/fabulously-optimized/version/kKonWfiD [run on an emulator: Fabric Loader 0.13.3, cloth-config 4.14.54 beside the pack's other mods]
+[23:41:07] [main/INFO]: [STDOUT]: Using GL version 30 for GLFW window context!
+[23:41:07] [main/ERROR]: Critical injection failure: LVT in net/minecraft/class_309::method_1466(JIIII)V has incompatible changes at opcode 389 in callback cloth-client-events-v0.mixins.json:MixinKeyboard->@Inject::onKeyAfter(JIIIILorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;Lnet/minecraft/class_4069;[Z)V from mod cloth-client-events-v0.
+ Expected: [Lnet/minecraft/class_4069;, [Z]
+    Found: [Lnet/minecraft/class_4069;, Z]
+Available: [Lnet/minecraft/class_4069;, Z, [Z]
+[23:41:07] [main/WARN]: FileSystem for org_codehaus_groovy_groovy 3.0.3 has been closed unexpectedly, existing root path references may break!

@@ -1,0 +1,17 @@
+{
+  "signatureId": "java_version_mismatch",
+  "mods": [
+    {
+      "fileName": "DupeMe-1.0.jar",
+      "modId": "dupeme",
+      "packages": [
+        "org.nightlyeu"
+      ]
+    }
+  ],
+  "suspect": "DupeMe-1.0.jar",
+  "firstFix": {
+    "type": "switch_runtime",
+    "javaMajorVersion": 21
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "signatureId": "launcher_code_exception",
+  "mods": [
+    {
+      "fileName": "sodium-fabric-0.7.3+mc1.21.10.jar",
+      "modId": "sodium",
+      "packages": ["net.caffeinemc.mods.sodium"]
+    }
+  ],
+  "suspect": "launcher",
+  "suspectKind": "LAUNCHER",
+  "firstFix": {
+    "type": "switch_renderer",
+    "to": "gl4es"
+  },
+  "rendererFirst": false
+}

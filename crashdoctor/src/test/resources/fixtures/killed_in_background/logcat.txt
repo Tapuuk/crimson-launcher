@@ -1,0 +1,37 @@
+# source: https://github.com/urbandroid-team/dont-kill-my-app/issues/307 [https://github.com/urbandroid-team/dont-kill-my-app/issues/307#issuecomment-814415955]
+04-06 13:31:10.522   722 12788 I EDEN    : [Exynos][EDEN][v1.6.7-2][EDEN_RT_STUB] ExecuteReq:691: (+)
+04-06 13:31:10.523   766 11788 I EDEN    : [Exynos][EDEN][v1.6.7-2][RT::EdenRuntime] ExecuteReq:345: (+) modelId=76600005, mode=2
+04-06 13:31:10.524   679   679 I Zygote  : Process 12013 exited due to signal 9 (Killed)
+04-06 13:31:10.526  1142  2170 D StorageManagerService: getExternalStorageMountMode: uid=1000 packageName=com.samsung.android.provider.filterprovider
+04-06 13:31:10.526  1142  2170 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 1000; state: DISABLED
+04-06 13:31:10.527  1142  4177 I ActivityManager: Process com.samsung.android.app.routines (pid 12013) has died: cch+35 CEM (140,1876)
+04-06 13:31:10.528  1142  2170 W ActivityManager: wait for provider publish: waiters=1 callerApp=ProcessRecord{6c14494 12542:com.sec.android.app.camera/u0a111} cpr=ContentProviderRecord{95a775a u0 com.samsung.android.provider.filterprovider/.FilterProvider}
+04-06 13:31:10.531  1142  4184 D SensorService: Calling batch handle==2 flags=0 rate=20000000 timeout== 0
+04-06 13:31:10.534  2907  2907 E HostManager: onTrimMemory [15]
+04-06 13:31:10.535  3201  3201 I SAFrameworkService: onTrimMemory(15): clearing caches...
+04-06 13:31:10.535 20501 20501 I [-3]oneconnect[1.7.64.21_01][CORE]: [SCMain][QCApp].onTrimMemory - ************** lvl=15 elapsed=0ms
+04-06 13:31:10.535  3201  3201 W SaBufferPool: ClearCache : Current cache size is lesser than the threshold of 0
+04-06 13:31:10.536  3690  3690 W DMASA[U]: [AppLogData]onTrimMemory(15):1617726670536
+04-06 13:31:10.537  3690  3690 W DMASA[C]: [DiagMonAgentApplication]onTrimMemory (15)
+04-06 13:31:10.537  2115  2115 D SystemUIService: onTrimMemory = 15
+04-06 13:31:10.537  2115  2115 D StatusBar: onTrimMemory = 15
+04-06 13:31:10.537  2115  2115 D SystemUIService: onTrimMemory : 15
+04-06 13:31:10.537  2115  2115 D SystemUIService: Starting getMemoryInfo in MemoryInfoReporter thread.
+04-06 13:31:10.540 20490 20490 I [-3]oneconnect[1.7.64.21_01][RECEIVER]: [SCMain][QCApp].onTrimMemory - ************** lvl=15 elapsed=0ms
+04-06 13:31:10.540 12542 12542 E SeslRecyclerView: No adapter attached; skipping layout
+04-06 13:31:10.540  2802  2802 W DeviceManager_FLP: onTrimMemory : 15
+04-06 13:31:10.540  2802  2802 I GpsSessionManager_FLP: arrangeInvalidSessions
+04-06 13:31:10.541   466   466 I lmkd    : 5(delay),0(swap), 0(freelimit) memory pressure events were skipped after a kill!
+04-06 13:31:10.541 12542 12542 W Camera11: onTrimMemory : 15
+04-06 13:31:10.542  2115 12805 D SystemUIService:  - Memory Information -
+04-06 13:31:10.547  7610  7610 I AppBase : AppBase.onTrimMemory():781 onTrimMemory(): 15
+04-06 13:31:10.549 20936 20936 I [-3]oneconnect[1.7.64.21_01][MDE]: [SCMain][QCApp].onTrimMemory - ************** lvl=15 elapsed=0ms
+04-06 13:31:10.550 12542 12597 I SemDvfsHyPerManager: acquire hyper - com.sec.android.app.camera/12542@0, type = 18
+04-06 13:31:10.551   718   718 I HYPER-HAL: [ResourceManager.cpp]getResourceManager(): Resouce not supported on this device - resourceID : 0x12
+04-06 13:31:10.551   718   718 E HYPER-HAL: [HyPerManager.cpp]getSupportedFrequency(): mRscManager is NULL
+04-06 13:31:10.552   718   718 E HYPER-HAL: [HyPer.cpp]getSupportedFrequency(): AIDL getTable is NULL
+04-06 13:31:10.552   466   466 I lmkd    : cached 2, sandbox(not0) 0
+04-06 13:31:10.554 12542 12597 I CallStateManager: onCallStateChanged : 0
+04-06 13:31:10.558   710   710 I Sensors : batch(2) - gyro_sensor try to batching with 20000000
+04-06 13:31:10.560   466   466 I lmkd    : Reclaim 'com.samsung.android.biometrics.app.setting' (11292), uid 1000, oom_adj 925, state 19 to free 175588kB; reason: low watermark is breached and swap is low (407196kB < 262140kB)
+04-06 13:31:10.564 12229 12328 I ReactNativeJNI: Memory warning (pressure level: TRIM_MEMORY_RUNNING_CRITICAL) received by JS VM, running a GC

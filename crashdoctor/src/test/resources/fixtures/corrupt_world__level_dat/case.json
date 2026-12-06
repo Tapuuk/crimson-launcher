@@ -1,0 +1,11 @@
+{
+  "signatureId": "corrupt_world",
+  "loader": "FORGE",
+  "suspect": "TKM-MadCraft",
+  "suspectKind": "WORLD",
+  "firstFix": {
+    "type": "advice",
+    "code": "restore_world_backup",
+    "fallbackText": "Restore a backup of this world, or play another world."
+  }
+}

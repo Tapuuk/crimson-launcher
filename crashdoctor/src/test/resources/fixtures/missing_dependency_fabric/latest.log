@@ -1,0 +1,44 @@
+# source: https://github.com/FabricMC/fabric-api/issues/4306
+Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+A potential solution has been determined, this may resolve your problem:
+	 - Install fabric-api, version 0.92.2+1.20.1 or later.
+	 - Install fabric, version 0.91.0+1.20.1 or later.
+	 - Install fabric-transfer-api-v1, version 3.0.1 or later.
+More details:
+	 - Mod 'Ad Astra' (ad_astra) 1.15.19 requires any version of fabric-api, which is missing!
+	 - Mod 'Resourceful Lib' (resourcefullib) 2.1.29 requires any version of fabric, which is missing!
+	 - Mod 'Botarium' (botarium) 2.3.4 requires any version of fabric, which is missing!
+	 - Mod 'Ad Astra: Giselle Addon' (ad_astra_giselle_addon) 6.16 requires any version of fabric, which is missing!
+	 - Mod 'AppleSkin' (appleskin) 2.5.1+mc1.20 requires any version of fabric-api, which is missing!
+	 - Mod 'Architectury' (architectury) 9.2.14 requires version 0.66.0 or later of fabric-api, which is missing!
+	 - Mod 'AzureLib Armor' (azurelibarmor) 2.0.13 requires any version of fabric-api, which is missing!
+	 - Mod 'Bookshelf' (bookshelf) 20.2.13 requires any version of fabric, which is missing!
+	 - Mod 'BotanyPots' (botanypots) 13.0.39 requires any version of fabric, which is missing!
+	 - Mod 'BotanyTrees' (botanytrees) 9.0.17 requires any version of fabric, which is missing!
+	 - Mod 'CompactStorage' (compact_storage) 6.0.1.64 requires any version of fabric, which is missing!
+	 - Mod 'CraftedCore' (craftedcore) 5.7 requires any version of fabric, which is missing!
+	 - Mod 'CraftedCore' (craftedcore) 5.7 requires any version of fabric-api, which is missing!
+	 - Mod 'CreativeCore' (creativecore) 2.12.24 requires any version of fabric-api, which is missing!
+	 - Mod 'Dank Storage' (dankstorage) 15 requires any version of fabric, which is missing!
+	 - Mod 'MmmMmmMmmMmm' (dummmmmmy) 1.20-2.0.5 requires any version of fabric, which is missing!
+	 - Mod 'Moonlight' (moonlight) 1.20-2.13.39 requires version 0.86.0 or later of fabric, which is missing!
+	 - Mod 'DoctorWhoMod' (dwm) 1.0.12 requires any version of fabric, which is missing!
+	 - Mod 'Forge Config API Port' (forgeconfigapiport) 8.0.1 requires version 0.83.0 or later of fabric-api, which is missing!
+	 - Mod 'EnchantmentDescriptions' (enchdesc) 17.1.19 requires any version of fabric, which is missing!
+	 - Mod 'Explorer's Compass' (explorerscompass) 1.20.1-2.2.3-fabric requires any version of fabric, which is missing!
+	 - Mod 'Exposure' (exposure) 1.7.7 requires version 0.88.1 or later of fabric-api, which is missing!
+	 - Mod 'Exposure' (exposure) 1.7.7 requires any version of fabric, which is missing!
+	 - Mod 'FirstPerson' (firstperson) 2.4.6 requires any version of fabric-api, which is missing!
+	 - Mod 'Framework' (framework) 0.7.12 requires any version of fabric, which is missing!
+	 - Mod 'GeckoLib 4' (geckolib) 4.4.9 requires version 0.92.0+1.20.1 or later of fabric-api, which is missing!
+	 - Mod 'Immersive Portals' (immersive_portals) 3.3.9 requires version 0.87.0 or later of fabric-api, which is missing!
+	 - Mod 'Immersive Portals Core' (imm_ptl_core) 3.3.9 requires version 0.28.1 or later of fabric, which is missing!
+	 - Mod 'QMiscUtil' (q_misc_util) 3.3.9 requires version 0.28.1 or later of fabric, which is missing!
+	 - Mod 'Just Enough Items' (jei) 15.20.0.105 requires version 0.92.2+1.20.1 or later of fabric-api, which is missing!
+	 - Mod 'Journeymap' (journeymap) 5.10.3 requires any version of fabric, which is missing!
+	 - Mod 'Lootr' (lootr) 0.7.35.85 requires any version of fabric, which is missing!
+	 - Mod 'MonoLib' (monolib) 1.4.1 requires any version of fabric, which is missing!
+	 - Mod 'Mouse Tweaks' (mousetweaks) 2.26 requires any version of fabric-api, which is missing!
+	 - Mod 'Nature's Compass' (naturescompass) 1.20.1-2.2.3-fabric requires any version of fabric, which is missing!
+	 - Mod 'NotEnoughAnimations' (notenoughanimations) 1.8.2 requires any version of fabric-api, which is missing!

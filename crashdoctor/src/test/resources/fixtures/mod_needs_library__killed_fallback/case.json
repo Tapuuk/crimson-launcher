@@ -1,0 +1,15 @@
+{
+  "signatureId": "mod_needs_library",
+  "minecraft": "26.3",
+  "java": 25,
+  "exitReason": "KILLED_BY_SYSTEM",
+  "exitNoReason": true,
+  "events": ["background", "trim_critical"],
+  "mods": [
+    { "fileName": "sodium-fabric-0.9.3-beta.5+mc26.3.jar", "modId": "sodium", "name": "Sodium", "packages": ["net.caffeinemc.mods.sodium.client"] }
+  ],
+  "title": "Sodium needs a newer LWJGL than Crimson has",
+  "suspect": "sodium-fabric-0.9.3-beta.5+mc26.3.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["sodium-fabric-0.9.3-beta.5+mc26.3.jar"] },
+  "culprits": ["sodium-fabric-0.9.3-beta.5+mc26.3.jar"]
+}

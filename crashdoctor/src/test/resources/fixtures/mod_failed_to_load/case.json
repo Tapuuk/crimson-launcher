@@ -1,0 +1,12 @@
+{
+  "signatureId": "mod_failed_to_load",
+  "minecraft": "1.21.8",
+  "mods": [
+    { "fileName": "fabric-api-0.131.0+1.21.8.jar", "modId": "fabric-api", "packages": ["net.fabricmc.fabric.api.event"] },
+    { "fileName": "sillyrendering-1.0.0.jar", "modId": "sillyrendering", "packages": ["danilwhale.sillyrendering"] }
+  ],
+  "suspect": "sillyrendering-1.0.0.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["sillyrendering-1.0.0.jar"] },
+  "duringLoading": true,
+  "culprits": ["sillyrendering-1.0.0.jar"]
+}

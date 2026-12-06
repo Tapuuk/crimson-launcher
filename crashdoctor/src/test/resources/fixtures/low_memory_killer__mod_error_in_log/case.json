@@ -1,0 +1,26 @@
+{
+  "signatureId": "low_memory_killer",
+  "minecraft": "26.3",
+  "java": 25,
+  "exitReason": "KILLED_BY_SYSTEM",
+  "exitNoReason": false,
+  "events": [
+    "background",
+    "trim_critical"
+  ],
+  "mods": [
+    {
+      "fileName": "sodium-fabric-0.9.3-beta.5+mc26.3.jar",
+      "modId": "sodium",
+      "name": "Sodium",
+      "packages": [
+        "net.caffeinemc.mods.sodium.client"
+      ]
+    }
+  ],
+  "firstFix": {
+    "type": "advice",
+    "code": "close_other_apps",
+    "fallbackText": "Close other apps before you play."
+  }
+}

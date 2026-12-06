@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only LauncherPaths.cacheDir/share: session zips and crash reports made for the share sheet. -->
+<paths>
+    <files-path name="share" path="game/cache/share/" />
+</paths>

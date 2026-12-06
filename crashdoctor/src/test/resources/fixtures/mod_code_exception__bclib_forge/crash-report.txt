@@ -1,0 +1,100 @@
+# source: https://modrinth.com/modpack/better-mc-forge-bmc4/version/bdRIjRgs [run on an emulator: Forge 47.4.20 with Sinytra Connector 1.0.0-beta.49, bclib 3.0.14; verbatim head of the crash report]
+---- Minecraft Crash Report ----
+
+// Hi. I'm Connector, and I'm a crashaholic
+=========================
+SINYTRA CONNECTOR IS PRESENT!
+Please verify issues are not caused by Connector before reporting them to mod authors.
+If you're unsure, file a report on Connector's issue tracker found at https://github.com/Sinytra/Connector/issues.
+=========================
+
+// I feel sad now :(
+
+
+Time: 2026-11-21 12:10:37
+Description: Initializing game
+
+java.lang.NullPointerException: Initializing game
+	at java.util.concurrent.ConcurrentHashMap.putVal(ConcurrentHashMap.java:1011) ~[?:?] {re:mixin}
+	at java.util.concurrent.ConcurrentHashMap.put(ConcurrentHashMap.java:1006) ~[?:?] {re:mixin}
+	at org.betterx.bclib.client.models.CustomModelBakery.addItemModel(CustomModelBakery.java:109) ~[bclib-3.0.14_mapped_srg_1.20.1.jar%231599!/:?] {re:classloading,re:mixin}
+	at org.betterx.bclib.client.models.CustomModelBakery.lambda$loadCustomModels$1(CustomModelBakery.java:52) ~[bclib-3.0.14_mapped_srg_1.20.1.jar%231599!/:?] {re:classloading,re:mixin}
+	at java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183) ~[?:?] {}
+	at java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179) ~[?:?] {}
+	at java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:992) ~[?:?] {}
+	at java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509) ~[?:?] {}
+	at java.util.stream.ForEachOps$ForEachTask.compute(ForEachOps.java:290) ~[?:?] {}
+	at java.util.concurrent.CountedCompleter.exec(CountedCompleter.java:754) ~[?:?] {}
+	at java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373) ~[?:?] {}
+	at java.util.concurrent.ForkJoinTask.invoke(ForkJoinTask.java:686) ~[?:?] {}
+	at java.util.stream.ForEachOps$ForEachOp.evaluateParallel(ForEachOps.java:159) ~[?:?] {}
+	at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateParallel(ForEachOps.java:173) ~[?:?] {}
+	at java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:233) ~[?:?] {}
+	at java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596) ~[?:?] {}
+	at org.betterx.bclib.client.models.CustomModelBakery.loadCustomModels(CustomModelBakery.java:38) ~[bclib-3.0.14_mapped_srg_1.20.1.jar%231599!/:?] {re:classloading,re:mixin}
+	at net.minecraft.client.resources.model.ModelManager.handler$igi000$bclib$loadCustomModels(ModelManager.java:3030) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dynamic_resources.ModelManagerMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.client.mixins.json:KeyedResourceReloadListenerClientMixin from mod fabric_resource_loader_v0,pl:mixin:APP:fabric-model-loading-api-v1.mixins.json:BakedModelManagerMixin from mod fabric_model_loading_api_v1,pl:mixin:APP:continuity.mixins.json:BakedModelManagerMixin from mod continuity,pl:mixin:APP:puzzleslib.forge.mixins.json:client.ModelManagerForgeMixin from mod puzzleslib,pl:mixin:APP:bclib.mixins.client.json:ModelManagerMixin from mod bclib,pl:mixin:APP:quark.mixins.json:client.accessor.AccessorModelManager from mod quark,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.client.resources.model.ModelManager.m_5540_(ModelManager.java:78) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dynamic_resources.ModelManagerMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.client.mixins.json:KeyedResourceReloadListenerClientMixin from mod fabric_resource_loader_v0,pl:mixin:APP:fabric-model-loading-api-v1.mixins.json:BakedModelManagerMixin from mod fabric_model_loading_api_v1,pl:mixin:APP:continuity.mixins.json:BakedModelManagerMixin from mod continuity,pl:mixin:APP:puzzleslib.forge.mixins.json:client.ModelManagerForgeMixin from mod puzzleslib,pl:mixin:APP:bclib.mixins.client.json:ModelManagerMixin from mod bclib,pl:mixin:APP:quark.mixins.json:client.accessor.AccessorModelManager from mod quark,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.m_10827_(SimpleReloadInstance.java:32) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.mixins.json:SimpleResourceReloadMixin from mod fabric_resource_loader_v0,pl:mixin:APP:blueprint.mixins.json:SimpleReloadInstanceMixin from mod blueprint,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.<init>(SimpleReloadInstance.java:44) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.mixins.json:SimpleResourceReloadMixin from mod fabric_resource_loader_v0,pl:mixin:APP:blueprint.mixins.json:SimpleReloadInstanceMixin from mod blueprint,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.m_10815_(SimpleReloadInstance.java:32) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.mixins.json:SimpleResourceReloadMixin from mod fabric_resource_loader_v0,pl:mixin:APP:blueprint.mixins.json:SimpleReloadInstanceMixin from mod blueprint,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.m_203834_(SimpleReloadInstance.java:101) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:feature.measure_time.SimpleReloadInstanceMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.mixins.json:SimpleResourceReloadMixin from mod fabric_resource_loader_v0,pl:mixin:APP:blueprint.mixins.json:SimpleReloadInstanceMixin from mod blueprint,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.server.packs.resources.ReloadableResourceManager.mixinextras$bridge$m_203834_$21(ReloadableResourceManager.java) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.concurrency.ReloadableResourceManagerMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.mixins.json:ReloadableResourceManagerImplMixin from mod fabric_resource_loader_v0,pl:mixin:APP:subtle_effects.mixins.json:client.ReloadableResourceManagerMixin from mod subtle_effects,pl:mixin:APP:continuity.mixins.json:ReloadableResourceManagerImplAccessor from mod continuity,pl:mixin:APP:moonlight-common.mixins.json:ReloadableClientResourcesMixin from mod moonlight,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.server.packs.resources.ReloadableResourceManager.wrapOperation$jef000$moonlight$clientDynamicPackEarlyReload(ReloadableResourceManager.java:2550) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.concurrency.ReloadableResourceManagerMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.mixins.json:ReloadableResourceManagerImplMixin from mod fabric_resource_loader_v0,pl:mixin:APP:subtle_effects.mixins.json:client.ReloadableResourceManagerMixin from mod subtle_effects,pl:mixin:APP:continuity.mixins.json:ReloadableResourceManagerImplAccessor from mod continuity,pl:mixin:APP:moonlight-common.mixins.json:ReloadableClientResourcesMixin from mod moonlight,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.server.packs.resources.ReloadableResourceManager.m_142463_(ReloadableResourceManager.java:45) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:bugfix.concurrency.ReloadableResourceManagerMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.mixins.json:ReloadableResourceManagerImplMixin from mod fabric_resource_loader_v0,pl:mixin:APP:subtle_effects.mixins.json:client.ReloadableResourceManagerMixin from mod subtle_effects,pl:mixin:APP:continuity.mixins.json:ReloadableResourceManagerImplAccessor from mod continuity,pl:mixin:APP:moonlight-common.mixins.json:ReloadableClientResourcesMixin from mod moonlight,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:561) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:computing_frames,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:A,pl:connector_pre_launch:A}
+	at net.minecraft.client.main.Main.main(Main.java:182) ~[1.20.1.jar:?] {re:mixin,pl:connector_pre_launch:A,re:classloading,pl:mixin:APP:euphoria_patcher.mixins.json:EuphoriaPatcherMixin from mod euphoria_patcher,pl:mixin:A,pl:connector_pre_launch:A}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {re:mixin}
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.20.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.20.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonClientLaunchHandler.lambda$makeService$0(CommonClientLaunchHandler.java:25) ~[fmlloader-1.20.1-47.4.20.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {re:mixin}
+	at com.phonelauncher.boot.Boot.main(Boot.java:45) ~[?:?] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Render thread
+Suspected Mods: 
+	Moonlight Library (moonlight), Version: 1.20-2.16.34
+		Issue tracker URL: https://github.com/MehVahdJukaar/Moonlight/issues
+		Mixin class: net.mehvahdjukaar.moonlight.core.mixins.ReloadableClientResourcesMixin
+		Target: net.minecraft.server.packs.resources.ReloadableResourceManager
+		at TRANSFORMER/minecraft@1.20.1/net.minecraft.server.packs.resources.ReloadableResourceManager.wrapOperation$jef000$moonlight$clientDynamicPackEarlyReload(ReloadableResourceManager.java:2550)
+
+	BCLib (bclib), Version: 3.0.14
+		at TRANSFORMER/bclib@3.0.14/org.betterx.bclib.client.models.CustomModelBakery.addItemModel(CustomModelBakery.java:109)
+Stacktrace:
+	at java.util.concurrent.ConcurrentHashMap.putVal(ConcurrentHashMap.java:1011) ~[?:?] {re:mixin}
+	at java.util.concurrent.ConcurrentHashMap.put(ConcurrentHashMap.java:1006) ~[?:?] {re:mixin}
+	at org.betterx.bclib.client.models.CustomModelBakery.addItemModel(CustomModelBakery.java:109) ~[bclib-3.0.14_mapped_srg_1.20.1.jar%231599!/:?] {re:classloading,re:mixin}
+	at org.betterx.bclib.client.models.CustomModelBakery.lambda$loadCustomModels$1(CustomModelBakery.java:52) ~[bclib-3.0.14_mapped_srg_1.20.1.jar%231599!/:?] {re:classloading,re:mixin}
+	at java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183) ~[?:?] {}
+	at java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:179) ~[?:?] {}
+	at java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:992) ~[?:?] {}
+	at java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509) ~[?:?] {}
+	at java.util.stream.ForEachOps$ForEachTask.compute(ForEachOps.java:290) ~[?:?] {}
+	at java.util.concurrent.CountedCompleter.exec(CountedCompleter.java:754) ~[?:?] {}
+	at java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:373) ~[?:?] {}
+	at java.util.concurrent.ForkJoinTask.invoke(ForkJoinTask.java:686) ~[?:?] {}
+	at java.util.stream.ForEachOps$ForEachOp.evaluateParallel(ForEachOps.java:159) ~[?:?] {}
+	at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateParallel(ForEachOps.java:173) ~[?:?] {}
+	at java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:233) ~[?:?] {}
+	at java.util.stream.ReferencePipeline.forEach(ReferencePipeline.java:596) ~[?:?] {}
+	at org.betterx.bclib.client.models.CustomModelBakery.loadCustomModels(CustomModelBakery.java:38) ~[bclib-3.0.14_mapped_srg_1.20.1.jar%231599!/:?] {re:classloading,re:mixin}
+	at net.minecraft.client.resources.model.ModelManager.handler$igi000$bclib$loadCustomModels(ModelManager.java:3030) ~[client-1.20.1-20230612.114412-srg.jar%23808!/:?] {re:mixin,pl:accesstransformer:B,pl:connector_pre_launch:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:modernfix-modernfix.mixins.json:perf.dynamic_resources.ModelManagerMixin from mod modernfix,pl:mixin:APP:fabric-resource-loader-v0.client.mixins.json:KeyedResourceReloadListenerClientMixin from mod fabric_resource_loader_v0,pl:mixin:APP:fabric-model-loading-api-v1.mixins.json:BakedModelManagerMixin from mod fabric_model_loading_api_v1,pl:mixin:APP:continuity.mixins.json:BakedModelManagerMixin from mod continuity,pl:mixin:APP:puzzleslib.forge.mixins.json:client.ModelManagerForgeMixin from mod puzzleslib,pl:mixin:APP:bclib.mixins.client.json:ModelManagerMixin from mod bclib,pl:mixin:APP:quark.mixins.json:client.accessor.AccessorModelManager from mod quark,pl:mixin:A,pl:connector_pre_launch:A}

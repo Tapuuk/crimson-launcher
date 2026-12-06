@@ -1,0 +1,11 @@
+#!/bin/bash
+# Usage: link16k <compiler> [args...]. Adds 16 KB page alignment to link steps; compile-only and query calls pass through.
+link=1
+for a in "${@:2}"; do
+  case "$a" in -c|-E|-S|-M|-MM|--version|-dumpversion|-dumpmachine|-dumpspecs|-print-*|c-header|c++-header|*.gch) link=0 ;; esac
+done
+[[ $# == 2 && $2 == -v ]] && link=0
+if [[ $link == 1 ]]; then
+  exec "$@" -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384
+fi
+exec "$@"

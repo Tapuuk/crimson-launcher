@@ -1,0 +1,36 @@
+# source: https://android.googlesource.com/platform/bionic/+/refs/heads/oreo-release/linker/linker_phdr.cpp [Android 8's linker says "has unexpected e_machine" where newer ones say "is for EM_X86_64"; HotSpot adds the "Possible cause" note. Captured from Physics Mod 3.0.20 on an Android 8.0 arm64 emulator]
+---- Minecraft Crash Report ----
+// Daisy, daisy...
+
+Time: 2026-11-20 07:47:53
+Description: Initializing game
+
+java.lang.RuntimeException: Could not execute entrypoint stage 'client' due to errors, provided by 'physicsmod' at 'net.diebuddies.physics.ModExecutorClient'!
+	at net.fabricmc.loader.impl.FabricLoaderImpl.lambda$invokeEntrypoints$0(FabricLoaderImpl.java:418)
+	at net.fabricmc.loader.impl.util.ExceptionUtil.gatherExceptions(ExceptionUtil.java:33)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.invokeEntrypoints(FabricLoaderImpl.java:416)
+	at net.fabricmc.loader.impl.game.minecraft.Hooks.startClient(Hooks.java:53)
+	at knot//net.minecraft.class_310.<init>(class_310.java:458)
+	at knot//net.minecraft.client.main.Main.main(Main.java:211)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+Caused by: java.lang.ExceptionInInitializerError
+	at knot//net.diebuddies.physics.StarterClient.onInitializeClient(StarterClient.java:222)
+	at knot//net.diebuddies.physics.ModExecutorClient.onInitializeClient(ModExecutorClient.java:9)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.invokeEntrypoints(FabricLoaderImpl.java:414)
+	... 11 more
+Caused by: java.lang.IllegalStateException: Failed loading native PhysX libraries for platform LINUX
+	at knot//de.fabmax.physxjni.Loader.load(Loader.java:39)
+	at knot//physx.NativeObject.<clinit>(NativeObject.java:7)
+	... 14 more
+Caused by: java.lang.UnsatisfiedLinkError: /data/data/com.phonelauncher/files/game/cache/jvm-tmp/de.fabmax.physx-jni/2.2.2/libPhysXJniBindings_64.so: dlopen failed: "/data/data/com.phonelauncher/files/game/cache/jvm-tmp/de.fabmax.physx-jni/2.2.2/libPhysXJniBindings_64.so" has unexpected e_machine: 62 (Possible cause: can't load AMD 64 .so on a AARCH64 platform)
+	at java.base/jdk.internal.loader.NativeLibraries.load(Native Method)
+	at java.base/jdk.internal.loader.NativeLibraries$NativeLibraryImpl.open(NativeLibraries.java:388)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:232)
+	at java.base/jdk.internal.loader.NativeLibraries.loadLibrary(NativeLibraries.java:174)
+	at java.base/java.lang.ClassLoader.loadLibrary(ClassLoader.java:2394)
+	at java.base/java.lang.Runtime.load0(Runtime.java:755)
+	at java.base/java.lang.System.load(System.java:1970)
+	at knot//de.fabmax.physxjni.NativeLib.load(NativeLib.java:49)
+	at knot//de.fabmax.physxjni.Loader.load(Loader.java:36)

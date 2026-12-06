@@ -1,0 +1,8 @@
+{
+  "signatureId": "game_hung",
+  "exitReason": "HUNG",
+  "firstFix": {
+    "type": "share_session"
+  },
+  "duringLoading": false
+}

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(plverify C)
+add_library(plverify SHARED dl.c)
+target_link_libraries(plverify dl log)
+add_library(cutils SHARED cutils_stub.c)
+add_library(hardware SHARED hardware_stub.c)
+add_library(sync SHARED sync_stub.c)

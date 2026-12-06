@@ -1,0 +1,77 @@
+diff --git a/MobileGlues-cpp/gl/gl_native.cpp b/MobileGlues-cpp/gl/gl_native.cpp
+index 9c0ec31..9c6aa8a 100644
+--- a/MobileGlues-cpp/gl/gl_native.cpp
++++ b/MobileGlues-cpp/gl/gl_native.cpp
+@@ -341,11 +341,28 @@ NATIVE_FUNCTION_HEAD(void, glGetObjectPtrLabel, const void *ptr, GLsizei bufSize
+ NATIVE_FUNCTION_HEAD(void, glGetPointerv, GLenum pname, void **params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetPointerv, pname,params)
+ // NATIVE_FUNCTION_HEAD(void, glEnablei, GLenum target, GLuint index) NATIVE_FUNCTION_END_NO_RETURN(void, glEnablei, target,index)   // moved to gl/enable.cpp (virtual enable state table)
+ // NATIVE_FUNCTION_HEAD(void, glDisablei, GLenum target, GLuint index) NATIVE_FUNCTION_END_NO_RETURN(void, glDisablei, target,index)   // moved to gl/enable.cpp (virtual enable state table)
+-NATIVE_FUNCTION_HEAD(void, glBlendEquationi, GLuint buf, GLenum mode) NATIVE_FUNCTION_END_NO_RETURN(void, glBlendEquationi, buf,mode)
+-NATIVE_FUNCTION_HEAD(void, glBlendEquationSeparatei, GLuint buf, GLenum modeRGB, GLenum modeAlpha) NATIVE_FUNCTION_END_NO_RETURN(void, glBlendEquationSeparatei, buf,modeRGB,modeAlpha)
+-NATIVE_FUNCTION_HEAD(void, glBlendFunci, GLuint buf, GLenum src, GLenum dst) NATIVE_FUNCTION_END_NO_RETURN(void, glBlendFunci, buf,src,dst)
+-NATIVE_FUNCTION_HEAD(void, glBlendFuncSeparatei, GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha) NATIVE_FUNCTION_END_NO_RETURN(void, glBlendFuncSeparatei, buf,srcRGB,dstRGB,srcAlpha,dstAlpha)
+-NATIVE_FUNCTION_HEAD(void, glColorMaski, GLuint index, GLboolean r, GLboolean g, GLboolean b, GLboolean a) NATIVE_FUNCTION_END_NO_RETURN(void, glColorMaski, index,r,g,b,a)
++// Without draw_buffers_indexed (GLES 3.0 with neither OES_ nor EXT_), the loader leaves these null.
++// Draw buffer 0 then goes through the whole-framebuffer call, which also sets the other buffers.
++NATIVE_FUNCTION_HEAD(void, glBlendEquationi, GLuint buf, GLenum mode)
++    if (GLES.glBlendEquationi) GLES.glBlendEquationi(buf, mode);
++    else if (buf == 0) GLES.glBlendEquation(mode);
++}
++NATIVE_FUNCTION_HEAD(void, glBlendEquationSeparatei, GLuint buf, GLenum modeRGB, GLenum modeAlpha)
++    if (GLES.glBlendEquationSeparatei) GLES.glBlendEquationSeparatei(buf, modeRGB, modeAlpha);
++    else if (buf == 0) GLES.glBlendEquationSeparate(modeRGB, modeAlpha);
++}
++NATIVE_FUNCTION_HEAD(void, glBlendFunci, GLuint buf, GLenum src, GLenum dst)
++    if (GLES.glBlendFunci) GLES.glBlendFunci(buf, src, dst);
++    else if (buf == 0) GLES.glBlendFunc(src, dst);
++}
++NATIVE_FUNCTION_HEAD(void, glBlendFuncSeparatei, GLuint buf, GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha)
++    if (GLES.glBlendFuncSeparatei) GLES.glBlendFuncSeparatei(buf, srcRGB, dstRGB, srcAlpha, dstAlpha);
++    else if (buf == 0) GLES.glBlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
++}
++NATIVE_FUNCTION_HEAD(void, glColorMaski, GLuint index, GLboolean r, GLboolean g, GLboolean b, GLboolean a)
++    if (GLES.glColorMaski) GLES.glColorMaski(index, r, g, b, a);
++    else if (index == 0) GLES.glColorMask(r, g, b, a);
++}
+ // NATIVE_FUNCTION_HEAD(GLboolean, glIsEnabledi, GLenum target, GLuint index) NATIVE_FUNCTION_END(GLboolean, glIsEnabledi, target,index)   // moved to gl/enable.cpp (virtual enable state table)
+ //NATIVE_FUNCTION_HEAD(void, glDrawElementsBaseVertex, GLenum mode, GLsizei count, GLenum type, const void *indices, GLint basevertex) NATIVE_FUNCTION_END_NO_RETURN(void, glDrawElementsBaseVertex, mode,count,type,indices,basevertex)
+ // NATIVE_FUNCTION_HEAD(void, glDrawRangeElementsBaseVertex, GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, const void *indices, GLint basevertex) NATIVE_FUNCTION_END_NO_RETURN(void, glDrawRangeElementsBaseVertex, mode,start,end,count,type,indices,basevertex)   // moved to gl/drawing.cpp: honours GL_PRIMITIVE_RESTART
+diff --git a/MobileGlues-cpp/gles/loader.cpp b/MobileGlues-cpp/gles/loader.cpp
+index 726ff47..a92abbb 100644
+--- a/MobileGlues-cpp/gles/loader.cpp
++++ b/MobileGlues-cpp/gles/loader.cpp
+@@ -684,6 +684,34 @@ void init_target_gles() {
+     InitGLESCapabilities();
+     LogOpenGLExtensions();
+ 
++    bool noCoreIndexedBuffers = g_gles_caps.major < 3 || (g_gles_caps.major == 3 && g_gles_caps.minor < 2);
++    if (noCoreIndexedBuffers) {
++        // Same stub problem as base vertex below: take the OES or EXT entry points, or none.
++        const char* suffix = nullptr;
++        GLint count = 0;
++        GLES.glGetIntegerv(GL_NUM_EXTENSIONS, &count);
++        for (GLint i = 0; i < count && !suffix; ++i) {
++            const char* ext = (const char*)GLES.glGetStringi(GL_EXTENSIONS, i);
++            if (!ext) continue;
++            if (strcmp(ext, "GL_OES_draw_buffers_indexed") == 0) suffix = "OES";
++            else if (strcmp(ext, "GL_EXT_draw_buffers_indexed") == 0) suffix = "EXT";
++        }
++        // The Android emulator lists the extension but its translator has no entry points for it, so they hit a stub.
++        const char* renderer = (const char*)GLES.glGetString(GL_RENDERER);
++        if (renderer && strstr(renderer, "Android Emulator")) suffix = nullptr;
++        auto load = [suffix](const char* name) -> void* {
++            return suffix ? proc_address(gles, (std::string(name) + suffix).c_str()) : nullptr;
++        };
++        g_gles_func.glEnablei = (glEnablei_PTR)load("glEnablei");
++        g_gles_func.glDisablei = (glDisablei_PTR)load("glDisablei");
++        g_gles_func.glIsEnabledi = (glIsEnabledi_PTR)load("glIsEnabledi");
++        g_gles_func.glBlendEquationi = (glBlendEquationi_PTR)load("glBlendEquationi");
++        g_gles_func.glBlendEquationSeparatei = (glBlendEquationSeparatei_PTR)load("glBlendEquationSeparatei");
++        g_gles_func.glBlendFunci = (glBlendFunci_PTR)load("glBlendFunci");
++        g_gles_func.glBlendFuncSeparatei = (glBlendFuncSeparatei_PTR)load("glBlendFuncSeparatei");
++        g_gles_func.glColorMaski = (glColorMaski_PTR)load("glColorMaski");
++    }
++
+     bool noCoreBaseVertex = g_gles_caps.major < 3 || (g_gles_caps.major == 3 && g_gles_caps.minor < 2);
+     if (noCoreBaseVertex) {
+         if (g_gles_caps.GL_OES_draw_elements_base_vertex) {

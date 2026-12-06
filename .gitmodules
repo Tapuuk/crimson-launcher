@@ -1,0 +1,3 @@
+[submodule "third_party/amethyst"]
+	path = third_party/amethyst
+	url = https://github.com/AngelAuraMC/Amethyst-Android

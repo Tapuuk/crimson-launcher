@@ -1,0 +1,7 @@
+# source: https://github.com/MobileGL-Dev/MobileGlues-release/issues/480 [https://mclo.gs/jifwJ8t]
+▷ Device model: samsung, SM-X400
+▷ Renderer: MobileGlues (OpenGL 4.0, 1.17+)
+▷ Selected Minecraft version: 26.3 Fabric 0.16.3
+==================== DLOPEN Renderer ====================
+[ERROR] DLOPEN: /data/app/~~4tjW9bpii-e3_32DzjduNQ==/com.fcl.plugin.mobileglues-z6VUJotf1IYRgtuZIT2Wkw==/lib/arm64/libmobileglues.so , failed ( dlopen failed: cannot locate symbol "_ZTVNSt6__ndk119basic_ostringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE" referenced by "/data/app/~~4tjW9bpii-e3_32DzjduNQ==/com.fcl.plugin.mobileglues-z6VUJotf1IYRgtuZIT2Wkw==/lib/arm64/libmobileglues.so"... )
+[ERROR] DLOPEN: /data/app/~~4tjW9bpii-e3_32DzjduNQ==/com.fcl.plugin.mobileglues-z6VUJotf1IYRgtuZIT2Wkw==/lib/arm64/libmobileglues.so , failed ( dlopen failed: cannot locate symbol "_ZTVNSt6__ndk119basic_ostringstreamIcNS_11char_traitsIcEENS_9allocatorIcEEEE" referenced by "/data/app/~~4tjW9bpii-e3_32DzjduNQ==/com.fcl.plugin.mobileglues-z6VUJotf1IYRgtuZIT2Wkw==/lib/arm64/libmobileglues.so"... )

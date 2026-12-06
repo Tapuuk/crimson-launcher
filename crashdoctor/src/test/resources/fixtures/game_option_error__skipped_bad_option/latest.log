@@ -1,0 +1,5 @@
+# source: https://bugs.mojang.com/browse/MC-104818 [the warning the ticket quotes, around a made-up start of a vanilla log]
+[12:00:00] [main/INFO]: Setting user: Player
+[12:00:01] [Render thread/INFO]: Backend library: LWJGL version 3.3.3
+[12:00:01] [Render thread/WARN]: Skipping bad option: lastServer:
+[12:00:02] [Render thread/INFO]: Reloading ResourceManager: vanilla

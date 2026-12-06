@@ -1,0 +1,138 @@
+[
+  {
+    "id": "gvQqBUqZ",
+    "slug": "lithium",
+    "project_type": "mod",
+    "title": "Lithium",
+    "description": "No-compromises game logic optimization mod, useful for both single-player games and multi-player servers.",
+    "categories": [
+      "optimization"
+    ],
+    "loaders": [
+      "fabric",
+      "neoforge",
+      "quilt"
+    ],
+    "downloads": 144491997,
+    "icon_url": "https://cdn.modrinth.com/data/gvQqBUqZ/bcc8686c13af0143adf4285d741256af824f70b7_96.webp",
+    "client_side": "optional",
+    "server_side": "optional",
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ]
+  },
+  {
+    "id": "P7dR8mSH",
+    "slug": "fabric-api",
+    "project_type": "mod",
+    "title": "Fabric API",
+    "description": "Lightweight and modular API providing common hooks and intercompatibility measures utilized by mods using the Fabric toolchain.",
+    "categories": [
+      "library"
+    ],
+    "loaders": [
+      "fabric"
+    ],
+    "downloads": 289084215,
+    "icon_url": "https://cdn.modrinth.com/data/P7dR8mSH/icon.png",
+    "client_side": "optional",
+    "server_side": "optional",
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ]
+  },
+  {
+    "id": "tN4E9NfV",
+    "slug": "chat-reporting-helper",
+    "project_type": "resourcepack",
+    "title": "Chat Reporting Helper",
+    "description": "An educational tool that explains chat reporting in a simple and neutral way.",
+    "categories": [
+      "locale",
+      "simplistic",
+      "vanilla-like"
+    ],
+    "loaders": [
+      "minecraft"
+    ],
+    "downloads": 18236002,
+    "icon_url": "https://cdn.modrinth.com/data/tN4E9NfV/c2d93fd85469a512f67e53baa7648c1abe6645ef.png",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ]
+  },
+  {
+    "id": "YL57xq9U",
+    "slug": "iris",
+    "project_type": "mod",
+    "title": "Iris Shaders",
+    "description": "A modern shader pack loader for Minecraft intended to be compatible with existing OptiFine shader packs",
+    "categories": [
+      "decoration",
+      "optimization"
+    ],
+    "loaders": [
+      "fabric",
+      "neoforge",
+      "quilt"
+    ],
+    "downloads": 195873089,
+    "icon_url": "https://cdn.modrinth.com/data/YL57xq9U/18d0e7f076d3d6ed5bedd472b853909aac5da202_96.webp",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ]
+  },
+  {
+    "id": "mOgUt4GM",
+    "slug": "modmenu",
+    "project_type": "mod",
+    "title": "Mod Menu",
+    "description": "Adds a mod menu to view the list of mods you have installed.",
+    "categories": [
+      "utility"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "downloads": 162190679,
+    "icon_url": "https://cdn.modrinth.com/data/mOgUt4GM/5a20ed1450a0e1e79a1fe04e61bb4e5878bf1d20.png",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ]
+  },
+  {
+    "id": "AANobbMI",
+    "slug": "sodium",
+    "project_type": "mod",
+    "title": "Sodium",
+    "description": "A high-performance rendering engine replacement for Minecraft, which greatly improves frame rates and reduces micro-stutter.",
+    "categories": [
+      "optimization"
+    ],
+    "loaders": [
+      "fabric",
+      "neoforge",
+      "quilt"
+    ],
+    "downloads": 253829026,
+    "icon_url": "https://cdn.modrinth.com/data/AANobbMI/295862f4724dc3f78df3447ad6072b2dcd3ef0c9_96.webp",
+    "client_side": "required",
+    "server_side": "unsupported",
+    "game_versions": [
+      "1.21",
+      "1.21.1"
+    ]
+  }
+]

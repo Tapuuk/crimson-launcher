@@ -1,0 +1,22 @@
+{
+  "signatureId": "mod_native_crash",
+  "mods": [
+    {
+      "fileName": "fabric-api-0.116.0+1.21.1.jar",
+      "modId": "fabric-api",
+      "packages": ["net.fabricmc.fabric.api.event"]
+    },
+    {
+      "fileName": "spark-1.10.124-fabric.jar",
+      "modId": "spark",
+      "packages": ["me.lucko.spark.fabric", "me.lucko.spark.common.sampler.async"]
+    }
+  ],
+  "suspect": "spark-1.10.124-fabric.jar",
+  "firstFix": {
+    "type": "disable_mods",
+    "fileNames": ["spark-1.10.124-fabric.jar"]
+  },
+  "duringLoading": false,
+  "culprits": ["spark-1.10.124-fabric.jar"]
+}

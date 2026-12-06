@@ -1,0 +1,4 @@
+# source: https://github.com/txnimc/SodiumOptionsAPI/issues/46 https://github.com/PojavLauncherTeam/PojavLauncher/issues/2737#issuecomment-1041462646
+[186月2026 18:52:07.792] [Render thread/FATAL] [mixin/]: Mixin apply for mod sodiumoptionsapi failed mixins.sodiumoptionsapi.json:sodium.FlatButtonWidgetOffsetMixin from mod sodiumoptionsapi -> net.caffeinemc.mods.sodium.client.gui.widgets.FlatButtonWidget: org.spongepowered.asm.mixin.transformer.throwables.InvalidMixinException @Shadow field dim was not located in the target class net.caffeinemc.mods.sodium.client.gui.widgets.FlatButtonWidget. No refMap loaded.
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Thread-3"
+java.lang.OutOfMemoryError: Java heap space

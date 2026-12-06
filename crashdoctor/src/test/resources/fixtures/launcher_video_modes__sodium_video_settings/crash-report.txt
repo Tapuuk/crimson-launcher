@@ -1,0 +1,92 @@
+# source: https://github.com/CaffeineMC/sodium/blob/dev/common/src/main/java/net/caffeinemc/mods/sodium/client/gui/options/control/SliderControl.java [excerpt of a player session in Crimson on an Adreno 830 phone, Android 17, Fabric 1.21.10: the start, one respackopts and one libjf resource pack error the game went on past, and the crash; the rest cut]
+---- Minecraft Crash Report ----
+// Would you like a cupcake?
+
+Time: 2026-11-25 08:07:51
+Description: mouseClicked event handler
+
+java.lang.IllegalArgumentException: The maximum value must be greater than the minimum value
+	at knot//org.apache.commons.lang3.Validate.isTrue(Validate.java:572)
+	at knot//net.caffeinemc.mods.sodium.client.gui.options.control.SliderControl.<init>(SliderControl.java:23)
+	at knot//net.caffeinemc.mods.sodium.client.gui.SodiumGameOptionPages.lambda$general$15(SodiumGameOptionPages.java:99)
+	at knot//net.caffeinemc.mods.sodium.client.gui.options.OptionImpl.<init>(OptionImpl.java:49)
+	at knot//net.caffeinemc.mods.sodium.client.gui.options.OptionImpl$Builder.build(OptionImpl.java:209)
+	at knot//net.caffeinemc.mods.sodium.client.gui.SodiumGameOptionPages.mixinextras$bridge$build$139(SodiumGameOptionPages.java)
+	at knot//net.caffeinemc.mods.sodium.client.gui.SodiumGameOptionPages.wrapOperation$zij000$cubes-without-borders$rebuildFullscreenOptions(SodiumGameOptionPages.java:527)
+	at knot//net.caffeinemc.mods.sodium.client.gui.SodiumGameOptionPages.general(SodiumGameOptionPages.java:115)
+	at knot//net.caffeinemc.mods.sodium.client.gui.SodiumOptionsGUI.<init>(SodiumOptionsGUI.java:65)
+	at knot//net.caffeinemc.mods.sodium.client.gui.SodiumOptionsGUI.createScreen(SodiumOptionsGUI.java:130)
+	at net.minecraft.client.gui.screen.option.OptionsScreen.handler$dkb000$sodium$open(OptionsScreen.java:1525)
+	at knot//net.minecraft.class_429.method_19828(class_429.java)
+	at net.minecraft.client.gui.screen.option.OptionsScreen.method_47624(OptionsScreen.java:171)
+	at net.minecraft.client.gui.widget.ButtonWidget.onPress(ButtonWidget.java:97)
+	at net.minecraft.client.gui.widget.PressableWidget.onClick(PressableWidget.java:50)
+	at net.minecraft.client.gui.widget.ClickableWidget.mouseClicked(ClickableWidget.java:138)
+	at net.minecraft.client.gui.ParentElement.mouseClicked(ParentElement.java:46)
+	at knot//net.minecraft.class_312.mixinextras$bridge$method_25402$58(class_312.java)
+	at net.minecraft.client.Mouse.wrapOperation$zcl000$architectury$wrapMouseClicked(Mouse.java:586)
+	at knot//net.minecraft.class_312.mixinextras$bridge$wrapOperation$zcl000$architectury$wrapMouseClicked$61(class_312.java)
+	at net.minecraft.client.Mouse.wrapOperation$boa000$fabric-screen-api-v1$invokeMouseClickedEvents(Mouse.java:1056)
+	at net.minecraft.client.Mouse.onMouseButton(Mouse.java:125)
+	at net.minecraft.client.Mouse.method_22686(Mouse.java:247)
+	at net.minecraft.util.thread.ThreadExecutor.execute(ThreadExecutor.java:110)
+	at net.minecraft.client.Mouse.method_22684(Mouse.java:247)
+	at knot//org.lwjgl.glfw.GLFWMouseButtonCallbackI.callback(GLFWMouseButtonCallbackI.java:43)
+	at knot//org.lwjgl.system.JNI.callJV(Native Method)
+	at knot//org.lwjgl.glfw.GLFW.glfwPollEvents(GLFW.java:1299)
+	at com.mojang.blaze3d.systems.RenderSystem.pollEvents(RenderSystem.java:139)
+	at com.mojang.blaze3d.systems.RenderSystem.flipFrame(RenderSystem.java:161)
+	at net.minecraft.client.util.Window.swapBuffers(Window.java:314)
+	at net.minecraft.client.MinecraftClient.render(MinecraftClient.java:1398)
+	at net.minecraft.client.MinecraftClient.run(MinecraftClient.java:969)
+	at net.minecraft.client.main.Main.main(Main.java:250)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.phonelauncher.boot.Boot.main(Boot.java:45)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.21.10
+	Minecraft Version ID: 1.21.10
+	Operating System: Linux (aarch64) version Android-17
+	Java Version: 21.0.1-internal, N/A
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Oracle Corporation
+	Memory: 4278341744 bytes (4080 MiB) / 5100273664 bytes (4864 MiB) up to 5100273664 bytes (4864 MiB)
+	CPUs: 8
+	Processor Vendor: Qualcomm
+	Processor Name: 
+	Identifier: 0x51 Family 8 Model 0x001 Stepping r4p4
+	Microarchitecture: unknown
+	Frequency (GHz): -0.00
+	Number of physical packages: 1
+	Number of physical CPUs: 8
+	Number of logical CPUs: 8
+	Graphics card #0 name: unknown
+	Graphics card #0 vendor: unknown
+	Graphics card #0 VRAM (MiB): 0.00
+	Graphics card #0 deviceId: unknown
+	Graphics card #0 versionInfo: unknown
+	Virtual memory max (MiB): 17850.88
+	Virtual memory used (MiB): 15467.35
+	Swap memory total (MiB): 12288.00
+	Swap memory used (MiB): 5655.90
+	Space in storage for jna.tmpdir (MiB): available: 156217.25, total: 469915.06
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): available: 156217.25, total: 469915.06
+	Space in storage for io.netty.native.workdir (MiB): available: 156217.25, total: 469915.06
+	Space in storage for java.io.tmpdir (MiB): available: 156217.25, total: 469915.06
+	Space in storage for workdir (MiB): available: 156217.25, total: 469915.06
+	JVM Flags: 14 total; -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:G1HeapRegionSize=32M -Xms4864M -Xmx4864M -XX:ActiveProcessorCount=8 -XX:ErrorFile=<app data>/files/game/cache/engine-launch/1795590382403/hs_err_pid%p.log -Xlog:gc*:file=<app data>/files/game/sessions/6a9c027c-a210-4cdf-806c-09f6911aedc1/20261125-080622/gc [cut]
+	Debug Flags: 0 total; 
+	Fabric Mods: 
+		cubes-without-borders: Cubes Without Borders 3.0.0+mc1.21.5
+		iris: Iris 1.9.7+mc1.21.10
+		libjf: LibJF 3.19.4+backport
+		respackopts: Resource Pack Options 4.14.0
+		sodium: Sodium 0.7.3+mc1.21.10

@@ -1,0 +1,13 @@
+{
+  "signatureId": "unmet_version_fabric",
+  "minecraft": "1.16.5",
+  "java": 17,
+  "mods": [
+    { "fileName": "hydrogen-fabric-mc1.16.5-0.2.jar", "modId": "hydrogen", "name": "Hydrogen" },
+    { "fileName": "slight-gui-modifications-1.7.1.jar", "modId": "slight-gui-modifications", "name": "'Slight' GUI Modifications" }
+  ],
+  "suspect": "hydrogen-fabric-mc1.16.5-0.2.jar",
+  "firstFix": { "type": "disable_mods", "fileNames": ["hydrogen-fabric-mc1.16.5-0.2.jar"] },
+  "culprits": ["hydrogen-fabric-mc1.16.5-0.2.jar"],
+  "duringLoading": true
+}

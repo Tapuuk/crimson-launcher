@@ -1,0 +1,896 @@
+{
+  "schemaVersion": 1,
+  "projectAliases": {
+    "fabric": "fabric-api",
+    "architectury": "architectury-api",
+    "cloth_config": "cloth-config",
+    "quilted_fabric_api": "qsl",
+    "forgeconfigapiport": "forge-config-api-port",
+    "yet_another_config_lib_v3": "yacl",
+    "kotlinforforge": "kotlin-for-forge",
+    "owo": "owo-lib",
+    "puzzleslib": "puzzles-lib",
+    "resourcefullib": "resourceful-lib",
+    "bookshelf": "bookshelf-lib",
+    "supermartijn642corelib": "supermartijn642s-core-lib",
+    "fzzy_config": "fzzy-config",
+    "teutonlib": "teutonlib"
+  },
+  "projectAliasPatterns": {
+    "^fabric-[a-z0-9-]+-v[0-9]+$": "fabric-api",
+    "^quilted_fabric_[a-z0-9_]+$": "qsl"
+  },
+  "notInstallable": ["minecraft", "java", "fabricloader", "fabric-loader", "quilt_loader", "forge", "neoforge", "fml", "javafml", "mixinextras"],
+  "ignoredFramePrefixes": [
+    "java.", "javax.", "jdk.", "sun.", "com.sun.", "kotlin.", "scala.",
+    "net.minecraft.", "com.mojang.", "net.minecraftforge.", "net.neoforged.", "cpw.mods.", "net.fabricmc.", "org.quiltmc.",
+    "org.spongepowered.", "com.llamalad7.mixinextras.", "org.objectweb.asm.", "org.lwjgl.",
+    "io.netty.", "com.google.", "org.apache.", "it.unimi.", "org.slf4j.", "com.modrinth.", "org.prismlauncher.",
+    "net.kdt.pojavlaunch.", "com.oracle.dalvik."
+  ],
+  "libraryFramePrefixes": [
+    "dev.architectury.", "me.shedaniel.", "dev.isxander.yacl", "io.wispforest.owo", "fuzs.forgeconfigapiport",
+    "thedarkcolour.kotlinforforge", "com.bawnorton.mixinsquared", "org.joml.", "org.jetbrains.", "jp.ngt.ngtlib."
+  ],
+  "launcherFramePrefixes": ["com.phonelauncher.", "net.kdt.pojavlaunch.", "org.lwjgl.glfw."],
+  "signatures": [
+    {
+      "id": "wrong_minecraft_version",
+      "priority": 95,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_wrong_minecraft_version",
+      "title": "A mod is made for another Minecraft version",
+      "explanation": "One of your mods was built for a different version of Minecraft, so the game stopped while loading. Update that mod or disable it.",
+      "match": {
+        "any": [
+          { "regex": "Mod '[^']*' \\((?<mod>[\\w.-]+)\\) \\S+ requires .{0,300}?\\(minecraft\\), but only the wrong version is present", "in": ["log", "crash"] },
+          { "regex": "Mod ID: 'minecraft', Requested by: '(?<mod>[\\w.-]+)', Expected range: '[^']*', Actual version: '[^']*'", "in": ["log", "crash"] },
+          { "regex": "Mod (?<mod>[\\w.-]+) requires minecraft \\S+", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "mod_id", "group": "mod", "confidence": "HIGH" }],
+      "fixes": [{ "use": "update_suspect" }, { "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "duplicate_mod",
+      "priority": 90,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_duplicate_mod",
+      "title": "The same mod is installed twice",
+      "explanation": "Two files in your mods folder are the same mod, and the game can only load one. Disable one of the copies.",
+      "match": {
+        "any": [
+          { "regex": "Duplicate mod ID: (?<mod>[\\w.-]+)! \\((?<file>[^,()]+?\\.jar), (?<file2>[^,()]+?\\.jar)\\)", "in": ["log", "crash"] },
+          { "regex": "Mod ID: '(?<mod>[\\w.-]+)' from mod files: (?<file>[^,]+?\\.jar), (?<file2>[^,\"]+?\\.jar)", "in": ["log", "crash"] },
+          { "regex": "Found (?:\\d+ )?duplicate mods?", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "file", "group": "file", "confidence": "HIGH" }, { "kind": "file", "group": "file2", "confidence": "HIGH" }],
+      "fixes": [{ "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "missing_dependency_quilt",
+      "priority": 85,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_missing_dependency",
+      "title": "A mod needs another mod that is missing",
+      "explanation": "One of your mods needs a second mod to work, and that mod is not installed. Install the missing mod or disable this one.",
+      "match": {
+        "all": [
+          { "regex": "Quilt Loader", "in": ["log", "crash"] },
+          { "regex": "requires .{0,300}? of (?<missing>[\\w.-]+), which is missing!", "in": ["log", "crash"] }
+        ],
+        "capture": [{ "regex": "^\\s*- <mods>/(?<file>[^/\\s]+\\.jar)", "in": ["log", "crash"] }]
+      },
+      "suspect": [{ "kind": "file", "group": "file", "confidence": "HIGH" }],
+      "fixes": [{ "use": "install_missing" }, { "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "missing_dependency_fabric",
+      "priority": 80,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_missing_dependency",
+      "title": "A mod needs another mod that is missing",
+      "explanation": "One of your mods needs a second mod to work, and that mod is not installed. Install the missing mod or disable this one.",
+      "match": {
+        "any": [
+          { "regex": "Mod '.{1,160}?' \\((?<mod>[\\w.-]+)\\) \\S+ requires .{0,300}? of (?:mod )?(?:'[^']*' \\()?(?<missing>[\\w.-]+)\\)?, which is missing!", "in": ["log", "crash"] },
+          { "regex": "^\\s*- Install (?<missing>[\\w.-]+), ", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "mod_id", "group": "mod", "confidence": "HIGH" }],
+      "fixes": [{ "use": "install_missing" }, { "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "unmet_version_fabric",
+      "priority": 85,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_unmet_version",
+      "title": "A mod needs a version of Java or of another mod that this game doesn't have",
+      "explanation": "{mod} asks for a different version of Java or of another mod than the game has, so the game can't start with it. It was turned off.",
+      "match": {
+        "all": [
+          { "regex": "Mod '.{1,160}?' \\((?<mod>[\\w.-]+)\\) \\S+ requires .{1,300}?(?:, but only the wrong versions? (?:is|are) present|, which can't be loaded due to other constraints|, which is disabled for this environment)", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "mod_id", "group": "mod", "confidence": "HIGH" }],
+      "fixes": [{ "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "incompatible_mods_fabric",
+      "priority": 85,
+      "turnOff": true,
+      "loading": true,
+      "choice": true,
+      "titleCode": "crash_incompatible_mods",
+      "title": "A mod can't be used together with {other}",
+      "explanation": "{mod} and {other} can't be used together, and the game can't start with both. One of them was turned off, a mod that only speeds the game up before any other.",
+      "match": {
+        "all": [
+          { "regex": "Mod '.{1,160}?' \\((?<mod>[\\w.-]+)\\) \\S+ is incompatible with .{1,300}? of (?:mod )?(?:'.{1,160}?' \\()?(?<other>[\\w.-]+)\\)?, but", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [
+        { "kind": "mod_id", "group": "mod", "confidence": "HIGH" },
+        { "kind": "mod_id", "group": "other", "confidence": "HIGH" }
+      ],
+      "fixes": [{ "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "unmet_version_forge",
+      "priority": 82,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_unmet_version",
+      "title": "A mod needs a version of Java or of another mod that this game doesn't have",
+      "explanation": "{mod} asks for a different version of Java or of another mod than the game has, so the game can't start with it. It was turned off.",
+      "match": {
+        "all": [
+          { "regex": "Missing or unsupported mandatory dependencies", "in": ["log", "crash"] },
+          { "regex": "Mod ID: '(?<dep>[\\w.-]+)', Requested by: '(?<mod>[\\w.-]+)', Expected range: '[^']*', Actual version: '(?!\\[MISSING\\])[^']+'", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "mod_id", "group": "mod", "confidence": "HIGH" }],
+      "fixes": [{ "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "missing_dependency_forge",
+      "priority": 80,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_missing_dependency",
+      "title": "A mod needs another mod that is missing",
+      "explanation": "One of your mods needs a second mod to work, and that mod is not installed. Install the missing mod or disable this one.",
+      "match": {
+        "all": [
+          { "regex": "Missing or unsupported mandatory dependencies", "in": ["log", "crash"] },
+          { "regex": "Mod ID: '(?<missing>[\\w.-]+)', Requested by: '(?<mod>[\\w.-]+)', Expected range: '[^']*', Actual version: '\\[MISSING\\]'", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "mod_id", "group": "mod", "confidence": "HIGH" }],
+      "fixes": [{ "use": "install_missing" }, { "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "missing_dependency_forge_legacy",
+      "priority": 80,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_missing_dependency",
+      "title": "A mod needs another mod that is missing",
+      "explanation": "One of your mods needs a second mod to work, and that mod is not installed. Install the missing mod or disable this one.",
+      "match": {
+        "all": [
+          { "regex": "MissingModsException: Mod (?<mod>[\\w.-]+) \\([^)]*\\) requires \\[(?<missing>[\\w.-]+)", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "mod_id", "group": "mod", "confidence": "HIGH" }],
+      "fixes": [{ "use": "install_missing" }, { "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "missing_dependency_neoforge",
+      "priority": 80,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_missing_dependency",
+      "title": "A mod needs another mod that is missing",
+      "explanation": "One of your mods needs a second mod to work, and that mod is not installed. Install the missing mod or disable this one.",
+      "match": {
+        "all": [{ "regex": "Currently, (?<missing>[\\w.-]+) is not installed", "in": ["log", "crash"] }],
+        "capture": [{ "regex": "Mod (?<mod>[\\w.-]+) requires (?<missing>[\\w.-]+) ", "in": ["log", "crash"] }]
+      },
+      "suspect": [{ "kind": "mod_id", "group": "mod", "confidence": "HIGH" }],
+      "fixes": [{ "use": "install_missing" }, { "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "jvm_option_too_new",
+      "cause": "RUNTIME",
+      "priority": 74,
+      "titleCode": "crash_java_too_old",
+      "title": "The game needs a newer Java",
+      "explanation": "This version of the game starts with settings that only newer Java understands, but an older Java was chosen for it. Switch to the Java the game asks for.",
+      "match": {
+        "all": [
+          { "regex": "Unrecognized option: (?<option>--(?:add-opens|add-exports|add-modules|add-reads|enable-native-access)\\S*)" },
+          { "regex": "Could not create the Java Virtual Machine" }
+        ]
+      },
+      "fixes": [{ "use": "runtime_for_launch" }, { "fix": { "type": "share_session" } }],
+      "learn": false
+    },
+    {
+      "id": "java_version_mismatch",
+      "priority": 75,
+      "titleCode": "crash_java_version",
+      "title": "A mod needs a newer Java",
+      "explanation": "One of your mods was built for a newer version of Java than the game is using. Switch to a newer Java or use an older version of the mod.",
+      "match": {
+        "all": [{ "regex": "UnsupportedClassVersionError: (?<class>[\\w/$.]+)(?: has been compiled by a more recent version of the Java Runtime \\(class file version | : Unsupported major\\.minor version )(?<classVersion>\\d+)\\.\\d+" }],
+        "capture": [{ "regex": "provided by '(?<mod>[\\w.-]+)'", "in": ["log", "crash"] }]
+      },
+      "suspect": [
+        { "kind": "class", "group": "class", "confidence": "HIGH" },
+        { "kind": "mod_id", "group": "mod", "confidence": "HIGH" }
+      ],
+      "fixes": [{ "use": "runtime_for_class_version" }, { "use": "update_suspect" }, { "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "mixin_apply_failure",
+      "priority": 70,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_mixin_failed",
+      "title": "A mod failed to patch the game",
+      "explanation": "A mod tried to change part of the game and that change did not fit, so the game stopped. Disable the mod or update it.",
+      "match": {
+        "any": [
+          { "regex": "Critical injection failure: .{0,600}? from mod (?<mod>[\\w-]+(?:\\.[\\w-]+)*)", "in": ["log", "crash"] },
+          { "regex": "Mixin apply for mod (?<mod>[\\w.-]+) failed (?<config>[\\w.-]+\\.json):", "in": ["log", "crash"] },
+          { "regex": "Mixin \\[(?<config>[\\w.-]+\\.json):[\\w.$]+\\] from phase \\[\\w+\\] in config \\[[\\w.-]+\\.json\\] FAILED during APPLY", "in": ["log", "crash"] },
+          { "regex": "\\[\\w+ Applicator Phase -> (?<config>[\\w.-]+\\.json):", "in": ["log", "crash"] },
+          { "regex": "MixinApplyError|MixinTransformerError: An unexpected critical error was encountered", "in": ["log", "crash"] }
+        ],
+        "none": [{ "regex": "java\\.lang\\.OutOfMemoryError" }]
+      },
+      "suspect": [
+        { "kind": "mixin_config", "group": "config", "confidence": "HIGH" },
+        { "kind": "mod_id", "group": "mod", "confidence": "HIGH" },
+        { "kind": "stack_frames", "confidence": "MEDIUM" }
+      ],
+      "fixes": [{ "use": "disable_suspect" }, { "use": "update_suspect" }]
+    },
+    {
+      "id": "native_out_of_memory",
+      "cause": "RUNTIME",
+      "priority": 66,
+      "titleCode": "crash_native_memory",
+      "title": "The phone ran out of memory",
+      "explanation": "The phone ran out of memory for Java. Give the game a little less memory and close other apps.",
+      "match": {
+        "any": [
+          { "regex": "insufficient memory for the Java Runtime Environment to continue" },
+          { "regex": "Native memory allocation \\((?:mmap|malloc)\\) failed" },
+          { "regex": "OutOfMemoryError: unable to create (?:new )?native thread" }
+        ]
+      },
+      "fixes": [
+        { "use": "lower_heap" },
+        { "fix": { "type": "advice", "code": "close_other_apps", "fallbackText": "Close other apps before you play." } },
+        { "fix": { "type": "render_distance", "chunks": 6 } }
+      ]
+    },
+    {
+      "id": "out_of_memory_heap",
+      "cause": "RUNTIME",
+      "priority": 65,
+      "titleCode": "crash_out_of_memory",
+      "title": "The game ran out of memory",
+      "explanation": "The game used all the memory it was given and had to stop. Give it more memory, or disable some heavy mods.",
+      "match": {
+        "any": [{ "regex": "java\\.lang\\.OutOfMemoryError: (?:Java heap space|GC overhead limit exceeded|Metaspace|Direct buffer memory)" }]
+      },
+      "fixes": [
+        { "use": "raise_heap" },
+        { "use": "disable_heaviest" },
+        { "fix": { "type": "render_distance", "chunks": 6 } }
+      ]
+    },
+    {
+      "id": "low_memory_killer",
+      "cause": "RUNTIME",
+      "priority": 60,
+      "titleCode": "crash_killed_low_memory",
+      "title": "Android closed the game to free memory",
+      "explanation": "The phone was low on memory, so Android closed the game. Close other apps, and give the game a bit less memory so Android leaves it alone.",
+      "match": {
+        "exit": { "reasons": ["KILLED_BY_SYSTEM"], "signals": [9] },
+        "any": [
+          { "event": "low_memory" },
+          { "event": "trim_memory", "minLevel": 15 },
+          { "regex": "lowmemorykiller: Kill|lmkd\\s*: Kill '|Killing .{0,300}?: low memory", "in": ["logcat"] }
+        ],
+        "none": [{ "regex": "java\\.lang\\.OutOfMemoryError|---- Minecraft Crash Report ----" }]
+      },
+      "fixes": [
+        { "fix": { "type": "advice", "code": "close_other_apps", "fallbackText": "Close other apps before you play." } },
+        { "use": "lower_heap" },
+        { "fix": { "type": "render_distance", "chunks": 6 } }
+      ]
+    },
+    {
+      "id": "game_hung_heap_full",
+      "priority": 71,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_game_hung_heap_full",
+      "title": "The game ran out of memory and stalled",
+      "explanation": "The game's memory was full and it spent its time clearing memory until it stopped responding. More memory should fix it; if it can't have more, a mod may be too heavy.",
+      "match": {
+        "exit": { "reasons": ["HUNG"] },
+        "any": [{ "event": "heap_full" }]
+      },
+      "suspect": [{ "kind": "thread_dump", "confidence": "HIGH" }, { "kind": "last_logged", "confidence": "MEDIUM" }],
+      "fixes": [
+        { "use": "raise_heap" },
+        { "use": "disable_suspect" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "game_hung",
+      "priority": 70,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_game_hung",
+      "title": "The game stopped responding",
+      "explanation": "The game stopped drawing or writing its log and had to be stopped. It may be stuck on a mod, or the phone may be too slow for this pack.",
+      "match": {
+        "exit": { "reasons": ["HUNG"] }
+      },
+      "suspect": [{ "kind": "thread_dump", "confidence": "HIGH" }, { "kind": "last_logged", "confidence": "MEDIUM" }],
+      "fixes": [
+        { "use": "disable_suspect" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "killed_in_background",
+      "priority": 55,
+      "titleCode": "crash_killed_background",
+      "title": "Android closed the game in the background",
+      "explanation": "You left the game, and Android closed it while it was in the background. Keep the game open on screen while you play.",
+      "match": {
+        "exit": { "reasons": ["KILLED_BY_SYSTEM"], "signals": [9] },
+        "any": [
+          { "event": "background_at_exit" },
+          { "regex": "Killing \\d+:(?:com\\.crimsonlauncher|com\\.phonelauncher)[\\w.]{0,40}:game/\\S+ \\(adj \\d+\\): (?:empty|cached|excessive cpu)|Process (?:com\\.crimsonlauncher|com\\.phonelauncher)[\\w.]{0,40}:game \\(pid \\d+\\) has died: (?:cch|cem|bg)|freez(?:er|ing).{0,200}?(?:com\\.crimsonlauncher|com\\.phonelauncher)[\\w.]{0,40}:game\\b", "in": ["logcat"] }
+        ],
+        "none": [{ "regex": "java\\.lang\\.OutOfMemoryError|---- Minecraft Crash Report ----" }]
+      },
+      "fixes": [
+        { "fix": { "type": "advice", "code": "keep_game_open", "fallbackText": "Keep the game on screen while you play." } },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "renderer_native_crash",
+      "cause": "LAUNCHER",
+      "priority": 52,
+      "titleCode": "crash_renderer_native",
+      "title": "The graphics renderer crashed",
+      "explanation": "The part that draws the game crashed inside its own code. Try the next renderer.",
+      "match": {
+        "any": [
+          { "regex": "^#\\s+C\\s+\\[(?<lib>lib(?:ng_)?(?:gl4es|mobileglues|OSMesa|vulkan_freedreno|GLESv2_angle|EGL_angle|ltw|zink)[\\w.+-]*\\.so)\\+0x", "in": ["native", "log", "logcat"] },
+          { "regex": "#\\d+ pc [0-9a-f]+\\s+\\S*/(?<lib>lib(?:ng_)?(?:gl4es|mobileglues|OSMesa|vulkan_freedreno|GLESv2_angle|EGL_angle|ltw|zink)[\\w.+-]*\\.so)", "in": ["native", "logcat"] }
+        ]
+      },
+      "fixes": [{ "use": "next_renderer" }, { "fix": { "type": "share_session" } }]
+    },
+    {
+      "id": "mod_native_crash",
+      "priority": 50,
+      "turnOff": true,
+      "titleCode": "crash_mod_native",
+      "title": "A mod's native code crashed",
+      "explanation": "A mod runs its own low-level code, and that code crashed the game. Disable that mod.",
+      "match": {
+        "any": [
+          { "regex": "^#\\s++C\\s++\\[(?<libfile>[^\\]\\s+]{1,200}+)\\+0x", "in": ["native", "log"] }
+        ]
+      },
+      "requires": "native_lib_owner",
+      "suspect": [{ "kind": "native_lib", "group": "libfile", "confidence": "HIGH" }, { "kind": "stack_frames", "confidence": "MEDIUM" }],
+      "fixes": [{ "use": "disable_suspect" }, { "use": "safe_mode_if_modded" }, { "fix": { "type": "share_session" } }]
+    },
+    {
+      "id": "vulkan_failed",
+      "priority": 47,
+      "titleCode": "crash_vulkan",
+      "title": "This phone's Vulkan driver could not run the game",
+      "explanation": "The phone's Vulkan graphics driver failed while the game was drawing. Switch the game to OpenGL.",
+      "match": {
+        "any": [
+          { "regex": "(?:Exception|Error|ERROR|FATAL|[Ff]ailed)\\b.{0,300}?VK_ERROR_(?!OUT_OF_DATE_KHR\\b)[A-Z_]{1,64}" },
+          { "regex": "Failed to find queue family" },
+          { "regex": "vkCreateDevice failed" }
+        ]
+      },
+      "suspect": [{ "kind": "stack_frames", "confidence": "MEDIUM" }],
+      "fixes": [
+        { "fix": { "type": "switch_graphics_api", "to": "OPENGL" } },
+        { "use": "next_renderer" },
+        { "use": "disable_suspect" }
+      ]
+    },
+    {
+      "id": "gl_feature_missing",
+      "priority": 46,
+      "turnOff": true,
+      "rendererFirst": true,
+      "titleCode": "crash_gl_feature_missing",
+      "title": "The renderer is missing a graphics feature",
+      "explanation": "The game or a mod asked for a graphics feature this renderer does not have. Try the next renderer, or disable that mod.",
+      "match": {
+        "any": [
+          { "regex": "IllegalStateException: Function is not supported", "in": ["log", "crash"] },
+          { "regex": "Missing OpenGL function|No function address for gl\\w{1,60}", "in": ["log", "crash"] },
+          { "regex": "Unsupported OpenGL version|OpenGL (?:ES )?\\d\\.\\d (?:is required|is not supported)", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "stack_frames", "confidence": "MEDIUM" }],
+      "culprit": [{ "kind": "stack_frames", "confidence": "HIGH" }],
+      "fixes": [{ "use": "next_renderer" }, { "use": "disable_suspect" }]
+    },
+    {
+      "id": "gl_context_failed",
+      "cause": "LAUNCHER",
+      "priority": 45,
+      "titleCode": "crash_gl_context",
+      "title": "The game could not start its graphics",
+      "explanation": "The renderer could not set up OpenGL for the game on this phone. Try the next renderer.",
+      "match": {
+        "any": [
+          { "regex": "GLFW error (?:65542|65543)" },
+          { "regex": "No OpenGL context found in the current thread" },
+          { "regex": "Could not create (?:the )?(?:OpenGL )?context" },
+          { "regex": "BackendCreationException: OpenGL is not supported" },
+          { "regex": "Failed to create backend OpenGL" }
+        ]
+      },
+      "fixes": [{ "use": "next_renderer" }, { "fix": { "type": "share_session" } }]
+    },
+    {
+      "id": "renderer_library_failed",
+      "cause": "LAUNCHER",
+      "priority": 44,
+      "titleCode": "crash_renderer_failed",
+      "title": "The graphics renderer failed",
+      "explanation": "The renderer hit an error. Try the next renderer.",
+      "match": {
+        "any": [
+          { "regex": "DLOPEN: \\S*lib(?:mobileglues|(?:ng_)?gl4es|OSMesa\\w*|ltw|GLESv2_angle|EGL_angle)\\S*\\.so , failed" },
+          { "regex": "\\[MobileGlues\\].{0,300}?(?i:fatal|failed to (?:init|initialize|load|create))" },
+          { "regex": "MESA: error: ZINK|ZINK: (?:vk\\w{1,60} failed|failed to)|zink: could not create|MESA-LOADER: failed to open zink" },
+          { "regex": "lib(?:GLESv2|EGL)_angle\\.so.{0,300}?(?:dlopen failed|cannot locate symbol)|\\bANGLE\\b.{0,300}?(?i:fatal|failed to (?:init|initialize|load|create))" }
+        ]
+      },
+      "fixes": [{ "use": "next_renderer" }, { "fix": { "type": "share_session" } }]
+    },
+    {
+      "id": "missing_lwjgl_native",
+      "cause": "LAUNCHER",
+      "priority": 43,
+      "titleCode": "crash_missing_native",
+      "title": "Some game files are missing",
+      "explanation": "A library the game needs to draw or play sound could not be loaded. Use Download all on the game's Version page.",
+      "match": {
+        "any": [
+          { "regex": "\\[LWJGL\\] Failed to load a library" },
+          { "regex": "Failed to locate library: (?<lib>lib(?:lwjgl|openal|glfw)\\w*\\.so)" },
+          { "regex": "UnsatisfiedLinkError: .{0,300}?liblwjgl" }
+        ]
+      },
+      "fixes": [
+        { "fix": { "type": "advice", "code": "repair_game_files", "fallbackText": "Use Download all on the game's Version page." } },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "shader_pack_crash",
+      "cause": "SHADER_PACK",
+      "priority": 42,
+      "titleCode": "crash_shader_pack",
+      "title": "The shader pack failed",
+      "explanation": "The shader pack you picked does not work with this phone's graphics. Turn shaders off.",
+      "match": {
+        "any": [
+          { "regex": "Failed to create shader rendering pipeline" },
+          { "regex": "ShaderCompileException" },
+          { "regex": "\\[Shaders\\] Error (?:compiling|linking)" },
+          { "regex": "Failed to load shader ?pack" }
+        ],
+        "capture": [
+          { "regex": "(?:Using shaderpack|Loaded Shaderpack): (?<target>\\S.*?)\\s*$", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "mod_id_list", "modIds": ["iris", "oculus", "optifine", "optifabric"], "confidence": "HIGH" }],
+      "fixes": [{ "fix": { "type": "disable_shaders" } }, { "use": "disable_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "glfw_unsupported",
+      "priority": 51,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_glfw_unsupported",
+      "title": "A mod called window code this game does not use",
+      "explanation": "A mod asked for the game window the way older versions provide it. This version opens its window another way, so the game crashed. Disable that mod.",
+      "match": {
+        "any": [
+          { "regex": "#\\d+ pc [0-9a-f]+\\s+\\S*/libpojavexec\\.so \\(pojavGetCurrentContext", "in": ["native", "logcat"] }
+        ],
+        "none": [
+          { "regex": "UnsatisfiedLinkError" }
+        ]
+      },
+      "suspect": [
+        { "kind": "phone_flagged", "confidence": "HIGH" },
+        { "kind": "stack_frames", "confidence": "MEDIUM" }
+      ],
+      "fixes": [
+        { "use": "disable_suspect" },
+        { "use": "safe_mode_if_modded" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "known_bad_mod_native_crash",
+      "priority": 20,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_known_bad_mod",
+      "title": "A mod that crashes on phones stopped the game",
+      "explanation": "The game crashed in its native code, and a mod in it is known to crash the game on phones. Disable that mod.",
+      "match": {
+        "exit": { "reasons": ["NATIVE_CRASH"] }
+      },
+      "requires": "flagged_mods",
+      "suspect": [
+        { "kind": "phone_flagged", "confidence": "HIGH" }
+      ],
+      "fixes": [
+        { "use": "disable_suspect" },
+        { "use": "safe_mode_if_modded" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "pc_only_native",
+      "priority": 58,
+      "turnOff": true,
+      "titleCode": "crash_pc_only_mod",
+      "title": "A mod only works on a computer",
+      "explanation": "A mod tried to load code that only exists for Windows or desktop computers. Disable that mod.",
+      "match": {
+        "any": [
+          { "regex": "UnsatisfiedLinkError: .{0,600}?\\.dll", "in": ["log", "crash"] },
+          { "regex": "UnsatisfiedLinkError: .{0,600}?(?:x86_64|x86|amd64|win32|windows|is for EM_X86_64|is for EM_386|unexpected e_machine: (?:62|3)\\b|can't load (?:AMD 64|IA 32) \\.so)", "in": ["log", "crash"] },
+          { "regex": "UnsatisfiedLinkError: no (?<lib>[\\w.-]+) in java\\.library\\.path", "in": ["log", "crash"] }
+        ],
+        "none": [{ "regex": "UnsatisfiedLinkError: .{0,600}?lwjgl" }]
+      },
+      "suspect": [{ "kind": "stack_frames", "confidence": "HIGH" }],
+      "fixes": [{ "use": "disable_suspect" }, { "use": "safe_mode_if_modded" }]
+    },
+    {
+      "id": "awt_headless",
+      "priority": 40,
+      "turnOff": true,
+      "titleCode": "crash_desktop_window",
+      "title": "A mod tried to open a computer window",
+      "explanation": "A mod tried to open a desktop-style window, which phones cannot show. Disable that mod.",
+      "match": {
+        "any": [
+          { "regex": "java\\.awt\\.HeadlessException", "in": ["log", "crash"] },
+          { "regex": "java\\.awt\\.AWTError", "in": ["log", "crash"] },
+          { "regex": "UnsatisfiedLinkError: .{0,300}?libawt_xawt", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "stack_frames", "confidence": "HIGH" }],
+      "fixes": [{ "use": "disable_suspect" }, { "use": "safe_mode_if_modded" }]
+    },
+    {
+      "id": "mod_needs_library",
+      "priority": 39,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_mod_needs_library",
+      "title": "{mod} needs a newer {lib} than Crimson has",
+      "explanation": "The mod checks which {lib} it runs with when the game starts, and stopped the game because the one Crimson ships is older than it needs. Disable the mod, or use an older version of it, until Crimson ships a newer {lib}.",
+      "match": {
+        "any": [
+          { "regex": "The game failed to start because the currently active (?<lib>[\\w.-]{2,30}) version is not compatible", "in": ["log", "crash"] },
+          { "regex": "Required (?<lib>LWJGL|[A-Z][\\w.-]{1,30}) (?:version )?(?<need>\\d[\\w.+-]*),? installed (?:version )?(?<have>\\d[\\w.+-]*)", "in": ["log", "crash"] },
+          { "regex": "Unsupported (?<lib>LWJGL) version", "in": ["log", "crash"] },
+          { "regex": "requires (?<lib>LWJGL) (?:version )?(?<need>\\d[\\w.+-]*) or (?:newer|later|above)", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "named_near", "confidence": "HIGH" }, { "kind": "stack_frames", "confidence": "MEDIUM" }],
+      "culprit": [{ "kind": "named_near", "confidence": "HIGH" }, { "kind": "stack_frames", "confidence": "HIGH" }],
+      "fixes": [{ "use": "disable_suspect" }]
+    },
+    {
+      "id": "mod_failed_to_load",
+      "priority": 38,
+      "turnOff": true,
+      "loading": true,
+      "titleCode": "crash_mod_failed",
+      "title": "A mod failed while the game was starting",
+      "explanation": "The mod loader stopped the game because a mod threw an error while it was loading. Disable that mod or update it.",
+      "match": {
+        "any": [
+          { "regex": "Could not execute entrypoint stage '\\w+' due to errors, provided by '(?<mod>[\\w.-]+)'", "in": ["log", "crash"] },
+          { "regex": "Caught exception from .{1,100}? \\((?<mod>[\\w.-]+)\\)", "in": ["log", "crash"] },
+          { "regex": "Failed to create mod instance\\. ModID: (?<mod>[\\w.-]+)", "in": ["log", "crash"] },
+          { "regex": "Failure message: .{1,100}? \\((?<mod>[\\w.-]+)\\) has failed to load correctly", "in": ["crash"] },
+          { "regex": "\\((?<mod>[\\w.-]+)\\) encountered an error during the \\w+ event phase", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [
+        { "kind": "mod_id", "group": "mod", "confidence": "HIGH" },
+        { "kind": "stack_frames", "confidence": "MEDIUM" }
+      ],
+      "culprit": [
+        { "kind": "stack_frames", "confidence": "HIGH" },
+        { "kind": "mod_id", "group": "mod", "confidence": "HIGH" }
+      ],
+      "fixes": [{ "use": "disable_suspect" }, { "use": "update_suspect" }]
+    },
+    {
+      "id": "mod_missing_feature",
+      "priority": 38,
+      "turnOff": true,
+      "loading": true,
+      "requires": "gl_beyond_renderer",
+      "titleCode": "crash_mod_missing_feature",
+      "title": "{mod} needs a feature this phone can’t provide",
+      "explanation": "{mod} needs {feature} {needed} or above, and the game can only get {available}. Disable that mod, or switch to a renderer that offers more.",
+      "match": {
+        "any": [
+          { "regex": "Failure message: .{1,100}? \\((?<mod>[\\w.-]+)\\) is missing a feature it requires to run", "in": ["log", "crash"] }
+        ],
+        "capture": [
+          { "regex": "It requires (?<feature>\\w+) (?<needed>\\d+(?:\\.\\d+)*) or above but (?<available>\\d+(?:\\.\\d+)*) is available", "in": ["log", "crash"] }
+        ]
+      },
+      "suspect": [{ "kind": "mod_id", "group": "mod", "confidence": "HIGH" }],
+      "fixes": [{ "use": "disable_suspect" }]
+    },
+    {
+      "id": "launcher_gl_gap",
+      "cause": "LAUNCHER",
+      "priority": 38,
+      "loading": true,
+      "requires": "gl_within_renderer",
+      "titleCode": "crash_launcher_gl_gap",
+      "title": "Crimson reported too low a graphics version",
+      "explanation": "{mod} needs {feature} {needed} or above. This renderer can provide it, but Crimson told the game {available}. The mod is not at fault: share this session so Crimson can be fixed.",
+      "match": {
+        "any": [
+          { "regex": "Failure message: .{1,100}? \\((?<mod>[\\w.-]+)\\) is missing a feature it requires to run", "in": ["log", "crash"] }
+        ],
+        "capture": [
+          { "regex": "It requires (?<feature>\\w+) (?<needed>\\d+(?:\\.\\d+)*) or above but (?<available>\\d+(?:\\.\\d+)*) is available", "in": ["log", "crash"] }
+        ]
+      },
+      "learn": false,
+      "fixes": [{ "fix": { "type": "share_session" } }]
+    },
+    {
+      "id": "corrupt_world",
+      "cause": "WORLD",
+      "priority": 30,
+      "titleCode": "crash_corrupt_world",
+      "title": "Your world file is damaged",
+      "explanation": "Part of your world could not be read, so the game stopped while loading it. Restore a backup of the world, or play a different world.",
+      "match": {
+        "any": [
+          { "regex": "Couldn't load chunk" },
+          { "regex": "Failed to read chunk" },
+          { "regex": "Chunk file at \\[-?\\d+, ?-?\\d+\\] is in the wrong location" },
+          { "regex": "Exception reading .{0,300}?level\\.dat" },
+          { "regex": "Failed to load level\\.dat" },
+          { "regex": "Region file .{0,300}? is truncated" },
+          { "regex": "Error loading region" }
+        ],
+        "capture": [
+          { "regex": "(?:saves/|\\./)(?<target>[^/\\s]+)/(?:DIM-?\\d+/)?(?:level\\.dat|region/|data/)", "in": ["log", "crash"] }
+        ]
+      },
+      "fixes": [
+        { "fix": { "type": "advice", "code": "restore_world_backup", "fallbackText": "Restore a backup of this world, or play another world." } },
+        { "fix": { "type": "share_session" } }
+      ],
+      "learn": false
+    },
+    {
+      "id": "launcher_video_modes",
+      "priority": 56,
+      "cause": "LAUNCHER",
+      "target": "display",
+      "titleCode": "crash_launcher_display",
+      "title": "Crimson's display info broke Video Settings",
+      "explanation": "This is the launcher's fault, not a mod's. Share this session so it gets fixed.",
+      "match": {
+        "all": [
+          { "regex": "IllegalArgumentException: The maximum value must be greater than the minimum value", "in": ["log", "crash"] },
+          { "regex": "SodiumGameOptionPages\\.general|rebuildFullscreenOptions", "in": ["log", "crash"] }
+        ]
+      },
+      "learn": false,
+      "fixes": [
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "launcher_code_exception",
+      "priority": 57,
+      "cause": "LAUNCHER",
+      "target": "launcher",
+      "requires": "launcher_frames",
+      "titleCode": "crash_launcher_error",
+      "title": "Crimson itself crashed",
+      "explanation": "This is the launcher's fault, not a mod's. Try the next renderer or share this session.",
+      "match": {
+        "any": [
+          { "regex": "^(?:[a-z_$][\\w$]*\\.)+[A-Z][\\w$]*(?:Exception|Error)\\b", "in": ["crash"] },
+          { "regex": "^Exception in thread \"[^\"]+\" (?:[a-z_$][\\w$]*\\.)+[A-Z][\\w$]*(?:Exception|Error)\\b", "in": ["log"] }
+        ],
+        "none": [
+          { "regex": "java\\.lang\\.OutOfMemoryError" }
+        ]
+      },
+      "learn": false,
+      "fixes": [
+        { "use": "next_renderer" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "config_parse_error",
+      "priority": 40,
+      "loading": true,
+      "cause": "CONFIG_FILE",
+      "titleCode": "crash_config_broken",
+      "title": "A mod's config file is damaged",
+      "explanation": "Reset it. The old file is kept as a backup.",
+      "match": {
+        "any": [
+          { "regex": "(?i:failed|unable|could ?n[o']t|error|exception)[^\\n]{0,120}?(?i:load|read|pars|deserializ)[^\\n]{0,160}?(?<target>(?:\\S*[/\\\\])?(?<![\\w.-])config[/\\\\][^\\s'\"\\]:,]+?\\.(?:json5?|toml|properties|cfg|ya?ml|conf|snbt|txt))(?![\\w.])" },
+          { "regex": "Failed loading config file (?<target>[\\w.+-]+\\.toml) of type \\w+ for modid" },
+          { "regex": "(?<target>(?<![\\w./\\\\-])(?:\\S*[/\\\\])?(?<![\\w.-])config[/\\\\][^\\s'\"\\]:,]+?\\.(?:json5?|toml|properties|cfg))(?![\\w.])\\S*\\s+(?:is (?:corrupt|malformed|invalid|empty)|could not be (?:read|parsed))" }
+        ]
+      },
+      "learn": false,
+      "fixes": [
+        { "use": "reset_config" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "resource_pack_crash",
+      "priority": 39,
+      "loading": true,
+      "cause": "RESOURCE_PACK",
+      "titleCode": "crash_resource_pack",
+      "title": "A resource pack broke the game",
+      "explanation": "Turn that pack off.",
+      "match": {
+        "any": [
+          { "regex": "\\(pack: (?<target>file/[^)]+)\\)" },
+          { "regex": "(?i:couldn't|could not|failed to|unable to|error) (?i:load|read|parse|open|get|loading|reading|parsing|opening) .{0,300}? (?:in|from) (?:resource ?pack |pack )?'?(?:\\S*/resourcepacks/)?(?<target>file/[^'\\]]+?|[^/'\\]\\s][^/'\\]]*?\\.zip)'?(?:[,:]|\\s*$)" },
+          { "regex": "(?i:error|exception|failed) (?i:loading|reading|opening|to load|to read|to open) resource ?pack '?(?:\\S*/resourcepacks/)?(?<target>file/[^'\\]]+?|[^/'\\]]+?\\.zip)'?(?:[,:]|\\s*$)" }
+        ]
+      },
+      "learn": false,
+      "fixes": [
+        { "use": "disable_resource_pack" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "data_pack_error",
+      "priority": 39,
+      "cause": "DATA_PACK",
+      "titleCode": "crash_data_pack",
+      "title": "A data pack broke this world",
+      "explanation": "Turn that data pack off for this world.",
+      "match": {
+        "any": [
+          { "regex": "(?i:failed|unable|could ?n[o']t|error|exception)[^\\n]{0,200}?(?:saves/(?<world>[^/\\n]+?)/)?datapacks/(?<target>[^/\\s'\":,\\]]+)" },
+          { "regex": "(?i:failed|unable|could ?n[o']t|error)[^\\n]{0,200}?(?i:data ?pack) '?(?<target>file/[^'\\s,\\]]+)" }
+        ],
+        "capture": [
+          { "regex": "saves/(?<world>[^/\\n]+?)/datapacks/", "in": ["log", "crash"] }
+        ]
+      },
+      "learn": false,
+      "fixes": [
+        { "use": "disable_data_pack" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "game_option_error",
+      "priority": 39,
+      "cause": "GAME_OPTION",
+      "titleCode": "crash_game_option",
+      "title": "A game setting has a bad value",
+      "explanation": "Reset that setting.",
+      "match": {
+        "any": [
+          { "regex": "Skipping bad option: (?<target>[A-Za-z0-9_.]+):" },
+          { "regex": "(?i:failed|unable|could ?n[o']t|error)[^\\n]{0,80}?(?i:option|setting) '?(?<target>[A-Za-z][A-Za-z0-9_.]*)'?[^\\n]{0,80}?options\\.txt" }
+        ]
+      },
+      "learn": false,
+      "fixes": [
+        { "use": "reset_option" },
+        { "fix": { "type": "share_session" } }
+      ]
+    },
+    {
+      "id": "mod_code_exception",
+      "priority": 20,
+      "turnOff": true,
+      "loading": true,
+      "requires": "mod_frames",
+      "titleCode": "crash_mod_exception",
+      "title": "A mod threw an error",
+      "explanation": "The game stopped on an error raised inside a mod's own code. Disable that mod or update it.",
+      "match": {
+        "any": [
+          { "regex": "^(?:[a-z_$][\\w$]*\\.)+[A-Z][\\w$]*(?:Exception|Error)\\b", "in": ["crash"] },
+          { "regex": "^Exception in thread \"[^\"]+\" (?:[a-z_$][\\w$]*\\.)+[A-Z][\\w$]*(?:Exception|Error)\\b", "in": ["log"] }
+        ],
+        "none": [
+          { "regex": "java\\.lang\\.OutOfMemoryError" }
+        ]
+      },
+      "suspect": [{ "kind": "stack_frames", "confidence": "MEDIUM" }],
+      "culprit": [{ "kind": "stack_frames", "confidence": "HIGH" }],
+      "fixes": [{ "use": "disable_suspect" }, { "use": "update_suspect" }],
+      "learn": false
+    },
+    {
+      "id": "no_match",
+      "priority": -1000,
+      "suggest": [{ "kind": "stack_frames", "confidence": "MEDIUM" }],
+      "titleCode": "crash_unknown",
+      "title": "The game stopped for an unknown reason",
+      "explanation": "We could not tell why the game stopped. Share the session with someone who can help, or try again with mods disabled.",
+      "match": {},
+      "fixes": [
+        { "fix": { "type": "advice", "code": "unknown_crash", "fallbackText": "Share the session so someone can look at the logs." } },
+        { "fix": { "type": "share_session" } },
+        { "use": "safe_mode_if_modded" }
+      ]
+    }
+  ]
+}

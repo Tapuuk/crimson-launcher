@@ -1,0 +1,4 @@
+# source: https://github.com/AmarokIce/OMO/issues/4 [https://github.com/AmarokIce/OMO/issues/4]
+我下载了适用于Minecraft 1.20.4的OMO模组，但是启动服务端出现错误，其报错信息显示：
+[13:43:27] [main/ERROR] [ne.mi.fm.lo.ModSorter/LOADING]: Missing or unsupported mandatory dependencies:
+        Mod ID: 'minecraft', Requested by: 'omo', Expected range: '[1.18.2,1.18.2]', Actual version: '1.20.4'

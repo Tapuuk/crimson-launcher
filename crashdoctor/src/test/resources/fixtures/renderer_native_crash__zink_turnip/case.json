@@ -1,0 +1,7 @@
+{
+  "signatureId": "renderer_native_crash",
+  "loader": "VANILLA",
+  "renderer": "zink",
+  "graphicsApi": "OPENGL",
+  "firstFix": { "type": "switch_renderer", "to": "mobileglues" }
+}

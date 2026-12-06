@@ -1,0 +1,144 @@
+[
+ {
+  "game_versions": [
+   "1.19.4",
+   "1.20",
+   "1.20.1",
+   "1.20.2",
+   "1.20.3",
+   "1.20.4",
+   "1.20.5",
+   "1.20.6",
+   "1.21",
+   "1.21.1"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "environment": "client_only",
+  "id": "k3Ki8yUk",
+  "project_id": "f8QTxwTe",
+  "author_id": "QGuT44TM",
+  "featured": false,
+  "name": "v1.1.2+1.19.4",
+  "version_number": "1.1.2+1.19.4",
+  "changelog": "- Marked this branch as incompatible with MC\u00a01.21.2",
+  "changelog_url": null,
+  "date_published": "2024-10-23T23:11:05.805485Z",
+  "downloads": 13089,
+  "version_type": "release",
+  "status": "listed",
+  "requested_status": null,
+  "files": [
+   {
+    "id": "SrBeUIue",
+    "hashes": {
+     "sha512": "21252c5353d5b3acfa1d22a9c859534a8162d84910adf8952a5bdbfeabea8401a39102f08e7b4ea59ad0e562d6e8892f9f1e6661693a9cf89ad75982c4a6a8da",
+     "sha1": "4b06e444366d540932ed71cc047a05181dc63065"
+    },
+    "url": "https://cdn.modrinth.com/data/f8QTxwTe/versions/k3Ki8yUk/cloth-gamerules-1.1.2%2B1.19.4.jar",
+    "filename": "cloth-gamerules-1.1.2+1.19.4.jar",
+    "primary": true,
+    "size": 27496,
+    "file_type": null
+   },
+   {
+    "id": "QW3LrYeJ",
+    "hashes": {
+     "sha512": "954df408306bdb14d78d8b80d91322992eee9dc3fb6f7755d975c489a563476a94d1177bac94fe479078d947725fa78f8eb464f581f066bdbdd613f886d90ca8",
+     "sha1": "e589320d57afafbd3a49c8e7845af10b144d5b78"
+    },
+    "url": "https://cdn.modrinth.com/data/f8QTxwTe/versions/k3Ki8yUk/cloth-gamerules-1.1.2%2B1.19.4-sources.jar",
+    "filename": "cloth-gamerules-1.1.2+1.19.4-sources.jar",
+    "primary": false,
+    "size": 13836,
+    "file_type": null
+   }
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "9s6osm5g",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ]
+ },
+ {
+  "game_versions": [
+   "1.19.4",
+   "1.20",
+   "1.20.1",
+   "1.20.2",
+   "1.20.3",
+   "1.20.4",
+   "1.20.5",
+   "1.20.6",
+   "1.21",
+   "1.21.1"
+  ],
+  "loaders": [
+   "fabric"
+  ],
+  "environment": "client_only",
+  "id": "tD4CyJIs",
+  "project_id": "f8QTxwTe",
+  "author_id": "QGuT44TM",
+  "featured": false,
+  "name": "v1.1.1+1.19.4",
+  "version_number": "1.1.1+1.19.4",
+  "changelog": "- Updated to be compatible with MC 1.21",
+  "changelog_url": null,
+  "date_published": "2024-06-13T21:40:53.700188Z",
+  "downloads": 4983,
+  "version_type": "release",
+  "status": "listed",
+  "requested_status": null,
+  "files": [
+   {
+    "id": "PEGpu6ST",
+    "hashes": {
+     "sha1": "b312fde299d4b8de920f0a035f74c60882a69a24",
+     "sha512": "4bebecf59f795646f263fa8821059f06252acf697511fde32dd8bc12b27f22d878db656e4a04a41a83c25a44bcc817f5757f98015149d79596b0395d7e373e87"
+    },
+    "url": "https://cdn.modrinth.com/data/f8QTxwTe/versions/tD4CyJIs/cloth-gamerules-1.1.1%2B1.19.4.jar",
+    "filename": "cloth-gamerules-1.1.1+1.19.4.jar",
+    "primary": true,
+    "size": 38629,
+    "file_type": null
+   },
+   {
+    "id": "tdO94ina",
+    "hashes": {
+     "sha1": "bf55ccc40074e7b62f898a22505ef538f9ebf7e8",
+     "sha512": "aafbca8b0bbaa4b7fa681c5714ad1a682e1dfc9b55547ffede73e1984f5d39c4a2553d1b2b50cfa41399a330f377125b519b4341e9203609af59d399cbd0a804"
+    },
+    "url": "https://cdn.modrinth.com/data/f8QTxwTe/versions/tD4CyJIs/cloth-gamerules-1.1.1%2B1.19.4-sources.jar",
+    "filename": "cloth-gamerules-1.1.1+1.19.4-sources.jar",
+    "primary": false,
+    "size": 13826,
+    "file_type": null
+   }
+  ],
+  "dependencies": [
+   {
+    "version_id": null,
+    "project_id": "9s6osm5g",
+    "file_name": null,
+    "dependency_type": "required"
+   },
+   {
+    "version_id": null,
+    "project_id": "P7dR8mSH",
+    "file_name": null,
+    "dependency_type": "required"
+   }
+  ]
+ }
+]

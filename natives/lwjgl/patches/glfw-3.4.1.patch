@@ -1,0 +1,59 @@
+--- a/org/lwjgl/glfw/GLFW.java
++++ b/org/lwjgl/glfw/GLFW.java
+@@ -1006,8 +1006,8 @@
+     }
+ 
+     public static void glfwSetWindowMonitor(@NativeType("GLFWwindow *") long window, @NativeType("GLFWmonitor *") long monitor, int xpos, int ypos, int width, int height, int refreshRate) {
+-        // weird calculation to fake pointer
+-        mGLFWWindowMonitor = window * monitor;
++        // Games look this handle up among glfwGetMonitors(), so it has to be the monitor itself.
++        mGLFWWindowMonitor = monitor;
+     }
+ 
+     public static int glfwGetWindowAttrib(@NativeType("GLFWwindow *") long window, int attrib) {
+@@ -1112,7 +1112,12 @@
+     // GLFW Window functions
+     public static long nglfwCreateContext(long share) {
+         return invokePP(share, Functions.CreateContext);
++    }
++
++    private static boolean glVersionHigher(int major, int minor, int currentMajor, int currentMinor) {
++        return major > currentMajor || (major == currentMajor && minor > currentMinor);
+     }
++
+     public static long glfwCreateWindow(int width, int height, CharSequence title, long monitor, long share) {
+         // Create an ACTUAL EGL context
+         long ptr = nglfwCreateContext(share);
+@@ -1172,8 +1177,11 @@
+             if (versionString != null) {
+                 try {
+                     APIVersion apiVersion = apiParseVersion(versionString);
+-                    if (3 <= apiVersion.major && apiVersion.major <= 4) glMajor = apiVersion.major;
+-                    if (3 <= apiVersion.minor && apiVersion.minor <= 6) glMinor = apiVersion.minor;
++                    if (3 <= apiVersion.major && apiVersion.major <= 4 && 0 <= apiVersion.minor && apiVersion.minor <= 6
++                            && glVersionHigher(apiVersion.major, apiVersion.minor, glMajor, glMinor)) {
++                        glMajor = apiVersion.major;
++                        glMinor = apiVersion.minor;
++                    }
+                     System.out.println("Driver "+glDriver+" GL string returned "+apiVersion.major+apiVersion.minor);
+                 } catch (Throwable ignored){} // In case the string is invalid/garbage
+             }
+@@ -1181,11 +1189,14 @@
+             try (MemoryStack stack = stackPush()) {
+                 IntBuffer version = stack.ints(0, 0);
+                 callPV(GL_MAJOR_VERSION, memAddress(version, 0), GetIntegerv);
+-                if (callI(GetError) == GL_NO_ERROR &&
+-                        3 <= version.get(0) && version.get(0) <= 4) glMajor = version.get(0);
++                boolean majorOk = callI(GetError) == GL_NO_ERROR;
+                 callPV(GL_MINOR_VERSION, memAddress(version, 1), GetIntegerv);
+-                if (callI(GetError) == GL_NO_ERROR &&
+-                        3 <= version.get(0) && version.get(1) <= 4) glMinor = version.get(1);
++                boolean minorOk = callI(GetError) == GL_NO_ERROR;
++                if (majorOk && minorOk && 3 <= version.get(0) && version.get(0) <= 4 && 0 <= version.get(1) && version.get(1) <= 4
++                        && glVersionHigher(version.get(0), version.get(1), glMajor, glMinor)) {
++                    glMajor = version.get(0);
++                    glMinor = version.get(1);
++                }
+                 System.out.println("Driver "+glDriver+" GL version returned "+version.get(0)+version.get(1));
+             }
+             System.out.println("Using GL version "+glMajor+glMinor+" for GLFW window context!");

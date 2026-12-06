@@ -1,0 +1,31 @@
+diff --git a/src/gl/framebuffers.c b/src/gl/framebuffers.c
+index 3d56b6e..6f51fb0 100644
+--- a/src/gl/framebuffers.c
++++ b/src/gl/framebuffers.c
+@@ -694,6 +694,26 @@ void APIENTRY_GL4ES gl4es_glFramebufferTexture2D(GLenum target, GLenum attachmen
+     }
+     if (attachment == GL_STENCIL_ATTACHMENT /*&& hardext.depthtex==0*/) {
+         noerrorShim();
++        // Minecraft's Framebuffer.enableStencil attaches one texture as depth and as stencil. ES 3 reports a depth texture
++        // next to a separate stencil attachment as unsupported, and also a renderbuffer attached to depth and stencil by
++        // two calls, so a packed renderbuffer is attached through DEPTH_STENCIL_ATTACHMENT instead. Minecraft attaches the
++        // stencil again afterwards, when the depth is already that renderbuffer.
++        if (hardext.esversion >= 3 && tex && texture &&
++            ((fb->depth == texture && fb->t_depth != GL_RENDERBUFFER) ||
++             (tex->renderdepth && fb->depth == tex->renderdepth && fb->t_depth == GL_RENDERBUFFER))) {
++            LOAD_GLES2_OR_OES(glFramebufferRenderbuffer);
++            if (!tex->renderdepth) gl4es_glGenRenderbuffers(1, &tex->renderdepth);
++            gl4es_glBindRenderbuffer(GL_RENDERBUFFER, tex->renderdepth);
++            gl4es_glRenderbufferStorage(GL_RENDERBUFFER, 0x8CAD /* GL_DEPTH32F_STENCIL8 */, level_width, level_height);
++            gl4es_glBindRenderbuffer(GL_RENDERBUFFER, 0);
++            gl4es_glFramebufferRenderbuffer(ntarget, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, tex->renderdepth);
++            gl4es_glFramebufferRenderbuffer(ntarget, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, tex->renderdepth);
++            gles_glFramebufferRenderbuffer(ntarget, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, tex->renderdepth);
++            fpe_mark_texture_dirty(tex);
++            errorGL();
++            ReadDraw_Pop(target);
++            return;
++        }
+         // this one is tricky, as it can be GL_DEPTH_STENCIL with DEPTH+DEPTH_STENCIL extension of GL_STENCIL_INDEX8
+         // with STENCIL extension and having DEPTH+DEPTH_STENCIL extension doesn't grant STENCIL8 texture extension!
+         if ((tex || !texture) && (hardext.stenciltex || (hardext.depthtex && hardext.depthstencil))) {

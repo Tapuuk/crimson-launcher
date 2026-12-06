@@ -1,0 +1,5 @@
+# source: https://modrinth.com/modpack/fabulously-optimized/version/15.0.0-beta.4 [native-crash.txt of the same run, as the launcher wrote it from Android's exit info]
+signal 11 (SIGSEGV), fault addr unknown
+source: Android's exit info
+
+backtrace: not captured

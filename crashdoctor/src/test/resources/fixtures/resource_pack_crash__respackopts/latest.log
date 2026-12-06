@@ -1,0 +1,117 @@
+# source: https://modrinth.com/mod/respackopts [excerpt of a player session in Crimson on an Adreno 830 phone, Android 17, Fabric 1.21.10: the start and the resource pack errors, as if the game had stopped on the last one; the rest cut]
+[08:06:24] [main/INFO]: Loading Minecraft 1.21.10 with Fabric Loader 0.18.3
+[08:06:24] [main/WARN]: Warnings were found!
+ - Mod 'Horse Expert' (horseexpert) 21.10.0 recommends any version of accessories, which is missing!
+[08:06:40] [Render thread/ERROR]: Could not determine replacement for assets/carl/textures/item/alternative/depth_strider_old.png
+[08:06:40] [Render thread/ERROR]: Could not determine replacement for assets/carl/textures/item/alternative/depth_strider_old.png
+[08:06:40] [Render thread/ERROR]: Could not determine replacement for assets/carl/textures/item/alternative/quick_charge_alt1.png
+[08:06:40] [Render thread/ERROR]: Could not determine replacement for assets/carl/textures/item/alternative/quick_charge_alt1.png
+[08:06:40] [Render thread/ERROR]: Could not evaluate condition for assets/carl/textures/item/not_animated/respiration2.png (pack: file/Re-covered.zip) with condition:
+Condition[source=Source unavailable, sourceFile=assets/carl/textures/item/not_animated/respiration2.png.rpo, expr=And[location=CodeLocation[chStart=40, chEnd=40, source=!recovered.animatedCategory.respiration & recovered.animatedCategory.staticVariants.respiration.bubbles, file=null], left=Not[location=CodeLocation[chStart=0, chEnd=0, source=!recovered.animatedCategory.respiration & recovered.anim [cut]
+io.gitlab.jfronny.respackopts.model.Condition$ConditionException: Error at '.' (character 28): Could not evaluate BoolUnpack: Could not evaluate BoolUnpack: Could not convert dynamic of type DEnum to bool
+     1 | !recovered.animatedCategory.respiration & recovered.animatedCategory.staticVariants.respiration.bubbles
+                                    ^-- Here
+Your expression was optimized to: !recovered.animatedCategory.respiration & recovered.animatedCategory.staticVariants.respiration.bubbles
+Remember: You can use '/rpoc dump scope' to view your execution scope
+	at knot//io.gitlab.jfronny.respackopts.model.Condition.get(Condition.java:22)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileExclusionProvider.lambda$fileHidden$0(FileExclusionProvider.java:15)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileRpoSearchProvider.modifyWithRpo(FileRpoSearchProvider.java:38)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileExclusionProvider.fileHidden(FileExclusionProvider.java:11)
+	at knot//io.gitlab.jfronny.respackopts.filters.FileFilterEvents.open(FileFilterEvents.java:25)
+	at knot//io.gitlab.jfronny.respackopts.filters.IEvents.open(IEvents.java:22)
+	at knot//io.gitlab.jfronny.libjf.data.manipulation.impl.ResourcePackHook.hookOpen(ResourcePackHook.java:33)
+	at net.minecraft.resource.ZipResourcePack.open(ZipResourcePack.java:48)
+	at knot//io.gitlab.jfronny.respackopts.muscript.RespackoptsFS.open(RespackoptsFS.java:42)
+	at knot//io.gitlab.jfronny.respackopts.muscript.RespackoptsFS.open(RespackoptsFS.java:38)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileFallbackProvider.lambda$getReplacement$0(FileFallbackProvider.java:24)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileRpoSearchProvider.modifyWithRpo(FileRpoSearchProvider.java:38)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileFallbackProvider.getReplacement(FileFallbackProvider.java:19)
+	at knot//io.gitlab.jfronny.respackopts.filters.FileFilterEvents.open(FileFilterEvents.java:25)
+	at knot//io.gitlab.jfronny.respackopts.filters.IEvents.open(IEvents.java:22)
+	at knot//io.gitlab.jfronny.libjf.data.manipulation.impl.ResourcePackHook.hookOpen(ResourcePackHook.java:33)
+	at net.minecraft.resource.ZipResourcePack.open(ZipResourcePack.java:48)
+	at knot//io.gitlab.jfronny.respackopts.muscript.RespackoptsFS.open(RespackoptsFS.java:42)
+	at knot//io.gitlab.jfronny.respackopts.muscript.RespackoptsFS.open(RespackoptsFS.java:38)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileFallbackProvider.lambda$getReplacement$0(FileFallbackProvider.java:24)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileRpoSearchProvider.modifyWithRpo(FileRpoSearchProvider.java:38)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileFallbackProvider.getReplacement(FileFallbackProvider.java:19)
+	at knot//io.gitlab.jfronny.respackopts.filters.FileFilterEvents.lambda$findResources$0(FileFilterEvents.java:42)
+	at knot//io.gitlab.jfronny.respackopts.filters.DirFilterEvents.lambda$findResources$1(DirFilterEvents.java:59)
+	at knot//io.gitlab.jfronny.respackopts.filters.IEvents.lambda$findResources$0(IEvents.java:30)
+	at net.minecraft.resource.ZipResourcePack.findResources(ZipResourcePack.java:147)
+	at net.minecraft.resource.NamespaceResourceManager.findResources(NamespaceResourceManager.java:202)
+	at net.minecraft.resource.LifecycledResourceManagerImpl.findResources(LifecycledResourceManagerImpl.java:107)
+	at knot//dev.isxander.yacl3.gui.image.YACLImageReloadListener.prepare(YACLImageReloadListener.java:69)
+	at knot//dev.isxander.yacl3.gui.image.YACLImageReloadListener.reload0(YACLImageReloadListener.java:60)
+	at knot//dev.isxander.yacl3.gui.image.YACLImageReloadListener.method_25931(YACLImageReloadListener.java:36)
+	at net.minecraft.resource.SimpleResourceReload$Factory.method_67579(class_4014.java:117)
+	at net.minecraft.resource.SimpleResourceReload.startAsync(SimpleResourceReload.java:76)
+	at net.minecraft.resource.SimpleResourceReload.start(SimpleResourceReload.java:45)
+	at net.minecraft.resource.SimpleResourceReload.create(SimpleResourceReload.java:35)
+	at net.minecraft.resource.SimpleResourceReload.start(SimpleResourceReload.java:126)
+	at net.minecraft.resource.ReloadableResourceManagerImpl.reload(ReloadableResourceManagerImpl.java:47)
+	at net.minecraft.client.MinecraftClient.<init>(MinecraftClient.java:723)
+	at net.minecraft.client.main.Main.main(Main.java:234)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.phonelauncher.boot.Boot.main(Boot.java:45)
+Caused by: io.gitlab.jfronny.muscript.core.LocationalException: Error at '.' (character 28): Could not evaluate BoolUnpack: Could not evaluate BoolUnpack: Could not convert dynamic of type DEnum to bool
+     1 | !recovered.animatedCategory.respiration & recovered.animatedCategory.staticVariants.respiration.bubbles
+                                    ^-- Here
+	at knot//io.gitlab.jfronny.muscript.runtime.Except.locationalException(Except.java:27)
+	at knot//io.gitlab.jfronny.muscript.runtime.Except.locationalException(Except.java:35)
+	at knot//io.gitlab.jfronny.muscript.runtime.Runtime.evaluate(Runtime.java:135)
+	at knot//io.gitlab.jfronny.muscript.runtime.Runtime.evaluate(Runtime.java:146)
+	at knot//io.gitlab.jfronny.muscript.runtime.Runtime.evaluate(Runtime.java:144)
+	at knot//io.gitlab.jfronny.respackopts.model.Condition.get(Condition.java:18)
+	... 44 more
+Caused by: io.gitlab.jfronny.muscript.data.dynamic.DynamicTypeConversionException: Could not convert dynamic of type DEnum to bool
+	at knot//io.gitlab.jfronny.muscript.data.dynamic.Dynamic.asBool(Dynamic.java:33)
+	at knot//io.gitlab.jfronny.muscript.data.additional.DelegateDynamic.asBool(DelegateDynamic.java:21)
+	at knot//io.gitlab.jfronny.muscript.runtime.Runtime.evaluate(Runtime.java:133)
+	... 47 more
+[08:06:40] [Render thread/ERROR]: Could not evaluate condition for assets/carl/textures/item/not_animated/respiration2.png (pack: file/Re-covered.zip) with condition:
+Condition[source=Source unavailable, sourceFile=assets/carl/textures/item/not_animated/respiration2.png.rpo, expr=And[location=CodeLocation[chStart=40, chEnd=40, source=!recovered.animatedCategory.respiration & recovered.animatedCategory.staticVariants.respiration.bubbles, file=null], left=Not[location=CodeLocation[chStart=0, chEnd=0, source=!recovered.animatedCategory.respiration & recovered.anim [cut]
+[08:06:42] [Worker-Main-15/ERROR]: Could not get replacement for assets/minecraft/models/item/._shield_icon.json in Enchantment Outlines.zip
+java.lang.IllegalStateException: Expected BEGIN_OBJECT but was STRING at line 1 column 1 (char '\0') path $
+	at knot//io.gitlab.jfronny.commons.serialize.json.JsonReader.unexpectedTokenError(JsonReader.java:1438)
+	at knot//io.gitlab.jfronny.commons.serialize.json.JsonReader.beginObject(JsonReader.java:177)
+	at knot//io.gitlab.jfronny.commons.serialize.json.JsonReader.beginObject(JsonReader.java:18)
+	at knot//io.gitlab.jfronny.respackopts.model.GC_FileRpo.deserialize(GC_FileRpo.java:137)
+	at knot//io.gitlab.jfronny.respackopts.model.GC_FileRpo.lambda$deserialize$0(GC_FileRpo.java:183)
+	at knot//io.gitlab.jfronny.commons.serialize.Transport.read(Transport.java:50)
+	at knot//io.gitlab.jfronny.respackopts.model.GC_FileRpo.deserialize(GC_FileRpo.java:182)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileRpoSearchProvider.lambda$modifyWithRpo$0(FileRpoSearchProvider.java:36)
+	at knot//io.gitlab.jfronny.commons.throwable.ThrowingSupplier.lambda$orThrow$6(ThrowingSupplier.java:162)
+	at knot//io.gitlab.jfronny.commons.concurrent.scoped.ThreadLocalScopedValue.getWith(ThreadLocalScopedValue.java:36)
+	at knot//io.gitlab.jfronny.commons.concurrent.ScopedValue.getWhere(ScopedValue.java:44)
+	at knot//io.gitlab.jfronny.respackopts.serialization.AttachmentHolder.attach(AttachmentHolder.java:21)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileRpoSearchProvider.modifyWithRpo(FileRpoSearchProvider.java:36)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileExclusionProvider.fileHidden(FileExclusionProvider.java:11)
+	at knot//io.gitlab.jfronny.respackopts.filters.FileFilterEvents.open(FileFilterEvents.java:25)
+	at knot//io.gitlab.jfronny.respackopts.filters.IEvents.open(IEvents.java:22)
+	at knot//io.gitlab.jfronny.libjf.data.manipulation.impl.ResourcePackHook.hookOpen(ResourcePackHook.java:33)
+	at net.minecraft.resource.ZipResourcePack.open(ZipResourcePack.java:48)
+	at knot//io.gitlab.jfronny.respackopts.muscript.RespackoptsFS.open(RespackoptsFS.java:42)
+	at knot//io.gitlab.jfronny.respackopts.filters.util.FileFallbackProvider.addFallbackResources(FileFallbackProvider.java:42)
+	at knot//io.gitlab.jfronny.respackopts.filters.FileFilterEvents.lambda$findResources$0(FileFilterEvents.java:48)
+	at knot//io.gitlab.jfronny.respackopts.filters.DirFilterEvents.lambda$findResources$1(DirFilterEvents.java:59)
+	at knot//io.gitlab.jfronny.respackopts.filters.IEvents.lambda$findResources$0(IEvents.java:30)
+	at net.minecraft.resource.ZipResourcePack.findResources(ZipResourcePack.java:147)
+	at net.minecraft.resource.OverlayResourcePack.findResources(OverlayResourcePack.java:55)
+	at net.minecraft.resource.NamespaceResourceManager.findResources(NamespaceResourceManager.java:202)
+	at net.minecraft.resource.LifecycledResourceManagerImpl.findResources(LifecycledResourceManagerImpl.java:107)
+	at net.minecraft.resource.ResourceFinder.findResources(ResourceFinder.java:38)
+	at net.minecraft.client.render.model.BakedModelManager.method_62663(BakedModelManager.java:136)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at net.minecraft.resource.SimpleResourceReload.method_67576(SimpleResourceReload.java:52)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[08:06:42] [Worker-Main-15/ERROR]: Could not get replacement for assets/minecraft/models/item/._shield_icon.json in Enchantment Outlines.zip

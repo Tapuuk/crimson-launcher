@@ -1,0 +1,14 @@
+{
+  "signatureId": "launcher_gl_gap",
+  "loader": "FORGE",
+  "minecraft": "1.20.1",
+  "java": 17,
+  "renderer": "mobileglues",
+  "mods": [
+    { "fileName": "whatareyouvotingfor2023-1.20.1-1.2.5.jar", "modId": "whatareyouvotingfor", "name": "What Are You Voting For? 2023", "packages": ["net.mcreator.whatareyouvotingfor"] },
+    { "fileName": "drippyloadingscreen-3.1.2.jar", "modId": "drippyloadingscreen", "packages": ["de.keksuccino.drippyloadingscreen"], "mixinConfigs": ["drippyloadingscreen.mixins.json"] },
+    { "fileName": "accessories-1.0.0-beta49.jar", "modId": "accessories", "packages": ["io.wispforest.accessories"], "mixinConfigs": ["accessories-common.mixins.json"] }
+  ],
+  "firstFix": { "type": "share_session" },
+  "title": "Crimson reported too low a graphics version"
+}

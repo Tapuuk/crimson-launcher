@@ -1,0 +1,10 @@
+# source: https://github.com/FabricMC/fabric-loader/blob/master/src/main/resources/net/fabricmc/loader/Messages.properties [resolution.breaks.invalid, mod names made up]
+[10:02:11] [main/ERROR]: Incompatible mod set!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+A potential solution has been determined, this may resolve your problem:
+	 - Remove Some Content Mod 1.2 (mods/somecontent-1.2.jar).
+More details:
+	 - Mod 'Some Content Mod' (somecontent) 1.2 is incompatible with any version of mod 'Lithium' (lithium), but a matching version is present: 0.11.2!
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:190) ~[fabric-loader-0.15.11.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142) ~[fabric-loader-0.15.11.jar:?]
+	at com.phonelauncher.boot.Boot.main(Boot.java:45) [plboot.jar:?]

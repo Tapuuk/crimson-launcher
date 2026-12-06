@@ -1,0 +1,22 @@
+# source: https://github.com/FabricMC/fabric-api/discussions/1878#discussioncomment-4560265
+[12:00:00] [main/ERROR]: Incompatible mod set!
+net.fabricmc.loader.impl.FormattedException: net.fabricmc.loader.impl.discovery.ModResolutionException: Mod resolution encountered an incompatible mod set!
+A potential solution has been determined:
+	 - Replace 'Minecraft' (minecraft) 1.18.1 with any version between 1.19.3- (inclusive) and 1.19.4- (exclusive).
+	 - Replace mod 'Fabric Loader' (fabricloader) 0.12.12 (C:\Users\sebas\AppData\Roaming\.minecraft\libraries\net\fabricmc\fabric-loader\0.12.12\fabric-loader-0.12.12.jar) with version 0.14.10 or later.
+Unmet dependency listing:
+	 - Mod 'Fabric API' (fabric-api) 0.70.0+1.19.3 requires version 0.14.10 or later of mod 'Fabric Loader' (fabricloader), but only the wrong version is present: 0.12.12!
+		 - Mod 'Fabric Loader' (fabricloader) 0.12.12 is being loaded from C:\Users\sebas\AppData\Roaming\.minecraft\libraries\net\fabricmc\fabric-loader\0.12.12\fabric-loader-0.12.12.jar
+	 - Mod 'Fabric API' (fabric-api) 0.70.0+1.19.3 requires any version between 1.19.3- (inclusive) and 1.19.4- (exclusive) of 'Minecraft' (minecraft), but only the wrong version is present: 1.18.1!
+		 - 'Minecraft' (minecraft) 1.18.1 is an environment reference and usually requires installation or launcher changes to adjust
+	 - Mod 'Fabric Command API (v2)' (fabric-command-api-v2) 2.1.16+99f9db8085 requires any version between 1.19-alpha.22.11.a (inclusive) and 1.20- (exclusive) of 'Minecraft' (minecraft), but only the wrong version is present: 1.18.1!
+		 - 'Minecraft' (minecraft) 1.18.1 is an environment reference and usually requires installation or launcher changes to adjust
+	 - Mod 'Fabric Convention Tags' (fabric-convention-tags-v1) 1.2.1+8e4e694f85 requires version 1.18.2 or later of 'Minecraft' (minecraft), but only the wrong version is present: 1.18.1!
+		 - 'Minecraft' (minecraft) 1.18.1 is an environment reference and usually requires installation or launcher changes to adjust
+Inactive mods:
+	 - mod 'Fabric Loader' (fabricloader) 0.12.12, reason: to replace
+	 - 'Minecraft' (minecraft) 1.18.1, reason: to replace
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:189)
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:71)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)

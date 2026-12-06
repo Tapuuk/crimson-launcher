@@ -1,0 +1,19 @@
+{
+  "signatureId": "missing_dependency_fabric",
+  "mods": [
+    {
+      "fileName": "ad_astra-fabric-1.20.1-1.15.19.jar",
+      "modId": "ad_astra"
+    },
+    {
+      "fileName": "appleskin-fabric-mc1.20-2.5.1.jar",
+      "modId": "appleskin"
+    }
+  ],
+  "suspect": "ad_astra-fabric-1.20.1-1.15.19.jar",
+  "firstFix": {
+    "type": "install_mod",
+    "projectId": "fabric-api",
+    "name": "fabric-api"
+  }
+}

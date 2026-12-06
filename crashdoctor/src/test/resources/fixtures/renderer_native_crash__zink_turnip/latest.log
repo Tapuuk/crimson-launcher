@@ -1,0 +1,30 @@
+# source: https://github.com/AngelAuraMC/Amethyst-Android/issues/393 [https://github.com/user-attachments/files/33642343/mc-26.2-zink.txt]
+EGLBridge: LWJGL-side Vulkan loader requested the Vulkan handle
+AdrenoSupp: Loaded Turnip, loader address: 0x44c8eda88ea242fd
+[MioLibPatcher/INFO]: Patch target class: oshi/hardware/platform/linux/LinuxCentralProcessor
+[MioLibPatcher/INFO]: Patch target class: oshi/hardware/CentralProcessor$ProcessorIdentifier
+[01:39:18] [main/WARN]: Did not find udev library in operating system. Some features may not work.
+[01:39:18] [main/WARN]: File not found or not readable: /proc/stat
+[01:39:19] [main/WARN]: File not found or not readable: /etc/os-release
+[01:39:19] [main/WARN]: File not found or not readable: /etc/lsb-release
+[01:39:19] [main/WARN]: File not found or not readable: /proc/version
+[01:39:19] [Datafixer Bootstrap #0/INFO]: 295 Datafixer optimizations took 1360 milliseconds
+[01:39:29] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[01:39:29] [Render thread/ERROR]: Error parsing option value off for option Fullscreen: Not a boolean: "off"
+[01:39:29] [Render thread/INFO]: Backend library: LWJGL version 3.4.1-snapshot+SNAPSHOT
+[01:39:29] [Render thread/WARN]: Detected unexpected shutdown during last game startup: resetting fullscreen mode
+AdrenoSupp: Loaded Turnip, loader address: 0x44c8eda88ea242fd
+MESA-LOADER: failed to retrieve device information
+ATTENTION: default value of option force_glsl_extensions_warn overridden by environment.
+ATTENTION: default value of option allow_glsl_extension_directive_midshader overridden by environment.
+ATTENTION: default value of option allow_higher_compat_version overridden by environment.
+VULKAN_PTR = 0x44c8eda88ea242fd
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x00000079d1f77144, pid=30833, tid=30942
+#
+# JRE version: OpenJDK Android Runtime Environment (25.0.5) (build 25.0.5-internal-adhoc.runner.openjdk)
+# Java VM: OpenJDK 64-Bit Server VM (25.0.5-internal-adhoc.runner.openjdk, mixed mode, tiered, compressed oops, compressed class ptrs, g1 gc, linux-aarch64)
+# Problematic frame:
+# C  [libvulkan_freedreno.so+0x760144]

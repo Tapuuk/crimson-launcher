@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">Güncelleme var</string>
+    <string name="update_version">Sürüm %1$s</string>
+    <string name="update_action">Güncelle</string>
+    <string name="update_later">Sonra</string>
+    <string name="update_allow">İzin ver</string>
+    <string name="update_allow_body">Bu uygulamadan yüklemeye izin verin</string>
+    <string name="update_downloading">İndiriliyor %%%1$d</string>
+    <string name="update_downloading_unknown">İndiriliyor…</string>
+    <string name="update_installing">Yükleniyor…</string>
+    <string name="update_failed">Güncelleme başarısız</string>
+    <string name="update_error_offline">İndirme başarısız</string>
+    <string name="update_error_game">Önce oyunu kapatın</string>
+    <string name="update_error_digest">İndirilen dosya hasarlı</string>
+    <string name="update_error_signer">Farklı bir anahtarla imzalanmış</string>
+    <string name="update_error_install">Android yüklemedi</string>
+    <string name="update_why_signer">Android yalnızca yüklü uygulamayla aynı anahtarla imzalanmış bir güncellemeyi yükler. Bu derleme başka bir anahtarla imzalandığı için yüklenmedi.</string>
+    <string name="update_why_digest">İndirilen dosya sürümdeki sağlama toplamıyla eşleşmedi, bu yüzden silindi.</string>
+    <string name="update_check">Güncellemeleri denetle</string>
+    <string name="update_checking">Denetleniyor…</string>
+    <string name="update_up_to_date">Güncel · %1$s</string>
+    <string name="update_check_failed">Denetlenemedi</string>
+</resources>

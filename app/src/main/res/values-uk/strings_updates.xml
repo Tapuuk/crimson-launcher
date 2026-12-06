@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">Доступне оновлення</string>
+    <string name="update_version">Версія %1$s</string>
+    <string name="update_action">Оновити</string>
+    <string name="update_later">Пізніше</string>
+    <string name="update_allow">Дозволити</string>
+    <string name="update_allow_body">Дозвольте встановлення з цього застосунку</string>
+    <string name="update_downloading">Завантаження %1$d%%</string>
+    <string name="update_downloading_unknown">Завантаження…</string>
+    <string name="update_installing">Встановлення…</string>
+    <string name="update_failed">Не вдалося оновити</string>
+    <string name="update_error_offline">Не вдалося завантажити</string>
+    <string name="update_error_game">Спершу закрийте гру</string>
+    <string name="update_error_digest">Завантаження пошкоджено</string>
+    <string name="update_error_signer">Підписано іншим ключем</string>
+    <string name="update_error_install">Android не встановив оновлення</string>
+    <string name="update_why_signer">Android встановлює оновлення, лише якщо його підписано тим самим ключем, що й установлений застосунок. Цю збірку підписано іншим ключем, тому її не встановлено.</string>
+    <string name="update_why_digest">Завантажений файл не збігся з контрольною сумою релізу, тому його видалено.</string>
+    <string name="update_check">Перевірити оновлення</string>
+    <string name="update_checking">Перевірка…</string>
+    <string name="update_up_to_date">Актуальна версія · %1$s</string>
+    <string name="update_check_failed">Не вдалося перевірити</string>
+</resources>

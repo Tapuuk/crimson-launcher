@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_available">Dostępna aktualizacja</string>
+    <string name="update_version">Wersja %1$s</string>
+    <string name="update_action">Aktualizuj</string>
+    <string name="update_later">Później</string>
+    <string name="update_allow">Zezwól</string>
+    <string name="update_allow_body">Zezwól na instalowanie z tej aplikacji</string>
+    <string name="update_downloading">Pobieranie %1$d%%</string>
+    <string name="update_downloading_unknown">Pobieranie…</string>
+    <string name="update_installing">Instalowanie…</string>
+    <string name="update_failed">Aktualizacja nieudana</string>
+    <string name="update_error_offline">Pobieranie nieudane</string>
+    <string name="update_error_game">Najpierw zamknij grę</string>
+    <string name="update_error_digest">Pobrany plik jest uszkodzony</string>
+    <string name="update_error_signer">Podpisano innym kluczem</string>
+    <string name="update_error_install">Android jej nie zainstalował</string>
+    <string name="update_why_signer">Android instaluje tylko aktualizację podpisaną tym samym kluczem co zainstalowana aplikacja. Ta wersja została podpisana innym kluczem, więc nie została zainstalowana.</string>
+    <string name="update_why_digest">Pobrany plik nie zgadzał się z sumą kontrolną z wydania, więc został usunięty.</string>
+    <string name="update_check">Sprawdź aktualizacje</string>
+    <string name="update_checking">Sprawdzanie…</string>
+    <string name="update_up_to_date">Aktualna · %1$s</string>
+    <string name="update_check_failed">Nie udało się sprawdzić</string>
+</resources>

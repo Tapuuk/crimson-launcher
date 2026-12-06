@@ -1,0 +1,1207 @@
+{
+  "$schema": "./rules.schema.json",
+  "schemaVersion": 2,
+  "rules": [
+    {
+      "id": "pojav-sodium",
+      "match": {"modrinthId": "AANobbMI", "modrinthSlug": "sodium", "modId": "sodium", "versionRange": {"min": "0.5.0"}},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_terrain_mixins", "fallbackText": "Sodium 0.5 and newer only runs here with its terrain speedups turned off, so it is not faster than plain Minecraft."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-embeddium",
+      "match": {"modrinthId": "sk9rgfiA", "modrinthSlug": "embeddium", "modId": "embeddium"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_terrain_mixins", "fallbackText": "Embeddium has the same problem as Sodium here: it only runs with its terrain speedups turned off."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-rubidium",
+      "match": {"modrinthId": "4ZqxOvjD", "modrinthSlug": "rubidium", "modId": "rubidium"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_terrain_mixins", "fallbackText": "Rubidium has the same problem as Sodium here: it only runs with its terrain speedups turned off."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-chlorine",
+      "match": {"modId": "chlorine"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-iris",
+      "match": {"modrinthId": "YL57xq9U", "modrinthSlug": "iris", "modId": "iris"},
+      "verdict": "RISKY",
+      "reason": {"code": "shaders_may_not_work", "fallbackText": "Shader mods like Iris may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-distanthorizons",
+      "match": {"modrinthId": "uCdwusMi", "modrinthSlug": "distanthorizons", "modId": "distanthorizons", "versionRange": {"min": "2.0.0"}},
+      "verdict": "RISKY",
+      "reason": {"code": "distanthorizons_2_on_phones", "fallbackText": "Distant Horizons 2.0 and newer may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-essential",
+      "match": {"modrinthId": "k2ZPuTBm", "modrinthSlug": "essential", "modId": "essential-container"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-skytils",
+      "match": {"modrinthId": "4n01lSmJ", "modrinthSlug": "skytils", "modId": "skytils"},
+      "appliesTo": {"loaders": ["FORGE"]},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "fix": {"type": "advice", "code": "skytils_working_version", "fallbackText": "Skytils 1.3.0-pre5 is known to work."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-patcher",
+      "match": {"modId": "patcher"},
+      "appliesTo": {"loaders": ["FORGE"]},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "fix": {"type": "advice", "code": "patcher_working_version", "fallbackText": "Patcher 1.6.1 for Minecraft 1.8.9 is known to work."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-notenoughupdates",
+      "match": {"modrinthId": "GGamhqbw", "modrinthSlug": "notenoughupdates", "modId": "notenoughupdates"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "fix": {"type": "advice", "code": "neu_working_version", "fallbackText": "NotEnoughUpdates 2.1.1-pre-1 is known to work."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-webdisplays",
+      "match": {"modrinthId": "bRa1UAVZ", "modrinthSlug": "webdisplays", "modId": "webdisplays"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-axiom",
+      "match": {"modrinthId": "N6n5dqoA", "modrinthSlug": "axiom", "modId": "axiom"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-mekanism",
+      "match": {"modrinthId": "Ce6I4WUE", "modrinthSlug": "mekanism", "modId": "mekanism"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "needs_zink_or_angle", "fallbackText": "Mekanism may not draw right with this graphics mode. Try another renderer."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-create",
+      "match": {"modrinthId": "LNytGWDc", "modrinthSlug": "create", "modId": "create"},
+      "appliesTo": {"loaders": ["FORGE", "NEOFORGE"], "renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "create_flywheel_gl4es", "fallbackText": "Create may not draw right with this graphics mode. Try another renderer. On Adreno phones, /flywheel backend off also helps."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-create-fabric",
+      "match": {"modrinthId": "Xbc0uyRg", "modrinthSlug": "create-fabric", "modId": "create"},
+      "appliesTo": {"loaders": ["FABRIC"], "renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "create_flywheel_gl4es", "fallbackText": "Create may not draw right with this graphics mode. Try another renderer. On Adreno phones, /flywheel backend off also helps."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-flywheel",
+      "match": {"modrinthId": "5lpsZoRi", "modrinthSlug": "flywheel", "modId": "flywheel"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-physicsmod",
+      "match": {"modrinthId": "Xy8aRQKS", "modrinthSlug": "physicsmod", "modId": "physicsmod"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-scannable",
+      "match": {"modrinthId": "YqFnwJHf", "modrinthSlug": "scannable", "modId": "scannable"},
+      "appliesTo": {"minecraft": {"min": "1.13"}},
+      "verdict": "RISKY",
+      "reason": {"code": "works_only_on_1_12", "fallbackText": "Known to work on phones only on Minecraft 1.12."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-colormatic",
+      "match": {"modrinthId": "V4IQxkZC", "modrinthSlug": "colormatic", "modId": "colormatic"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-itemphysic",
+      "match": {"modrinthId": "aT8BzaOj", "modrinthSlug": "itemphysic", "modId": "itemphysic"},
+      "verdict": "RISKY",
+      "reason": {"code": "itemphysic_use_lite", "fallbackText": "ItemPhysic may not work on phones. ItemPhysic Lite works."},
+      "fix": {"type": "install_mod", "projectId": "OuyCgP8t", "name": "ItemPhysic Lite", "source": "MODRINTH"},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-randompatches",
+      "match": {"modrinthId": "JmtW1Cr5", "modrinthSlug": "randompatches", "modId": "randompatches"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-smoothfont",
+      "match": {"modId": "smoothfont"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-cgm",
+      "match": {"modId": "cgm"},
+      "appliesTo": {"minecraft": {"min": "1.16.5", "max": "1.16.5"}},
+      "verdict": "RISKY",
+      "reason": {"code": "broken_on_1_16_5", "fallbackText": "The Minecraft 1.16.5 version of this mod is known to break on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-ae2",
+      "match": {"modrinthId": "XxWD5pD3", "modrinthSlug": "ae2", "modId": "ae2"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-ae2-legacy-id",
+      "match": {"modId": "appliedenergistics2"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-replaymod",
+      "match": {"modrinthId": "Nv2fQJo5", "modrinthSlug": "replaymod", "modId": "replaymod"},
+      "verdict": "RISKY",
+      "reason": {"code": "replaymod_ffmpeg", "fallbackText": "Replay Mod cannot find the video tool it needs on phones, so saving videos fails."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-dynamicsurroundings",
+      "match": {"modId": "dsurround"},
+      "appliesTo": {"minecraft": {"min": "1.12", "max": "1.12.2"}},
+      "verdict": "RISKY",
+      "reason": {"code": "white_textures_1_12", "fallbackText": "Shows white textures on Minecraft 1.12."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-immersivevehicles",
+      "match": {"modrinthId": "BCzBuhJ5", "modrinthSlug": "immersive-vehicles", "modId": "mts"},
+      "appliesTo": {"loaders": ["FORGE"]},
+      "verdict": "RISKY",
+      "reason": {"code": "broken_on_forge", "fallbackText": "Known to break on phones when used with Forge."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-immersiveengineering",
+      "match": {"modrinthId": "tIm2nV03", "modrinthSlug": "immersiveengineering", "modId": "immersiveengineering"},
+      "appliesTo": {"minecraft": {"min": "1.13"}},
+      "verdict": "RISKY",
+      "reason": {"code": "works_only_on_1_12", "fallbackText": "Known to work on phones only on Minecraft 1.12."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-immersiveportals",
+      "match": {"modrinthId": "zJpHMkdD", "modrinthSlug": "immersiveportals", "modId": "immersive_portals"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "needs_zink", "fallbackText": "Immersive Portals may not work with this graphics mode. Try another renderer."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-immersiverailroading",
+      "match": {"modrinthId": "PVCiYbMM", "modrinthSlug": "immersive-railroading", "modId": "immersiverailroading"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-discordrpc",
+      "match": {"modId": "discordrpc"},
+      "verdict": "RISKY",
+      "reason": {"code": "discord_status_crash", "fallbackText": "Discord status mods can make the game crash on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-meteor-client",
+      "match": {"modId": "meteor-client"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-3arthh4ck",
+      "match": {"modId": "earthhack"},
+      "verdict": "RISKY",
+      "reason": {"code": "may_not_work_on_phones", "fallbackText": "This mod may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "vulkanmod-accessories",
+      "match": {"modrinthId": "jtmvUHXj", "modrinthSlug": "accessories", "modId": "accessories"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-astrocraft",
+      "match": {"modrinthId": "DCWEXia7", "modrinthSlug": "astrocraft", "modId": "astrocraft"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-autohud",
+      "match": {"modrinthId": "temczoTQ", "modrinthSlug": "autohud", "modId": "autohud"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-axiom",
+      "match": {"modrinthId": "N6n5dqoA", "modrinthSlug": "axiom", "modId": "axiom"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-betterclouds",
+      "match": {"modrinthId": "5srFLIaK", "modrinthSlug": "better-clouds", "modId": "betterclouds"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-cc-tweaked",
+      "match": {"modrinthId": "gu7yAYhd", "modrinthSlug": "cc-tweaked", "modId": "computercraft"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-create-fabric",
+      "match": {"modrinthId": "Xbc0uyRg", "modrinthSlug": "create-fabric", "modId": "create"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-cubes-without-borders",
+      "match": {"modrinthId": "ETlrkaYF", "modrinthSlug": "cubes-without-borders", "modId": "cubes-without-borders"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-customplayermodels",
+      "match": {"modrinthId": "h1E7sQNL", "modrinthSlug": "custom-player-models", "modId": "cpm"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-dark-loading-screen",
+      "match": {"modrinthId": "h3XWIuzM", "modrinthSlug": "dark-loading-screen", "modId": "dark-loading-screen"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-distanthorizons",
+      "match": {"modrinthId": "uCdwusMi", "modrinthSlug": "distanthorizons", "modId": "distanthorizons"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-embeddium",
+      "match": {"modrinthId": "sk9rgfiA", "modrinthSlug": "embeddium", "modId": "embeddium"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-enhancedblockentities",
+      "match": {"modrinthId": "OVuFYfre", "modrinthSlug": "ebe", "modId": "enhancedblockentities"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-entitymodelfeatures",
+      "match": {"modrinthId": "4I1XuqiY", "modrinthSlug": "entity-model-features", "modId": "entity_model_features"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-entitysoundfeatures",
+      "match": {"modrinthId": "IMuO8COj", "modrinthSlug": "esf", "modId": "entity_sound_features"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-exordium",
+      "match": {"modrinthId": "DynYZEae", "modrinthSlug": "exordium", "modId": "exordium"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-flow",
+      "match": {"modrinthId": "Eoxi2LJd", "modrinthSlug": "flow", "modId": "flow"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-iceberg",
+      "match": {"modrinthId": "5faXoLqX", "modrinthSlug": "iceberg", "modId": "iceberg"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "renderer_crashes_vulkanmod", "fallbackText": "Its drawing code can crash together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-immediatelyfast",
+      "match": {"modrinthId": "5ZwdcRci", "modrinthSlug": "immediatelyfast", "modId": "immediatelyfast"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-indium",
+      "match": {"modrinthId": "Orvt0mRa", "modrinthSlug": "indium", "modId": "indium"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "sodium_dependent_vulkanmod", "fallbackText": "Needs Sodium, which does not work with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-iris",
+      "match": {"modrinthId": "YL57xq9U", "modrinthSlug": "iris", "modId": "iris"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "sodium_dependent_vulkanmod", "fallbackText": "Needs Sodium, which does not work with VulkanMod. Beryl adds shaders to VulkanMod instead."},
+      "fix": {"type": "install_mod", "projectId": "rYeGeBaO", "name": "Beryl", "source": "MODRINTH"},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-legendarytooltips",
+      "match": {"modrinthId": "atHH8NyV", "modrinthSlug": "legendary-tooltips", "modId": "legendarytooltips"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "almost_works_vulkanmod", "fallbackText": "Almost works with VulkanMod, but was seen to crash."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-methane",
+      "match": {"modrinthId": "pkI4SefA", "modrinthSlug": "methane", "modId": "methane"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-modernui",
+      "match": {"modrinthId": "3sjzyvGR", "modrinthSlug": "modern-ui", "modId": "modernui"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-motionblur",
+      "match": {"modrinthId": "fWundlde", "modrinthSlug": "motionblur", "modId": "motionblur"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-nostalgictweaks",
+      "match": {"modrinthId": "l1rj36Ob", "modrinthSlug": "nostalgic-tweaks", "modId": "nostalgic_tweaks"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-perspective",
+      "match": {"modrinthId": "6CTGnrNg", "modrinthSlug": "mclegoman-perspective", "modId": "perspective"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-physicsmod",
+      "match": {"modrinthId": "Xy8aRQKS", "modrinthSlug": "physicsmod", "modId": "physicsmod"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-potatoptimize",
+      "match": {"modrinthId": "tCUVz9xy", "modrinthSlug": "potatoptimize", "modId": "potatoptimize"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-rrls",
+      "match": {"modrinthId": "ZP7xHXtw", "modrinthSlug": "rrls", "modId": "rrls"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-satin",
+      "match": {"modrinthId": "fRbqPLg4", "modrinthSlug": "satin-api", "modId": "satin"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "renderer_crashes_vulkanmod", "fallbackText": "Its drawing code can crash together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-skinshuffle",
+      "match": {"modrinthId": "3s19I5jr", "modrinthSlug": "skinshuffle", "modId": "skinshuffle"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-sodium",
+      "match": {"modrinthId": "AANobbMI", "modrinthSlug": "sodium", "modId": "sodium"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "sodium_never_vulkanmod", "fallbackText": "Sodium will never work together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-sounds",
+      "match": {"modrinthId": "ZouiUX7t", "modrinthSlug": "sound", "modId": "sounds"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-staaaaaaaaaaaack",
+      "match": {"modrinthId": "myL7fuqp", "modrinthSlug": "staaaaaaaaaaaack", "modId": "staaaaaaaaaaaack"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-threatengl",
+      "match": {"modrinthId": "RSFrpoou", "modrinthSlug": "threatengl", "modId": "threatengl"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-vivecraft",
+      "match": {"modrinthId": "wGoQDPN5", "modrinthSlug": "vivecraft", "modId": "vivecraft"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-voxelmap",
+      "match": {"modrinthId": "wkzK5379", "modrinthSlug": "voxelmap-updated", "modId": "voxelmap"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-voxy",
+      "match": {"modrinthId": "fxxUqruK", "modrinthSlug": "voxy", "modId": "voxy"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "sodium_dependent_vulkanmod", "fallbackText": "Needs Sodium, which does not work with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-wakes",
+      "match": {"modrinthId": "dlNu0RQY", "modrinthSlug": "wakes", "modId": "wakes"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-waterframes",
+      "match": {"modrinthId": "eBzFuVTM", "modrinthSlug": "waterframes", "modId": "waterframes"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-wynntils",
+      "match": {"modrinthId": "dU5Gb9Ab", "modrinthSlug": "wynntils", "modId": "wynntils"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "crashes_with_vulkanmod", "fallbackText": "Crashes together with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-xaeros-minimap",
+      "match": {"modrinthId": "1bokaNcj", "modrinthSlug": "xaeros-minimap", "modId": "xaerominimap"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "map_crashes_vulkanmod", "fallbackText": "Crashes together with VulkanMod. Hoofprint, FTB Chunks or JourneyMap work instead."},
+      "fix": {"type": "install_mod", "projectId": "lfHFW1mp", "name": "JourneyMap", "source": "MODRINTH"},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-xaeros-worldmap",
+      "match": {"modrinthId": "NcUtCpym", "modrinthSlug": "xaeros-world-map", "modId": "xaeroworldmap"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "map_crashes_vulkanmod", "fallbackText": "Crashes together with VulkanMod. Hoofprint, FTB Chunks or JourneyMap work instead."},
+      "fix": {"type": "install_mod", "projectId": "lfHFW1mp", "name": "JourneyMap", "source": "MODRINTH"},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-advancementplaques",
+      "match": {"modrinthId": "9NM0dXub", "modrinthSlug": "advancement-plaques", "modId": "advancementplaques"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-bettergrassify",
+      "match": {"modrinthId": "m5T5xmUy", "modrinthSlug": "bettergrassify", "modId": "bettergrass"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_effect_vulkanmod", "fallbackText": "Does nothing while VulkanMod is installed."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-continuity",
+      "match": {"modrinthId": "1IjD5062", "modrinthSlug": "continuity", "modId": "continuity"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_effect_vulkanmod", "fallbackText": "Does nothing while VulkanMod is installed."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-customcrosshair",
+      "match": {"modrinthId": "o1tyE5vJ", "modrinthSlug": "custom-crosshair-mod", "modId": "custom-crosshair-mod"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "crosshair_outline_vulkanmod", "fallbackText": "Crosshair outlines do not show with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-craftify",
+      "match": {"modrinthId": "nrJ2NpD0", "modrinthSlug": "craftify", "modId": "craftify"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-dynamicfps",
+      "match": {"modrinthId": "LQ3K71Q1", "modrinthSlug": "dynamic-fps", "modId": "dynamic_fps"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "dynamicfps_flicker_vulkanmod", "fallbackText": "The screen flickers with VulkanMod when this mod lowers the frame rate."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-enhancedvisuals",
+      "match": {"modrinthId": "KjL0jE2w", "modrinthSlug": "enhancedvisuals", "modId": "enhancedvisuals"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_effect_vulkanmod", "fallbackText": "Does nothing while VulkanMod is installed."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-entitytexturefeatures",
+      "match": {"modrinthId": "BVzZfTc1", "modrinthSlug": "entitytexturefeatures", "modId": "entity_texture_features"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-fastpaintings",
+      "match": {"modrinthId": "z3TzcquW", "modrinthSlug": "fast-paintings", "modId": "fastpaintings"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-firstpersonmodel",
+      "match": {"modrinthId": "H5XMjpHi", "modrinthSlug": "first-person-model", "modId": "firstperson"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_player_model_vulkanmod", "fallbackText": "Your own body does not show with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-freecam",
+      "match": {"modrinthId": "XeEZ3fK2", "modrinthSlug": "freecam", "modId": "freecam"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-fusion",
+      "match": {"modrinthId": "p19vrgc2", "modrinthSlug": "fusion-connected-textures", "modId": "fusion"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_effect_vulkanmod", "fallbackText": "Does nothing while VulkanMod is installed."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-moreculling",
+      "match": {"modrinthId": "51shyZVL", "modrinthSlug": "moreculling", "modId": "moreculling"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-naturalmotionblur",
+      "match": {"modrinthId": "RlEyqCCv", "modrinthSlug": "natural-motion-blur", "modId": "naturalmotionblur"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_effect_vulkanmod", "fallbackText": "Does nothing while VulkanMod is installed."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-particlecore",
+      "match": {"modrinthId": "RSeLon5O", "modrinthSlug": "particle-core", "modId": "particle_core"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "settings_broken_vulkanmod", "fallbackText": "Its settings screen is broken and it does nothing with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-pickupnotifier",
+      "match": {"modrinthId": "ZX66K16c", "modrinthSlug": "pick-up-notifier", "modId": "pickupnotifier"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-qdaa",
+      "match": {"modrinthId": "i9FiM2U0", "modrinthSlug": "qdaa", "modId": "qdaa"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-ryoamiclights",
+      "match": {"modrinthId": "reCfnRvJ", "modrinthSlug": "ryoamiclights", "modId": "ryoamiclights"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_block_light_vulkanmod", "fallbackText": "Blocks do not light up with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-satinfreewakes",
+      "match": {"modrinthId": "7y4lnTPk", "modrinthSlug": "satin-free-wakes", "modId": "satin-free-wakes"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_effect_vulkanmod", "fallbackText": "Does nothing while VulkanMod is installed."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-stereopsis",
+      "match": {"modrinthId": "ncjJlDlh", "modrinthSlug": "stereopsis", "modId": "stereopsis"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "looks_wrong_vulkanmod", "fallbackText": "Does not draw right with VulkanMod."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "vulkanmod-videotape",
+      "match": {"modrinthId": "LVTZtqlk", "modrinthSlug": "videotape", "modId": "videotape"},
+      "appliesTo": {"withMods": ["vulkanmod", "JYQhtZtO"]},
+      "verdict": "RISKY",
+      "reason": {"code": "no_effect_vulkanmod", "fallbackText": "Does nothing while VulkanMod is installed."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    },
+    {
+      "id": "amethyst-sodium",
+      "match": {"modrinthId": "AANobbMI", "modrinthSlug": "sodium", "modId": "sodium", "versionRange": {"max": "0.4.999"}},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "engine_no_sodium", "fallbackText": "Sodium may cause graphics bugs or crashes with this graphics mode. Try another renderer."},
+      "fix": {"type": "switch_renderer", "to": null},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/MainMenuFragment.java#L75"
+    },
+    {
+      "id": "amethyst-xenon",
+      "match": {"modrinthId": "aWDwN8NN", "modrinthSlug": "xenon-forge", "modId": "xenon"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-relictium",
+      "match": {"modrinthId": "GBdcSrPi", "modrinthSlug": "relictium", "modId": "vintagium"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-podium",
+      "match": {"modrinthId": "fW8woQj4", "modrinthSlug": "podium", "modId": "podium"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_check_bypass", "fallbackText": "Turns off Sodium's own check for this kind of launcher. Sodium is not supported on this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-lazurite",
+      "match": {"modrinthId": "TkC4Gtkt", "modrinthSlug": "lazurite", "modId": "lazurite"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-monocle",
+      "match": {"modrinthId": "apRGdwku", "modrinthSlug": "monocle-iris", "modId": "monocle"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-nvidium",
+      "match": {"modrinthId": "SfMw2IZN", "modrinthSlug": "nvidium", "modId": "nvidium"},
+      "appliesTo": {"gpuVendors": ["QUALCOMM_ADRENO", "ARM_MALI", "IMG_POWERVR", "SAMSUNG_XCLIPSE", "OTHER"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "nvidium_requires_nvidia", "fallbackText": "Nvidium requires an NVIDIA GPU and cannot run on a phone."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-chloride",
+      "match": {"modrinthId": "yD9qW65f", "modrinthSlug": "chloride", "modId": "chloride"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-substrate",
+      "match": {"modrinthId": "zNuzb72d", "modrinthSlug": "substrate", "modId": "substrate"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-bedrodium",
+      "match": {"modrinthId": "5roWs6VO", "modrinthSlug": "bedrodium", "modId": "bedrodium"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-blendium",
+      "match": {"modrinthId": "RE5cje8G", "modrinthSlug": "blendium", "modId": "blendium"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-ryoamium",
+      "match": {"modrinthId": "trDlR4uW", "modrinthSlug": "ryoamium", "modId": "ryoamium"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-indium",
+      "match": {"modrinthId": "Orvt0mRa", "modrinthSlug": "indium", "modId": "indium"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "amethyst-voxy",
+      "match": {"modrinthId": "fxxUqruK", "modrinthSlug": "voxy", "modId": "voxy"},
+      "appliesTo": {"renderers": ["gl4es"]},
+      "verdict": "RISKY",
+      "reason": {"code": "sodium_related", "fallbackText": "Built on Sodium, which may not work with this graphics mode."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L316"
+    },
+    {
+      "id": "crimson-controlify",
+      "match": {"modrinthId": "DOUdJVEm", "modrinthSlug": "controlify", "modId": "controlify"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-controlify-forgified",
+      "match": {"modrinthId": "G2K5sLls", "modrinthSlug": "controlify-forgified"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-controlify-profiles",
+      "match": {"modrinthId": "9JC7AJmK", "modrinthSlug": "controlify-controller-profiles"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-controlify-enhanced",
+      "match": {"modrinthId": "kU5konWH", "modrinthSlug": "controlifyenhanced"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-midnightcontrols",
+      "match": {"modrinthId": "bXX9h73M", "modrinthSlug": "midnightcontrols", "modId": "midnightcontrols"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-midnightcontrols-extra",
+      "match": {"modrinthId": "WajYWUam", "modrinthSlug": "midnightcontrols-extra", "modId": "midnightcontrols-extra"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-lambcontrols",
+      "match": {"modId": "lambcontrols"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-controllable",
+      "match": {"modId": "controllable"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-touchcontroller",
+      "match": {"modrinthId": "U7KwGAnT", "modrinthSlug": "touchcontroller", "modId": "touchcontroller"},
+      "verdict": "BROKEN",
+      "reason": {"code": "touchcontroller_unsupported", "fallbackText": "Needs launcher support for its touch controls, which Crimson Launcher doesn't have yet."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-controllermod",
+      "match": {"modrinthId": "2emUKbOT", "modrinthSlug": "controllermod", "modId": "controllermod"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-controllerx",
+      "match": {"modrinthId": "gUv10ywC", "modrinthSlug": "controllerx", "modId": "controllerx"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-bettercontroller",
+      "match": {"modrinthId": "G0qQkeDZ", "modrinthSlug": "bettercontroller", "modId": "bettercontroller"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-midnight-gamepad",
+      "match": {"modrinthId": "pjbihdv3", "modrinthSlug": "midnight-gamepad"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-stickshift",
+      "match": {"modrinthId": "V41grD5J", "modrinthSlug": "stickshift", "modId": "stickshift"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-vosslers-controller",
+      "match": {"modrinthId": "MEVwCYsi", "modrinthSlug": "vosslers-controller-mod"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-xian-controller",
+      "match": {"modrinthId": "7kjBitt0", "modrinthSlug": "xiancontrollersupport"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-xinput-mod",
+      "match": {"modrinthId": "rbkIB5RL", "modrinthSlug": "xinput-mod"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-ancient-controller",
+      "match": {"modrinthId": "WXDXq4ba", "modrinthSlug": "ancient-controller"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-joypad-splitscreen",
+      "match": {"modId": "joypadsplitscreenmod"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-joypad",
+      "match": {"modId": "joypad"},
+      "verdict": "BROKEN",
+      "reason": {"code": "controller_mod_incompatible", "fallbackText": "Controller mods are fundamentally incompatible with Crimson Launcher and conflict with the launcher's built-in controller support."},
+      "source": "https://github.com/Tapuuk/crimson-launcher"
+    },
+    {
+      "id": "crimson-vulkan-sodium",
+      "match": {"modrinthId": "AANobbMI", "modrinthSlug": "sodium", "modId": "sodium"},
+      "appliesTo": {"graphicsApis": ["VULKAN"]},
+      "verdict": "RISKY",
+      "reason": {"code": "opengl_on_vulkan", "fallbackText": "Sodium calls OpenGL directly and can crash or fail to draw with Vulkan."},
+      "fix": {"type": "switch_graphics_api", "to": "OPENGL"},
+      "source": "https://github.com/CaffeineMC/sodium"
+    },
+    {
+      "id": "crimson-vulkan-iris",
+      "match": {"modrinthId": "YL57xq9U", "modrinthSlug": "iris", "modId": "iris"},
+      "appliesTo": {"graphicsApis": ["VULKAN"]},
+      "verdict": "RISKY",
+      "reason": {"code": "opengl_on_vulkan", "fallbackText": "Iris calls OpenGL directly and can crash or fail to draw with Vulkan."},
+      "fix": {"type": "switch_graphics_api", "to": "OPENGL"},
+      "source": "https://github.com/IrisShaders/Iris"
+    },
+    {
+      "id": "crimson-vulkan-immediatelyfast",
+      "match": {"modrinthId": "5ZwdcRci", "modrinthSlug": "immediatelyfast", "modId": "immediatelyfast"},
+      "appliesTo": {"graphicsApis": ["VULKAN"]},
+      "verdict": "RISKY",
+      "reason": {"code": "opengl_on_vulkan", "fallbackText": "ImmediatelyFast calls OpenGL directly and can crash or fail to draw with Vulkan."},
+      "fix": {"type": "switch_graphics_api", "to": "OPENGL"},
+      "source": "https://github.com/RaphiMC/ImmediatelyFast"
+    },
+    {
+      "id": "crimson-vulkan-distanthorizons",
+      "match": {"modrinthId": "uCdwusMi", "modrinthSlug": "distanthorizons", "modId": "distanthorizons"},
+      "appliesTo": {"graphicsApis": ["VULKAN"]},
+      "verdict": "RISKY",
+      "reason": {"code": "opengl_on_vulkan", "fallbackText": "Distant Horizons calls OpenGL directly and can crash or fail to draw with Vulkan."},
+      "fix": {"type": "switch_graphics_api", "to": "OPENGL"},
+      "source": "https://gitlab.com/jeseibel/distant-horizons"
+    },
+    {
+      "id": "crimson-vulkan-indium",
+      "match": {"modrinthId": "Orvt0mRa", "modrinthSlug": "indium", "modId": "indium"},
+      "appliesTo": {"graphicsApis": ["VULKAN"]},
+      "verdict": "RISKY",
+      "reason": {"code": "opengl_on_vulkan", "fallbackText": "Indium depends on OpenGL Sodium rendering and can fail with Vulkan."},
+      "fix": {"type": "switch_graphics_api", "to": "OPENGL"},
+      "source": "https://github.com/comp500/Indium"
+    },
+    {
+      "id": "crimson-vulkan-embeddium",
+      "match": {"modrinthId": "sk9rgfiA", "modrinthSlug": "embeddium", "modId": "embeddium"},
+      "appliesTo": {"graphicsApis": ["VULKAN"]},
+      "verdict": "RISKY",
+      "reason": {"code": "opengl_on_vulkan", "fallbackText": "Embeddium calls OpenGL directly and can crash or fail to draw with Vulkan."},
+      "fix": {"type": "switch_graphics_api", "to": "OPENGL"},
+      "source": "https://github.com/embeddedt/embeddium"
+    },
+    {
+      "id": "amethyst-legacy4j-old",
+      "match": {"modrinthId": "gHvKJofA", "modrinthSlug": "legacy4j", "modId": "legacy", "versionRange": {"max": "1.8.5.2537.0"}},
+      "verdict": "RISKY",
+      "reason": {"code": "legacy4j_old_controllers", "fallbackText": "This Legacy4J version does not find controllers on phones. Update it, or turn on SDL in its controller settings."},
+      "fix": {"type": "advice", "code": "legacy4j_enable_sdl", "fallbackText": "Turn on SDL in Legacy4J's controller settings."},
+      "source": "https://github.com/AngelAuraMC/Amethyst-Android/blob/166af615dbdca1a507b8c2d379822cca02795132/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Tools.java#L623"
+    },
+    {
+      "id": "lwjgl3ify-1-needs-patch",
+      "match": {"modrinthId": "eC4lt4Oy", "modrinthSlug": "lwjgl3ify", "modId": "lwjgl3ify", "versionRange": {"max": "1.999"}},
+      "appliesTo": {"minecraft": {"min": "1.7.10", "max": "1.7.10"}, "loaders": ["FORGE"]},
+      "verdict": "BROKEN",
+      "reason": {"code": "lwjgl3ify_1_needs_patch", "fallbackText": "lwjgl3ify 1 needs a launcher patch this launcher does not use. Newer lwjgl3ify sets up the game by itself."},
+      "fix": {"type": "advice", "code": "lwjgl3ify_update", "fallbackText": "Update lwjgl3ify to version 2 or newer."},
+      "source": "https://github.com/GTNewHorizons/lwjgl3ify/blob/2229295b9fe5ed3304f62288f76f84bdb79ff5bb/README.MD"
+    },
+    {
+      "id": "pojav-optifine",
+      "match": {"modId": "optifine"},
+      "verdict": "RISKY",
+      "reason": {"code": "shaders_may_not_work", "fallbackText": "OptiFine's render regions don't work here, and its shaders only work with a special graphics mode."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-shadersmod",
+      "match": {"modId": "shadersmod"},
+      "verdict": "RISKY",
+      "reason": {"code": "shaders_may_not_work", "fallbackText": "Shader mods may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-oculus",
+      "match": {"modrinthId": "GchcoXML", "modrinthSlug": "oculus", "modId": "oculus"},
+      "verdict": "RISKY",
+      "reason": {"code": "shaders_may_not_work", "fallbackText": "Shader mods like Oculus may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-canvas",
+      "match": {"modrinthId": "VOYxIjFI", "modrinthSlug": "canvas", "modId": "canvas"},
+      "verdict": "RISKY",
+      "reason": {"code": "shaders_may_not_work", "fallbackText": "Shader mods like Canvas may not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-optifabric",
+      "match": {"modrinthId": "8BmcQJ2H", "modrinthSlug": "optifabric", "modId": "optifabric"},
+      "verdict": "BROKEN",
+      "reason": {"code": "optifabric_broken", "fallbackText": "OptiFabric does not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-simplerpc",
+      "match": {"modId": "simplerpc"},
+      "verdict": "RISKY",
+      "reason": {"code": "discord_status_crash", "fallbackText": "Discord status mods can make the game crash on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-simple-discord-rpc",
+      "match": {"modId": "simple-discord-rpc"},
+      "verdict": "RISKY",
+      "reason": {"code": "discord_status_crash", "fallbackText": "Discord status mods can make the game crash on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-craftpresence",
+      "match": {"modrinthId": "DFqVin9A", "modrinthSlug": "craftpresence", "modId": "craftpresence"},
+      "verdict": "RISKY",
+      "reason": {"code": "discord_status_crash", "fallbackText": "Discord status mods can make the game crash on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-mcef",
+      "match": {"modrinthId": "OsZiaDHq", "modrinthSlug": "mcef", "modId": "mcef"},
+      "verdict": "BROKEN",
+      "reason": {"code": "desktop_browser_mod", "fallbackText": "Uses a desktop Chromium browser library that does not run on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-watermedia",
+      "match": {"modrinthId": "FTe3GO3N", "modrinthSlug": "watermedia", "modId": "watermedia"},
+      "verdict": "RISKY",
+      "reason": {"code": "desktop_media_mod", "fallbackText": "Uses desktop VLC or Chromium media libraries that do not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "pojav-vivecraft",
+      "match": {"modrinthId": "wGoQDPN5", "modrinthSlug": "vivecraft", "modId": "vivecraft"},
+      "verdict": "BROKEN",
+      "reason": {"code": "vr_not_for_phones", "fallbackText": "VR mods require PC VR headsets and do not work on phones."},
+      "source": "https://web.archive.org/web/20241218040643/https://pojavlauncherteam.github.io/MODS-UNSUPPORTED.html"
+    },
+    {
+      "id": "vulkanmod-native-vulkan-mc26",
+      "match": {"modrinthId": "JYQhtZtO", "modrinthSlug": "vulkanmod", "modId": "vulkanmod"},
+      "appliesTo": {"minecraft": {"min": "26.2"}},
+      "verdict": "BROKEN",
+      "reason": {"code": "vulkanmod_unneeded_26_2", "fallbackText": "Minecraft 26.2 and newer use native Vulkan, so VulkanMod is not needed and breaks."},
+      "source": "https://github.com/xCollateral/VulkanMod/wiki/Incompatible-mods"
+    }
+  ]
+}

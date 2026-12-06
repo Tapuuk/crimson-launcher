@@ -1,0 +1,22 @@
+{
+  "signatureId": "awt_headless",
+  "renderer": "zink",
+  "mods": [
+    {
+      "fileName": "fabric-api-0.110.0+1.21.1.jar",
+      "modId": "fabric-api",
+      "packages": ["net.fabricmc.fabric"]
+    },
+    {
+      "fileName": "thunderhack-1.21.jar",
+      "modId": "thunderhack",
+      "packages": ["thunder.hack.gui.font", "thunder.hack.core.manager.client"]
+    }
+  ],
+  "suspect": "thunderhack-1.21.jar",
+  "firstFix": {
+    "type": "disable_mods",
+    "fileNames": ["thunderhack-1.21.jar"]
+  },
+  "culprits": ["thunderhack-1.21.jar"]
+}

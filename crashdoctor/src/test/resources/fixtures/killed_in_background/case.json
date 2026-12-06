@@ -1,0 +1,13 @@
+{
+  "signatureId": "killed_in_background",
+  "exitReason": "KILLED_BY_SYSTEM",
+  "signal": 9,
+  "firstFix": {
+    "type": "advice",
+    "code": "keep_game_open",
+    "fallbackText": "Keep the game on screen while you play."
+  },
+  "events": [
+    "background"
+  ]
+}

@@ -1,0 +1,18 @@
+# source: https://github.com/PojavLauncherTeam/lwjgl3 [rebuilt: a crash report whose root cause is thrown inside the launcher's own GLFW bridge; the message and line numbers are made up]
+---- Minecraft Crash Report ----
+// Who set us up the TNT?
+
+Time: 2026-11-25 08:07:51
+Description: Initializing game
+
+java.lang.IllegalStateException: No current window
+	at knot//org.lwjgl.glfw.GLFW.glfwGetFramebufferSize(GLFW.java:1912)
+	at net.minecraft.client.util.Window.updateFramebufferSize(Window.java:358)
+	at net.minecraft.client.util.Window.<init>(Window.java:120)
+	at net.minecraft.client.util.WindowProvider.createWindow(WindowProvider.java:27)
+	at net.minecraft.client.MinecraftClient.<init>(MinecraftClient.java:510)
+	at net.minecraft.client.main.Main.main(Main.java:234)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at com.phonelauncher.boot.Boot.main(Boot.java:45)
