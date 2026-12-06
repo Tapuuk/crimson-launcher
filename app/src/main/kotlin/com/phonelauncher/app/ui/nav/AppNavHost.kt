@@ -5,9 +5,9 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.drawWithContent
@@ -23,8 +23,6 @@ import com.phonelauncher.app.ui.components.PageScaffold
 import com.phonelauncher.app.ui.components.Scale
 import com.phonelauncher.app.ui.components.Space
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
@@ -142,6 +140,7 @@ import com.phonelauncher.app.ui.settings.accounts.AccountsRoute as AccountsConte
 import com.phonelauncher.app.ui.settings.java.JavaRoute as JavaContent
 import com.phonelauncher.app.ui.settings.skins.SkinsRoute as SkinsContent
 import com.phonelauncher.app.ui.settings.skins.SkinsViewModel
+import com.phonelauncher.app.ui.theme.LauncherSurfaces
 import com.phonelauncher.app.ui.theme.LocalReduceMotion
 
 @Composable
@@ -207,11 +206,11 @@ fun AppNavHost(app: AppViewModel, firstRunDone: Boolean, demoStack: List<Any>?) 
                 modifier = Modifier.semantics { if (showFullScreenLoading) hideFromAccessibility() },
                 enterTransition = {
                     if (reduce) EnterTransition.None
-                    else slideInHorizontally(NavMoveInSpec) { it / 5 } + fadeIn(NavFadeInSpec)
+                    else slideInHorizontally(NavMoveSpec) { it }
                 },
                 exitTransition = {
                     if (reduce) ExitTransition.None
-                    else slideOutHorizontally(NavMoveOutSpec) { -it / 8 } + fadeOut(NavFadeOutSpec)
+                    else slideOutHorizontally(NavMoveSpec) { -it / 4 }
                 },
                 popEnterTransition = {
                     if (reduce) EnterTransition.None
@@ -220,6 +219,14 @@ fun AppNavHost(app: AppViewModel, firstRunDone: Boolean, demoStack: List<Any>?) 
                 popExitTransition = {
                     if (reduce) ExitTransition.None
                     else slideOutHorizontally(NavPopMoveSpec) { it }
+                },
+                predictivePopEnterTransition = { _ ->
+                    if (reduce) EnterTransition.None
+                    else slideInHorizontally(NavPredictiveMoveSpec) { -it / 4 }
+                },
+                predictivePopExitTransition = { _ ->
+                    if (reduce) ExitTransition.None
+                    else slideOutHorizontally(NavPredictiveMoveSpec) { it }
                 },
             ) {
                 graph(nav)
@@ -255,11 +262,11 @@ fun AppNavHost(app: AppViewModel, firstRunDone: Boolean, demoStack: List<Any>?) 
 }
 
 private val NavEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-private val NavMoveInSpec = tween<IntOffset>(durationMillis = 280, easing = NavEasing)
-private val NavMoveOutSpec = tween<IntOffset>(durationMillis = 240, easing = NavEasing)
-private val NavFadeOutSpec = tween<Float>(durationMillis = 90, easing = FastOutLinearInEasing)
-private val NavFadeInSpec = tween<Float>(durationMillis = 190, delayMillis = 80, easing = LinearOutSlowInEasing)
+private val NavMoveSpec = tween<IntOffset>(durationMillis = 300, easing = NavEasing)
 private val NavPopMoveSpec = tween<IntOffset>(durationMillis = 300, easing = NavEasing)
+
+// Linear so the seekable predictive-back transition follows the finger without easing on top of the gesture curve.
+private val NavPredictiveMoveSpec = tween<IntOffset>(durationMillis = 300, easing = LinearEasing)
 
 /**
  * Gives each screen the nav animation scope and makes exiting screens pass touches straight through to the
@@ -274,6 +281,7 @@ private fun Animated(entry: @Composable () -> Unit, scope: AnimatedContentScope)
         Box(
             Modifier
                 .fillMaxSize()
+                .background(LauncherSurfaces.page)
                 .drawWithContent {
                     if (exiting && hasSnapshot) {
                         drawLayer(snapshot)

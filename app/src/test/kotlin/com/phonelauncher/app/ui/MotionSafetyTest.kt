@@ -30,4 +30,19 @@ class MotionSafetyTest {
         assertTrue("AppMotion must expose animateNonNegativeDpAsState", "fun animateNonNegativeDpAsState(" in text)
         assertTrue("AppMotion.animateNonNegativeDpAsState must clamp to min", "coerceAtLeast(min)" in text)
     }
+
+    @Test
+    fun navHostSlidesOnEveryTransitionIncludingPredictiveBack() {
+        val text = File("src/main/kotlin/com/phonelauncher/app/ui/nav/AppNavHost.kt").readText()
+        val navHost = text.substring(Regex("""(?<!\w)NavHost\(""").find(text)!!.range.first, text.indexOf("graph(nav)"))
+        for (param in listOf(
+            "enterTransition", "exitTransition", "popEnterTransition", "popExitTransition",
+            "predictivePopEnterTransition", "predictivePopExitTransition",
+        )) {
+            assertTrue("NavHost must set $param explicitly", Regex("""\b$param\s*=""").containsMatchIn(navHost))
+        }
+        for (banned in listOf("scaleIn", "scaleOut", "fadeIn", "fadeOut")) {
+            assertTrue("NavHost transitions must not use $banned", !Regex("""\b$banned\b""").containsMatchIn(navHost))
+        }
+    }
 }
