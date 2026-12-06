@@ -2,6 +2,8 @@ package com.phonelauncher.app.work
 
 import android.content.Context
 import com.phonelauncher.app.R
+import com.phonelauncher.app.ui.text.CodeText
+import com.phonelauncher.content.modpack.DAMAGED_PACK_CODE
 import com.phonelauncher.core.model.FailureKind
 import com.phonelauncher.core.model.InstallFailure
 
@@ -46,7 +48,17 @@ object FailureText {
         }
     }
 
-    fun step(context: Context, f: InstallFailure): String? = f.stepText?.let { context.getString(R.string.install_fail_step, it) }
+    fun step(context: Context, f: InstallFailure): String? = f.stepText?.let { text ->
+        val name = f.stepCode?.let { CodeText.resolve(context.resources, it, emptyMap(), text) } ?: text
+        context.getString(R.string.install_fail_step, name)
+    }
+
+    /** The installer's failure [code] in the app's language, or [fallback] when there is no code. */
+    fun message(context: Context, code: String?, fallback: String?): String? = when (code) {
+        null -> fallback
+        DAMAGED_PACK_CODE -> context.getString(R.string.incoming_modpack_damaged)
+        else -> CodeText.resolve(context.resources, code, emptyMap(), fallback ?: context.getString(R.string.pack_failed))
+    }
 
     fun progress(context: Context, f: InstallFailure): String? =
         f.totalFiles?.takeIf { it > 0 }?.let { context.getString(R.string.install_fail_progress, f.doneFiles, it) }

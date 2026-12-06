@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -380,23 +381,30 @@ private fun InstallBar(
                     MainButton(stringResource(R.string.mod_dont_install), onCancel, Modifier.fillMaxWidth())
                     SecondaryButton(stringResource(R.string.mod_install_anyway), { onInstall(true) }, Modifier.fillMaxWidth())
                 }
-                2 -> FloatingPill(PaddingValues(Space.s)) {
-                    IconBadge(
-                        Icons.Filled.Check,
-                        container = MaterialTheme.colorScheme.primary,
-                        content = MaterialTheme.colorScheme.onPrimary,
-                        shape = InstalledIconShape,
-                    )
-                    Spacer(Modifier.size(Space.m))
-                    Text(
-                        stringResource(R.string.browse_installed),
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Spacer(Modifier.size(Space.l))
-                    SecondaryButton(stringResource(R.string.mod_remove), onRemove, destructive = true)
+                2 -> FloatingPill(PaddingValues(Space.s), stacked = LocalDensity.current.fontScale > 1.3f) {
+                    // With big text the Remove button moves under the label instead of squeezing it.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Space.l),
+                        verticalArrangement = Arrangement.spacedBy(Space.s),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconBadge(
+                                Icons.Filled.Check,
+                                container = MaterialTheme.colorScheme.primary,
+                                content = MaterialTheme.colorScheme.onPrimary,
+                                shape = InstalledIconShape,
+                            )
+                            Spacer(Modifier.size(Space.m))
+                            Text(
+                                stringResource(R.string.browse_installed),
+                                style = MaterialTheme.typography.titleMediumEmphasized,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        SecondaryButton(stringResource(R.string.mod_remove), onRemove, destructive = true)
+                    }
                 }
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     val installs = state.alsoInstalls.filter { it.meta != null }.joinToString { it.title }
@@ -435,10 +443,10 @@ private fun InstallBar(
 /** A vibrant floating toolbar without a FAB: a full-round pill that sizes to its row. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FloatingPill(padding: PaddingValues, content: @Composable RowScope.() -> Unit) {
+private fun FloatingPill(padding: PaddingValues, stacked: Boolean = false, content: @Composable RowScope.() -> Unit) {
     val colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors()
     Surface(
-        shape = FloatingToolbarDefaults.ContainerShape,
+        shape = if (stacked) MaterialTheme.shapes.extraLarge else FloatingToolbarDefaults.ContainerShape,
         color = colors.toolbarContainerColor,
         contentColor = colors.toolbarContentColor,
         shadowElevation = 6.dp,

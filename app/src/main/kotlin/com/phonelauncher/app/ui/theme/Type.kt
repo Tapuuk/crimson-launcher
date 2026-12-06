@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 
 /** The device's configured font families, as SystemUI reads them; null means the platform default. */
 data class SystemFonts(val headline: String?, val headlineMedium: String?, val body: String?) {
@@ -48,9 +49,16 @@ internal fun deviceFamily(name: String?, medium: String? = null): FontFamily = i
     )
 }
 
-private fun TextStyle.with(family: FontFamily, emphasized: Boolean = false): TextStyle {
+// Long words (German compounds at large font sizes) break at hyphenation points instead of mid-word; headings
+// keep whole words.
+private fun TextStyle.with(family: FontFamily, emphasized: Boolean = false, lineBreak: LineBreak = this.lineBreak): TextStyle {
     val weight = (fontWeight ?: FontWeight.Normal).weight
-    return copy(fontFamily = family, fontWeight = FontWeight(if (emphasized) (weight + 100).coerceAtMost(900) else weight), hyphens = Hyphens.None)
+    return copy(
+        fontFamily = family,
+        fontWeight = FontWeight(if (emphasized) (weight + 100).coerceAtMost(900) else weight),
+        hyphens = if (lineBreak == LineBreak.Heading) Hyphens.None else Hyphens.Auto,
+        lineBreak = lineBreak,
+    )
 }
 
 internal fun launcherTypography(fonts: SystemFonts): Typography {
@@ -58,33 +66,33 @@ internal fun launcherTypography(fonts: SystemFonts): Typography {
     val body = deviceFamily(fonts.body)
     val base = Typography()
     return Typography(
-        displayLarge = base.displayLarge.with(head),
-        displayMedium = base.displayMedium.with(head),
-        displaySmall = base.displaySmall.with(head),
-        headlineLarge = base.headlineLarge.with(head),
-        headlineMedium = base.headlineMedium.with(head),
-        headlineSmall = base.headlineSmall.with(head),
-        titleLarge = base.titleLarge.with(head),
-        titleMedium = base.titleMedium.with(head),
-        titleSmall = base.titleSmall.with(head),
-        bodyLarge = base.bodyLarge.with(body),
-        bodyMedium = base.bodyMedium.with(body),
-        bodySmall = base.bodySmall.with(body),
+        displayLarge = base.displayLarge.with(head, lineBreak = LineBreak.Heading),
+        displayMedium = base.displayMedium.with(head, lineBreak = LineBreak.Heading),
+        displaySmall = base.displaySmall.with(head, lineBreak = LineBreak.Heading),
+        headlineLarge = base.headlineLarge.with(head, lineBreak = LineBreak.Heading),
+        headlineMedium = base.headlineMedium.with(head, lineBreak = LineBreak.Heading),
+        headlineSmall = base.headlineSmall.with(head, lineBreak = LineBreak.Heading),
+        titleLarge = base.titleLarge.with(head, lineBreak = LineBreak.Heading),
+        titleMedium = base.titleMedium.with(head, lineBreak = LineBreak.Paragraph),
+        titleSmall = base.titleSmall.with(head, lineBreak = LineBreak.Paragraph),
+        bodyLarge = base.bodyLarge.with(body, lineBreak = LineBreak.Paragraph),
+        bodyMedium = base.bodyMedium.with(body, lineBreak = LineBreak.Paragraph),
+        bodySmall = base.bodySmall.with(body, lineBreak = LineBreak.Paragraph),
         labelLarge = base.labelLarge.with(body),
         labelMedium = base.labelMedium.with(body),
         labelSmall = base.labelSmall.with(body),
-        displayLargeEmphasized = base.displayLarge.with(head, emphasized = true),
-        displayMediumEmphasized = base.displayMedium.with(head, emphasized = true),
-        displaySmallEmphasized = base.displaySmall.with(head, emphasized = true),
-        headlineLargeEmphasized = base.headlineLarge.with(head, emphasized = true),
-        headlineMediumEmphasized = base.headlineMedium.with(head, emphasized = true),
-        headlineSmallEmphasized = base.headlineSmall.with(head, emphasized = true),
-        titleLargeEmphasized = base.titleLarge.with(head, emphasized = true),
-        titleMediumEmphasized = base.titleMedium.with(head, emphasized = true),
-        titleSmallEmphasized = base.titleSmall.with(head, emphasized = true),
-        bodyLargeEmphasized = base.bodyLarge.with(body, emphasized = true),
-        bodyMediumEmphasized = base.bodyMedium.with(body, emphasized = true),
-        bodySmallEmphasized = base.bodySmall.with(body, emphasized = true),
+        displayLargeEmphasized = base.displayLarge.with(head, emphasized = true, lineBreak = LineBreak.Heading),
+        displayMediumEmphasized = base.displayMedium.with(head, emphasized = true, lineBreak = LineBreak.Heading),
+        displaySmallEmphasized = base.displaySmall.with(head, emphasized = true, lineBreak = LineBreak.Heading),
+        headlineLargeEmphasized = base.headlineLarge.with(head, emphasized = true, lineBreak = LineBreak.Heading),
+        headlineMediumEmphasized = base.headlineMedium.with(head, emphasized = true, lineBreak = LineBreak.Heading),
+        headlineSmallEmphasized = base.headlineSmall.with(head, emphasized = true, lineBreak = LineBreak.Heading),
+        titleLargeEmphasized = base.titleLarge.with(head, emphasized = true, lineBreak = LineBreak.Heading),
+        titleMediumEmphasized = base.titleMedium.with(head, emphasized = true, lineBreak = LineBreak.Paragraph),
+        titleSmallEmphasized = base.titleSmall.with(head, emphasized = true, lineBreak = LineBreak.Paragraph),
+        bodyLargeEmphasized = base.bodyLarge.with(body, emphasized = true, lineBreak = LineBreak.Paragraph),
+        bodyMediumEmphasized = base.bodyMedium.with(body, emphasized = true, lineBreak = LineBreak.Paragraph),
+        bodySmallEmphasized = base.bodySmall.with(body, emphasized = true, lineBreak = LineBreak.Paragraph),
         labelLargeEmphasized = base.labelLarge.with(body, emphasized = true),
         labelMediumEmphasized = base.labelMedium.with(body, emphasized = true),
         labelSmallEmphasized = base.labelSmall.with(body, emphasized = true),

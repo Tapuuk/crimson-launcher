@@ -224,7 +224,7 @@ class PrismImportTest {
         val lite = """{"components":[{"uid":"net.minecraft","version":"1.12.2"},{"uid":"com.mumfrey.liteloader","version":"1.12.2"}]}"""
         h.apis.route("api.modrinth.com/v2/version_files", "{}")
         val last = h.importer(instances, FakeGameInstaller(instances)).inspect(prismZip(mmcPack = lite), testDevice).toList().last()
-        assertEquals(ModpackInspection.Failed("This modpack uses a mod loader the launcher doesn't support."), last)
+        assertEquals(ModpackInspection.Failed("This modpack uses a mod loader the launcher doesn't support.", "ERROR_BAD_MODPACK"), last)
     }
 
     @Test

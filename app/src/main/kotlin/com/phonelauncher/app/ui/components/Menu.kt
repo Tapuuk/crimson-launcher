@@ -4,6 +4,8 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -30,6 +32,12 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 
 /**
  * [destructive] draws the entry in the error red, for Delete and the like. [leading] replaces [icon] when the entry
@@ -60,10 +68,12 @@ fun GroupedMenu(expanded: Boolean, onDismissRequest: () -> Unit, groups: List<Li
     if (shown.isEmpty()) return
     DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismissRequest) {
         MenuFocus(onDismissRequest) {
-            shown.forEachIndexed { g, entries ->
-                if (g > 0) Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(g, shown.size), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    entries.forEachIndexed { i, e -> Item(e, MenuDefaults.itemShape(i, entries.size)) }
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                shown.forEachIndexed { g, entries ->
+                    if (g > 0) Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(g, shown.size), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                        entries.forEachIndexed { i, e -> Item(e, MenuDefaults.itemShape(i, entries.size)) }
+                    }
                 }
             }
         }
@@ -93,7 +103,12 @@ private fun Item(e: MenuEntry, shapes: MenuItemShapes) {
             shape = shapes.shape,
             leadingIcon = icon,
             trailingContent = e.trailing,
-            modifier = Modifier.focusRing(shapes.shape),
+            // The item reports itself as an unchecked toggle; a plain action is a button.
+            modifier = Modifier.focusRing(shapes.shape).clearAndSetSemantics {
+                role = Role.Button
+                this.text = AnnotatedString(e.text)
+                onClick { e.onClick(); true }
+            },
         )
     }
 }

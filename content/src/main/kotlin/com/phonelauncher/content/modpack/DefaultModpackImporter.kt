@@ -8,6 +8,8 @@ import com.phonelauncher.content.http.ContentHttp
 import com.phonelauncher.content.http.ContentJson
 import com.phonelauncher.content.http.HttpStatusException
 import com.phonelauncher.content.install.InstallException
+import com.phonelauncher.core.model.FailureKind
+import java.util.zip.ZipException
 import com.phonelauncher.content.install.InstallStep
 import com.phonelauncher.content.install.MissingHashException
 import com.phonelauncher.content.install.ProgressSink
@@ -129,7 +131,7 @@ class DefaultModpackImporter @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            send(ModpackInspection.Failed(e.packFailure().step))
+            send(e.packFailure().let { ModpackInspection.Failed(it.step, it.stepCode) })
         }
     }.flowOn(io)
 
@@ -1445,8 +1447,24 @@ fun ModpackPlan.removeBrokenByDefault(): Boolean = entries.filter { it.verdict.l
 
 private val SURE_BROKEN_CODES = setOf("wrong_loader", "needs_loader")
 
-/** A bad path inside a pack is the pack's fault, so its text says so instead of blaming a download. */
-private fun Throwable.packFailure(sink: ProgressSink? = null): InstallProgress =
-    if (this is UnsafePathException) toFailure(sink).copy(step = UNSAFE_PACK_PATH_TEXT) else toFailure(sink)
+/** A bad path or a broken zip inside a pack is the pack's fault, so its text says so instead of blaming a download. */
+private fun Throwable.packFailure(sink: ProgressSink? = null): InstallProgress {
+    val base = toFailure(sink)
+    return when {
+        this is UnsafePathException -> base.copy(stepCode = UNSAFE_PACK_PATH_CODE, step = UNSAFE_PACK_PATH_TEXT)
+        isDamagedPack() -> base.copy(
+            stepCode = DAMAGED_PACK_CODE,
+            step = if (this is InstallException) base.step else DAMAGED_PACK_TEXT,
+            failure = base.failure?.copy(kind = FailureKind.DAMAGED, host = null, httpCode = null, resumable = false),
+        )
+        else -> base
+    }
+}
+
+private fun Throwable.isDamagedPack(): Boolean =
+    generateSequence(this) { it.cause }.take(8).any { it is ZipException || (it is InstallException && it.fallbackText == DAMAGED_PACK_TEXT) }
 
 internal const val UNSAFE_PACK_PATH_TEXT = "This modpack contains an unsafe file path."
+const val UNSAFE_PACK_PATH_CODE = "ERROR_UNSAFE_PACK_PATH"
+const val DAMAGED_PACK_CODE = "ERROR_DAMAGED_MODPACK"
+internal const val DAMAGED_PACK_TEXT = "This modpack file is damaged."

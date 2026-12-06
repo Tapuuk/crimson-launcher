@@ -96,7 +96,13 @@ sealed interface PackStage {
         /** Pack paths the in-app browser already put into the instance. */
         val browserFetched: Set<String> = emptySet(),
     ) : PackStage
-    data class Failed(val message: String?, val noSpace: Pair<Long, Long>? = null, val badLink: LinkProblem? = null, val failure: InstallFailure? = null) : PackStage
+    data class Failed(
+        val message: String?,
+        val noSpace: Pair<Long, Long>? = null,
+        val badLink: LinkProblem? = null,
+        val failure: InstallFailure? = null,
+        val code: String? = null,
+    ) : PackStage
 }
 
 /** An installed instance already made from the pack's project, at [version]. */
@@ -431,7 +437,7 @@ class ModpackImportViewModel @Inject constructor(
                         )
                     }
                 }
-                is ModpackInspection.Failed -> _state.update { it.copy(stage = PackStage.Failed(i.message)) }
+                is ModpackInspection.Failed -> _state.update { it.copy(stage = PackStage.Failed(i.message, code = i.code)) }
             }
         }
     }

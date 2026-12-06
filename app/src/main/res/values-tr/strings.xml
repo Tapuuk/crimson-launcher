@@ -112,12 +112,16 @@
     <string name="game_unsupported_body">Bu sürümün ayarları desteklenmiyor.</string>
     <string name="game_locked_title">Oyun çalışıyor</string>
     <string name="game_locked_body">Bunları değiştirmek için oyunu kapatın.</string>
+    <string name="game_locked_message">Oyun çalışıyor. Bunları değiştirmek için oyunu kapatın.</string>
     <string name="game_presets">Hazır ayar</string>
     <string name="game_preset_battery">Pil</string>
     <string name="game_preset_balanced">Dengeli</string>
     <string name="game_preset_quality">Kalite</string>
     <string name="game_preset_max">En yüksek</string>
-    <string name="game_preset_body">%1$d yığın, %2$d FPS, %3$s grafik</string>
+    <plurals name="game_preset_body">
+        <item quantity="one">%1$d yığın, %2$d FPS, %3$s grafik</item>
+        <item quantity="other">%1$d yığın, %2$d FPS, %3$s grafik</item>
+    </plurals>
     <string name="game_preset_recommended">%s\nÖnerilen</string>
     <string name="game_preset_unset_body">Uygulanmadı. Oyun kendi ayarlarını korur.</string>
     <string name="game_preset_hint">Seçtiğinizde bir kez uygulanır.</string>
@@ -129,7 +133,10 @@
     <string name="game_graphics">Grafikler</string>
     <string name="game_opt_render_distance">Görüş mesafesi</string>
     <string name="game_opt_simulation_distance">Simülasyon mesafesi</string>
-    <string name="game_opt_chunks">%1$d yığın</string>
+    <plurals name="game_opt_chunks">
+        <item quantity="one">%1$d yığın</item>
+        <item quantity="other">%1$d yığın</item>
+    </plurals>
     <string name="game_opt_clouds">Bulutlar</string>
     <string name="game_opt_clouds_off">Kapalı</string>
     <string name="game_opt_clouds_fast">Hızlı</string>
@@ -603,6 +610,12 @@
     <string name="reason_dynamicfps_flicker_vulkanmod">Kare hızını düşürdüğünde VulkanMod ile titriyor.</string>
     <string name="reason_engine_no_sodium">Sodium bu oluşturucuyla hatalara veya çökmelere yol açabilir. Zink deneyin.</string>
     <string name="reason_error_bad_installer">Mod yükleyici kurulum dosyası okunamadı.</string>
+    <string name="reason_error_bad_modpack">Bu mod paketi kullanılamıyor.</string>
+    <string name="reason_error_gone">Bir dosya artık indirme sitesinde yok.</string>
+    <string name="reason_error_no_space">Telefonun depolama alanı dolu. Yer açın.</string>
+    <string name="reason_error_unsafe_pack_path">Bu mod paketinde güvenli olmayan bir dosya yolu var.</string>
+    <string name="reason_modpack_download">Mod paketi indiriliyor</string>
+    <string name="reason_modpack_backup">Kurulum yedekleniyor</string>
     <string name="reason_error_blocked_host">Bilinmeyen bir siteden indirme engellendi.</string>
     <string name="reason_error_hash_mismatch">Bir dosya indirilirken bozuldu. Tekrar deneyin.</string>
     <string name="reason_error_loader_files_missing">Mod yükleyici kurulumu bazı dosyaları atladı.</string>

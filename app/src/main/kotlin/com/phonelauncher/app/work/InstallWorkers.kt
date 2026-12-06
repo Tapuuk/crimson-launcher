@@ -169,7 +169,7 @@ abstract class InstallWorkerBase(
             Log.w(TAG, "Install failed: $it")
             LauncherLog.w("install", "Install step failed: $it")
             val failure = done.failure
-            throw InstallFailed(failure?.let { f -> FailureText.cause(applicationContext, f) } ?: done.step.ifBlank { it }, failure)
+            throw InstallFailed(failure?.let { f -> FailureText.cause(applicationContext, f) } ?: FailureText.message(applicationContext, done.stepCode, done.step.ifBlank { it }) ?: it, failure)
         }
         if (!done.finished) throw InstallFailed(applicationContext.getString(R.string.install_failed_generic))
         return done

@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import android.text.format.DateUtils
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -145,7 +146,7 @@ private fun ContentRow(
     val onWarning = remember(actions, key) { { actions.onWarning(key) } }
     SegmentedRow(
         seg = seg,
-        headline = { Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alpha(alpha)) },
+        headline = { Text(item.name, maxLines = if (LocalDensity.current.fontScale > 1.3f) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alpha(alpha)) },
         supporting = supportingLine(item, alpha, onWarning),
         leading = { Leading(item, kind, selecting, selected, alpha, onSelect) },
         trailing = {

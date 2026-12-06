@@ -32,6 +32,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
@@ -106,9 +109,10 @@ fun LauncherTopBar(
         return
     }
     val base = if (subtitle != null) TopAppBarDefaults.LargeFlexibleAppBarWithSubtitleExpandedHeight else TopAppBarDefaults.LargeFlexibleAppBarWithoutSubtitleExpandedHeight
+    val collapsed by remember(scroll) { derivedStateOf { scroll.state.collapsedFraction > 0.5f } }
     LargeFlexibleTopAppBar(
-        title = { BarTitle(title, maxLines = 2) },
-        subtitle = subtitle?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+        title = { BarTitle(title, maxLines = if (collapsed) 1 else 2) },
+        subtitle = subtitle?.let { { if (!collapsed) Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
         navigationIcon = back,
         actions = barActions,
         expandedHeight = base * grow,

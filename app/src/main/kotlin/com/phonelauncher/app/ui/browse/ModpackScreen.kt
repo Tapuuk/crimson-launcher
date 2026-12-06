@@ -134,6 +134,7 @@ fun ModpackScreen(state: ModpackUi, onBack: () -> Unit, onInstall: (String) -> U
                     ?: formatBytes(state.doneBytes),
                 progress = state.totalBytes?.takeIf { it > 0 }?.let { state.doneBytes / it.toFloat() },
                 onCancel = onCancel,
+                announceStep = false,
             )
         }
     }
