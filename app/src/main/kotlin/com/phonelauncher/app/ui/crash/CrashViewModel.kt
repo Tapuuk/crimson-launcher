@@ -96,6 +96,8 @@ class CrashViewModel @AssistedInject constructor(
     private val origin = "crash:${File(sessionDir).name}"
 
     /** Uploads the game's output of this session, the same text the Minecraft log page shows for it. */
+    private val export = uploader.export
+
     val upload = LogUploadFlow(viewModelScope, uploader) {
         withContext(Dispatchers.IO) { LogFiles.read(File(sessionDir, SessionFiles.GAME_OUTPUT)).map { it.text } }
     }
@@ -219,7 +221,7 @@ class CrashViewModel @AssistedInject constructor(
         viewModelScope.launch {
             _state.update { it.copy(sharing = true) }
             val event = try {
-                CrashEvent.ShareReady(sessions.zipForShare(File(sessionDir)))
+                CrashEvent.ShareReady(sessions.zipForShare(File(sessionDir), export.sessionRedaction()))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

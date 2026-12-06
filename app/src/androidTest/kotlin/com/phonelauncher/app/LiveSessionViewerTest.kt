@@ -65,7 +65,7 @@ class LiveSessionViewerTest {
         assertTrue("frames.bin out of order", gaps.first() >= 0.0)
         assertTrue("median frame time ${gaps[gaps.size / 2]} ms", gaps[gaps.size / 2] in 1.0..2_000.0)
 
-        val vm = SessionDetailViewModel(instanceId, dir.path, graph.sessions())
+        val vm = SessionDetailViewModel(instanceId, dir.path, graph.sessions(), com.phonelauncher.app.ui.logs.LogExport(com.phonelauncher.app.fake.FakeAccountManager(com.phonelauncher.app.fake.FakeTiming()), context.cacheDir.resolve("share"), kotlinx.coroutines.Dispatchers.IO))
         val host = ActivityScenario.launch(ComponentActivity::class.java)
         host.onActivity {
             it.setContent {

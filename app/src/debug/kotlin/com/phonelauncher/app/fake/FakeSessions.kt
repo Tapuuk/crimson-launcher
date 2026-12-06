@@ -13,6 +13,7 @@ import com.phonelauncher.core.model.SessionEvent
 import com.phonelauncher.core.model.SessionStart
 import com.phonelauncher.core.model.SessionStats
 import com.phonelauncher.core.model.SessionStore
+import com.phonelauncher.core.model.ShareRedaction
 import com.phonelauncher.core.model.SessionSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -192,7 +193,7 @@ class FakeSessionStore @Inject constructor(
 
     override suspend fun stats(sessionDir: File): SessionStats = statsFor(sessionDir)
 
-    override suspend fun zipForShare(sessionDir: File): File {
+    override suspend fun zipForShare(sessionDir: File, redaction: ShareRedaction): File {
         shareDir.mkdirs()
         val zip = shareDir.resolve("session-${sessionDir.name}.zip")
         ZipOutputStream(zip.outputStream()).use { out ->

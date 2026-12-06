@@ -117,6 +117,12 @@ class SessionScrubber(private val secrets: Map<String, String>) {
         return changed
     }
 
+    /** Whether a shared copy of [f] is its text, cleaned. */
+    fun sharesAsText(f: File): Boolean = f.name !in OWN_FORMATS && scrubbableAsText(f)
+
+    /** Whether a file that isn't shared as text may go out as it is. */
+    fun sharesAsIs(f: File): Boolean = f.name in OWN_FORMATS || !holdsSecret(f)
+
     private fun scrubbableAsText(f: File): Boolean {
         if (f.length() > MAX_TEXT_BYTES || f.extension.lowercase() in COMPRESSED) return false
         val head = f.inputStream().use { input -> ByteArray(minOf(f.length(), 8192L).toInt()).also { input.read(it) } }

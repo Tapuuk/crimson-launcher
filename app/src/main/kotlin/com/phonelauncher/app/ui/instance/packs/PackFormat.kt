@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import java.io.File
 import java.io.IOException
+import com.phonelauncher.app.ui.instance.packs.PackFiles.readAtMost
 import java.util.zip.ZipFile
 
 /** The game versions a pack says it was made for, as `pack.mcmeta` declares them. */
@@ -39,6 +40,7 @@ data class PackFormats(
 
 /** Resource pack formats: what a pack declares, and what a Minecraft version reads. */
 object PackFormat {
+    private const val MAX_VERSION_JSON_BYTES = 1024 * 1024
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     fun parse(mcmeta: String): PackFormats? {
@@ -78,9 +80,11 @@ object PackFormat {
         if (!jar.isFile) return null
         return try {
             ZipFile(jar).use { zip ->
-                zip.getEntry("version.json")?.let { e -> zip.getInputStream(e).use { fromVersionJson(String(it.readBytes())) } }
+                zip.getEntry("version.json")?.let { e -> zip.getInputStream(e).use { fromVersionJson(String(it.readAtMost(MAX_VERSION_JSON_BYTES))) } }
             }
         } catch (_: IOException) {
+            null
+        } catch (_: PackFiles.TooLarge) {
             null
         }
     }

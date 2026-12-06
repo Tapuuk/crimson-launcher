@@ -51,7 +51,7 @@ import javax.inject.Inject
 
 /** Prism's Upload log: the log, with [LogRedactor] applied, posted to mclo.gs. */
 class LogUploader @Inject constructor(
-    private val export: LogExport,
+    internal val export: LogExport,
     private val settings: SettingsRepository,
     private val mclogs: MclogsClient,
     @param:IoDispatcher private val io: CoroutineDispatcher,

@@ -113,7 +113,27 @@ internal data class PackLimits(
     val maxOverrideFiles: Int = 50_000,
     val maxOverrideBytes: Long = 2L * 1024 * 1024 * 1024,
     val maxNestedJarBytes: Long = 128L * 1024 * 1024,
+    val maxEntryBytes: Long = 1024L * 1024 * 1024,
 )
+
+/** Copies files into a pack being put together, and stops with [ModpackTooBigException] once one file or all of them are too big. */
+internal class CopyBudget(private val limits: PackLimits) {
+    private var total = 0L
+    private val buf = ByteArray(64 * 1024)
+
+    fun copy(input: InputStream, out: OutputStream, name: String) {
+        var entry = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) return
+            entry += n
+            total += n
+            if (entry > limits.maxEntryBytes) throw ModpackTooBigException("$name is over ${limits.maxEntryBytes} bytes")
+            if (total > limits.maxOverrideBytes) throw ModpackTooBigException("Pack files exceed ${limits.maxOverrideBytes} bytes")
+            out.write(buf, 0, n)
+        }
+    }
+}
 
 /** Reads .mrpack, Prism/MultiMC instance and Technic zips without trusting any name or size inside them. */
 internal class PackReader(private val limits: PackLimits = PackLimits()) {

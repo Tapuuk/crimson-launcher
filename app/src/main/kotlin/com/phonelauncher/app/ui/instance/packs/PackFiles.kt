@@ -7,8 +7,10 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.zip.ZipFile
 
 /** One pack in a pack folder; [fileName] never carries the `.disabled` suffix. */
@@ -34,6 +36,7 @@ data class Pack(
 object PackFiles {
     const val DISABLED = ".disabled"
     private const val MAX_ICON_BYTES = 512 * 1024
+    private const val MAX_MCMETA_BYTES = 1024 * 1024
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     /** A name present both on and off is listed once, as the turned-on pack the game loads. */
@@ -53,15 +56,19 @@ object PackFiles {
     fun read(f: File): Pack {
         val (mcmeta, icon) = try {
             if (f.isDirectory) {
-                File(f, "pack.mcmeta").takeIf { it.isFile }?.readText() to File(f, "pack.png").takeIf { it.isFile && it.length() <= MAX_ICON_BYTES }?.readBytes()
+                File(f, "pack.mcmeta").takeIf { it.isFile }?.inputStream()?.use { it.readAtMost(MAX_MCMETA_BYTES) }?.let(::String) to
+                    File(f, "pack.png").takeIf { it.isFile }?.inputStream()?.use { it.readAtMost(MAX_ICON_BYTES) }
             } else {
                 ZipFile(f).use { zip ->
-                    val meta = zip.getEntry("pack.mcmeta")?.let { e -> zip.getInputStream(e).use { String(it.readBytes()) } }
-                    val png = zip.getEntry("pack.png")?.takeIf { it.size in 1..MAX_ICON_BYTES.toLong() }?.let { e -> zip.getInputStream(e).use { it.readBytes() } }
+                    val meta = zip.getEntry("pack.mcmeta")?.let { e -> zip.getInputStream(e).use { it.readAtMost(MAX_MCMETA_BYTES) } }?.let(::String)
+                    val png = zip.getEntry("pack.png")?.takeIf { it.size in 1..MAX_ICON_BYTES.toLong() }
+                        ?.let { e -> zip.getInputStream(e).use { it.readAtMost(MAX_ICON_BYTES) } }
                     meta to png
                 }
             }
         } catch (_: IOException) {
+            null to null
+        } catch (_: TooLarge) {
             null to null
         }
         return Pack(
@@ -93,6 +100,20 @@ object PackFiles {
         is JsonArray -> e.joinToString("") { plainText(it) }
         is JsonObject -> (e["text"]?.let(::plainText) ?: e["translate"]?.let(::plainText).orEmpty()) +
             (e["extra"] as? JsonArray)?.joinToString("") { plainText(it) }.orEmpty()
+    }
+
+    internal class TooLarge : Exception()
+
+    /** Reads up to [max] bytes, and throws [TooLarge] when there are more, whatever size the zip claims. */
+    internal fun InputStream.readAtMost(max: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (true) {
+            val n = read(buf, 0, minOf(buf.size, max + 1 - out.size()))
+            if (n < 0) return out.toByteArray()
+            out.write(buf, 0, n)
+            if (out.size() > max) throw TooLarge()
+        }
     }
 
     fun fileOf(dir: File, fileName: String): File? =

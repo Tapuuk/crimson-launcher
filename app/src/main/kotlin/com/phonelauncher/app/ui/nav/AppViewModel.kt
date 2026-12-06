@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineDispatcher
-import com.phonelauncher.app.auth.BrowserSignIn
 import com.phonelauncher.app.incoming.ExternalIntentActivity
 import com.phonelauncher.core.model.IoDispatcher
 import com.phonelauncher.core.model.LauncherPaths
@@ -37,7 +36,6 @@ class AppViewModel @Inject constructor(
     settingsRepo: SettingsRepository,
     private val startup: Startup,
     private val paths: LauncherPaths,
-    private val browserSignIn: BrowserSignIn,
     private val launcher: LaunchController,
     private val demo: Optional<DemoStarter>,
     @param:IoDispatcher private val io: CoroutineDispatcher,
@@ -75,10 +73,9 @@ class AppViewModel @Inject constructor(
     /** Routes to open because another app handed something back. */
     val navRequests: Flow<Any> = _navRequests.receiveAsFlow()
 
-    /** Handles Microsoft's sign-in redirect and files the browser opened, forwarded by ExternalIntentActivity. */
+    /** Handles files the browser opened, forwarded by ExternalIntentActivity. */
     fun handleExternal(intent: Intent?) {
         when (intent?.action) {
-            ExternalIntentActivity.ACTION_AUTH_REDIRECT -> intent.getStringExtra(ExternalIntentActivity.EXTRA_REDIRECT)?.let(browserSignIn::complete)
             ExternalIntentActivity.ACTION_INCOMING_MODPACK -> {
                 val path = intent.getStringExtra(ExternalIntentActivity.EXTRA_FILE)
                 viewModelScope.launch {

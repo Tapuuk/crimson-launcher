@@ -30,7 +30,7 @@ class PlayTimeCreditsTest {
         override suspend fun perf(sessionDir: File) = emptyList<PerfSample>()
         override suspend fun events(sessionDir: File) = emptyList<SessionEvent>()
         override suspend fun stats(sessionDir: File) = error("not used")
-        override suspend fun zipForShare(sessionDir: File) = error("not used")
+        override suspend fun zipForShare(sessionDir: File, redaction: com.phonelauncher.core.model.ShareRedaction) = error("not used")
         override suspend fun applyRetention(maxSessions: Int, maxBytes: Long) = emptyList<File>()
     }
 

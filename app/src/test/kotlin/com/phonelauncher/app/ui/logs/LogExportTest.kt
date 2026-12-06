@@ -2,6 +2,7 @@ package com.phonelauncher.app.ui.logs
 
 import com.phonelauncher.app.BuildConfig
 import com.phonelauncher.core.model.Account
+import com.phonelauncher.engine.exit.SessionScrubber
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -47,6 +48,12 @@ class LogExportTest {
         val file = export.file("Pack-latest.log", log)
         assertEquals("Pack-latest.log", file.name)
         assertClean(file.readText())
+    }
+
+    @Test fun aSharedSessionGetsTheSameCleaningAsALog() = runBlocking {
+        val redaction = export.sessionRedaction()
+        assertClean(redaction.redact(log.joinToString("\n") { it.text }))
+        assertEquals(SessionScrubber.TOKEN_LABEL, redaction.secrets[token])
     }
 
     @Test fun copyDoesNotCapLargeLogsInApp() = runBlocking {
