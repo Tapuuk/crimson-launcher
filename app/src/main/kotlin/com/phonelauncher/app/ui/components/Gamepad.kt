@@ -31,6 +31,10 @@ object GamepadKeys {
     var padActive by mutableStateOf(false)
         private set
 
+    /** True after a keyboard or controller key event until the next touch. */
+    var navActive by mutableStateOf(false)
+        private set
+
     /** The open controller keyboard, which takes every controller key sent to [captureOwner]'s window while it is up. */
     internal var capture: ((KeyEvent) -> Unit)? = null
         private set
@@ -70,7 +74,15 @@ object GamepadKeys {
      */
     fun route(event: KeyEvent, dispatch: (KeyEvent) -> Boolean, back: () -> Unit, main: Boolean = false, window: Any? = null): Boolean? {
         val pad = fromController(event) || KeyEvent.isGamepadButton(event.keyCode)
-        if (pad) padActive = true else if (fromRealKeyboard(event)) padActive = false
+        if (pad) {
+            padActive = true
+            navActive = true
+        } else if (fromRealKeyboard(event)) {
+            padActive = false
+            navActive = true
+        } else if (isNavigationKey(event)) {
+            navActive = true
+        }
         val id = keyId(event)
         if (event.action == KeyEvent.ACTION_UP && captured.remove(id)) {
             sinkFor(window)?.invoke(event)
@@ -105,11 +117,13 @@ object GamepadKeys {
         captured.clear()
         triggers.clear()
         padActive = false
+        navActive = false
     }
 
     /** A tap or click anywhere in the app. */
     fun touched() {
         padActive = false
+        navActive = false
     }
 
     /**
@@ -170,6 +184,9 @@ object GamepadKeys {
 
     private fun fromRealKeyboard(e: KeyEvent) = e.source and InputDevice.SOURCE_KEYBOARD == InputDevice.SOURCE_KEYBOARD &&
         e.deviceId != KeyCharacterMap.VIRTUAL_KEYBOARD && e.flags and KeyEvent.FLAG_SOFT_KEYBOARD == 0 && !e.isSystem
+
+    private fun isNavigationKey(e: KeyEvent) =
+        e.keyCode != KeyEvent.KEYCODE_UNKNOWN && e.flags and KeyEvent.FLAG_SOFT_KEYBOARD == 0 && !e.isSystem
 
     private fun buttons(event: KeyEvent, dispatch: (KeyEvent) -> Boolean, back: () -> Unit, main: Boolean, pad: Boolean, window: Any?): Boolean? =
         when (event.keyCode) {

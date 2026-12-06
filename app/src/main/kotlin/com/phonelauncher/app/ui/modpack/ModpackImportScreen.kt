@@ -293,7 +293,16 @@ fun ModpackImportScreen(state: ModpackUiState, actions: ModpackActions, snackbar
         is PackStage.Installing -> Triple(stringResource(R.string.pack_installing), stage.progress?.stepText(), stage.progress?.fraction())
         else -> null
     }
-    if (work != null) TaskProgressSheet(title = work.first, step = work.second, progress = work.third, onCancel = actions.onCancel, announceStep = state.stage is PackStage.Installing)
+    if (work != null) {
+        TaskProgressSheet(
+            title = work.first,
+            step = work.second,
+            progress = work.third,
+            onCancel = actions.onCancel,
+            announceStep = state.stage is PackStage.Installing,
+            onBack = actions.onBack.takeIf { state.stage is PackStage.Installing },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

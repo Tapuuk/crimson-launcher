@@ -120,6 +120,35 @@ fun defaultIconFrame(loader: Loader): IconFrame = when (loader) {
     Loader.NEOFORGE -> IconFrame.SUNNY
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun framePolygon(frame: IconFrame): RoundedPolygon? = when (frame) {
+    IconFrame.CLOVER_4 -> MaterialShapes.Clover4Leaf
+    IconFrame.COOKIE_4 -> MaterialShapes.Cookie4Sided
+    IconFrame.COOKIE_6 -> MaterialShapes.Cookie6Sided
+    IconFrame.COOKIE_7 -> MaterialShapes.Cookie7Sided
+    IconFrame.COOKIE_9 -> MaterialShapes.Cookie9Sided
+    IconFrame.COOKIE_12 -> MaterialShapes.Cookie12Sided
+    IconFrame.SUNNY -> MaterialShapes.Sunny
+    IconFrame.CIRCLE -> MaterialShapes.Circle
+    IconFrame.ROUNDED_SQUARE -> null
+}
+
+/** Android [android.graphics.Path] for [frame] (or [loader]'s default) sized to [sizePx] square. */
+internal fun frameAndroidPath(frame: IconFrame?, loader: Loader, sizePx: Float): android.graphics.Path {
+    val poly = framePolygon(frame ?: defaultIconFrame(loader))
+    if (poly != null) {
+        val path = poly.toPath()
+        val matrix = android.graphics.Matrix()
+        matrix.setScale(sizePx, sizePx)
+        path.transform(matrix)
+        return path
+    }
+    val corner = sizePx * 0.28f
+    return android.graphics.Path().apply {
+        addRoundRect(0f, 0f, sizePx, sizePx, corner, corner, android.graphics.Path.Direction.CW)
+    }
+}
+
 /** Resolves the Material 3 Expressive frame shape for an instance icon; null uses its loader's signature shape. */
 @Composable
 fun instanceFrameShape(frame: IconFrame?, loader: Loader, size: Dp = 56.dp): Shape = when (frame ?: defaultIconFrame(loader)) {

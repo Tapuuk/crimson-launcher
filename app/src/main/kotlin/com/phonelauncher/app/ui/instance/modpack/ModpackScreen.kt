@@ -278,7 +278,6 @@ fun ModpackScreen(state: ModpackPageState, onBack: () -> Unit, snackbar: Snackba
                         text = stringResource(R.string.modpack_update),
                         icon = Icons.Filled.Download,
                         onClick = actions.onAskUpdate,
-                        iconLabel = stringResource(R.string.modpack_update),
                     )
                 }
             }
@@ -290,6 +289,7 @@ fun ModpackScreen(state: ModpackPageState, onBack: () -> Unit, snackbar: Snackba
                 step = updating.stepText(),
                 progress = updating.fraction(),
                 onCancel = actions.onCancel,
+                onBack = onBack.takeIf { state.updatingInBackground },
             )
         }
     }

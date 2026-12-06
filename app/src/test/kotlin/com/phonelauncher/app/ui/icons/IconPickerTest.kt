@@ -104,6 +104,23 @@ class IconPickerTest {
     }
 
     @Test
+    fun keepPickedFrameHandsOverTheLoadersOwnFrame() {
+        val pickedFrames = mutableListOf<IconFrame?>()
+        compose.setContent {
+            LauncherTheme(themeMode = ThemeMode.DARK, dynamicColor = false, reduceMotion = true) {
+                IconPickerSheet(
+                    instance = baseInstance,
+                    hooks = IconHooks(onPick = { _, _ -> }, onImage = { _, _ -> }, onFrame = { _, frame -> pickedFrames += frame }, keepPickedFrame = true),
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.onNodeWithContentDescription(res.getString(R.string.icon_frame_cookie_9)).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf<IconFrame?>(IconFrame.COOKIE_9), pickedFrames)
+    }
+
+    @Test
     fun savedIconsStayVisibleWhenDefaultSelectedAndLongPressOffersDelete() {
         val key = InstanceIcon.savedKey("0123456789abcdef0123456789abcdef")
         val png = tmp.newFile("saved.png")

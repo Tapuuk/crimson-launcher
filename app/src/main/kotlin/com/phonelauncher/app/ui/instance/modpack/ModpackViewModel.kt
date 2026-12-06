@@ -53,6 +53,8 @@ data class ModpackPageState(
     val upToDate: Boolean = false,
     val versionsFailed: Boolean = false,
     val updating: InstallProgress? = null,
+    /** The update runs as background work, which keeps going after the page is left. */
+    val updatingInBackground: Boolean = false,
     /** The version whose changelog shows; Update installs it. Starts on the newest for this Minecraft version and loader. */
     val picked: PackVersion? = null,
     /** What Update will install, waiting for the user to confirm: a version, or a picked file. */
@@ -119,7 +121,9 @@ class ModpackViewModel @AssistedInject constructor(
                 if (status is InstallStatus.Running) following = true
                 if (!following) return@collect
                 when (status) {
-                    is InstallStatus.Running -> _state.update { it.copy(updating = status.progress ?: InstallProgress("MODPACK_DOWNLOAD", "", 0, null, 0, null)) }
+                    is InstallStatus.Running -> _state.update {
+                        it.copy(updating = status.progress ?: InstallProgress("MODPACK_DOWNLOAD", "", 0, null, 0, null), updatingInBackground = true)
+                    }
                     is InstallStatus.Done -> finish(UpdateResult.Done(packs.load(instanceId)?.version.orEmpty(), status.turnedOff, status.deleted))
                     is InstallStatus.Failed -> finish(UpdateResult.Failed(status.message.orEmpty()))
                     InstallStatus.Cancelled -> finish(null)
@@ -134,6 +138,7 @@ class ModpackViewModel @AssistedInject constructor(
         _state.update {
             it.copy(
                 updating = null,
+                updatingInBackground = false,
                 result = result,
                 resultId = if (result != null) it.resultId + 1 else it.resultId,
                 picked = if (result is UpdateResult.Done) null else it.picked,
@@ -309,7 +314,7 @@ class ModpackViewModel @AssistedInject constructor(
                 _state.update { it.copy(result = UpdateResult.Failed(""), resultId = it.resultId + 1) }
             } finally {
                 withContext(NonCancellable + io) { dir.deleteRecursively() }
-                if (!following) _state.update { it.copy(updating = null) }
+                if (!following) _state.update { it.copy(updating = null, updatingInBackground = false) }
             }
         }
     }

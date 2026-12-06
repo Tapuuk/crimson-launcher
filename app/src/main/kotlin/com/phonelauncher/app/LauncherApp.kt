@@ -10,6 +10,7 @@ import com.phonelauncher.core.model.LauncherLogSink
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.phonelauncher.app.startup.DebugStrictMode
+import com.phonelauncher.app.startup.FollowSystemFlag
 import com.phonelauncher.app.startup.Startup
 import com.phonelauncher.app.startup.isMainProcess
 import com.phonelauncher.app.ui.icons.ImageMemory
@@ -36,6 +37,7 @@ class LauncherApp : Application(), Configuration.Provider, SingletonImageLoader.
     override fun onCreate() {
         val main = isMainProcess()
         if (main && BuildConfig.DEBUG) DebugStrictMode.enable()
+        if (main) FollowSystemFlag.preload(this)
         super.onCreate()
         if (!main) return
         // Built on the first line written, because it needs the accounts to know what to redact.

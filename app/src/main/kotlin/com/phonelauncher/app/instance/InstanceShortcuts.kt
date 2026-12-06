@@ -5,14 +5,33 @@ import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.Shader
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.VectorGroup
+import androidx.compose.ui.graphics.vector.VectorPath
+import androidx.compose.ui.graphics.vector.toPath
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.phonelauncher.app.R
+import com.phonelauncher.app.ui.components.frameAndroidPath
+import com.phonelauncher.app.ui.components.loaderIcon
+import com.phonelauncher.app.ui.icons.PixelIcon
 import com.phonelauncher.app.ui.icons.PixelIcons
+import com.phonelauncher.app.ui.theme.CrimsonDark
 import com.phonelauncher.core.model.Instance
 import com.phonelauncher.core.model.InstanceIcon
 import com.phonelauncher.core.model.InstanceIconStore
-import com.phonelauncher.app.R
+import com.phonelauncher.core.model.Loader
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -57,17 +76,97 @@ object InstanceShortcuts {
         runCatching { ShortcutManagerCompat.removeDynamicShortcuts(context, ids) }
     }
 
-    private fun iconBitmap(context: Context, instance: Instance, icons: InstanceIconStore): Bitmap {
-        if (InstanceIcon.isFile(instance.icon)) {
-            runCatching { BitmapFactory.decodeFile(icons.file(instance.id, instance.icon).path) }.getOrNull()?.let { return it }
+    internal fun iconBitmap(context: Context, instance: Instance, icons: InstanceIconStore): Bitmap {
+        val content = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(content)
+        val fileBitmap = if (InstanceIcon.isFile(instance.icon)) {
+            runCatching { BitmapFactory.decodeFile(icons.file(instance.id, instance.icon).path) }.getOrNull()
+        } else {
+            null
         }
-        val pixel = PixelIcons.byKey(instance.icon) ?: PixelIcons.all.first()
+        if (fileBitmap != null) {
+            drawCropped(canvas, fileBitmap)
+        } else {
+            val pixel = PixelIcons.byKey(instance.icon)
+            if (pixel != null) {
+                drawPixelIcon(context, canvas, pixel)
+            } else {
+                drawLoaderMark(canvas, instance.loader)
+            }
+        }
+        val framed = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
+        val framePath = frameAndroidPath(instance.iconFrame, instance.loader, ICON_PX.toFloat())
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = BitmapShader(content, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        }
+        Canvas(framed).drawPath(framePath, paint)
+        content.recycle()
+        return framed
+    }
+
+    private fun drawCropped(canvas: Canvas, src: Bitmap) {
+        val size = ICON_PX.toFloat()
+        val scale = maxOf(size / src.width, size / src.height)
+        val dx = (size - src.width * scale) / 2f
+        val dy = (size - src.height * scale) / 2f
+        val matrix = Matrix().apply {
+            setScale(scale, scale)
+            postTranslate(dx, dy)
+        }
+        canvas.drawBitmap(src, matrix, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+    }
+
+    private fun drawPixelIcon(context: Context, canvas: Canvas, pixel: PixelIcon) {
+        canvas.drawColor(CrimsonDark.surfaceContainerHighest.toArgb())
         val small = BitmapFactory.decodeResource(
             context.resources,
             pixel.drawable,
             BitmapFactory.Options().apply { inScaled = false },
-        )
-        return Bitmap.createScaledBitmap(small, ICON_PX, ICON_PX, false)
+        ) ?: return
+        val pad = if (pixel.isItem) (ICON_PX * 0.1f).toInt() else 0
+        val dst = Rect(pad, pad, ICON_PX - pad, ICON_PX - pad)
+        canvas.drawBitmap(small, null, dst, Paint().apply { isFilterBitmap = false })
+    }
+
+    private fun drawLoaderMark(canvas: Canvas, loader: Loader) {
+        val (container, content) = when (loader) {
+            Loader.VANILLA, Loader.NEOFORGE -> CrimsonDark.primaryContainer to CrimsonDark.onPrimaryContainer
+            Loader.FABRIC -> CrimsonDark.tertiaryContainer to CrimsonDark.onTertiaryContainer
+            Loader.QUILT, Loader.FORGE -> CrimsonDark.secondaryContainer to CrimsonDark.onSecondaryContainer
+        }
+        canvas.drawColor(container.toArgb())
+        drawVector(canvas, loaderIcon(loader), ICON_PX.toFloat(), content.toArgb())
+    }
+
+    private fun drawVector(canvas: Canvas, vector: ImageVector, boxSize: Float, color: Int) {
+        val markSize = boxSize * 0.5f
+        val offset = (boxSize - markSize) / 2f
+        val matrix = Matrix().apply {
+            setScale(markSize / vector.viewportWidth, markSize / vector.viewportHeight)
+            postTranslate(offset, offset)
+        }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        fun drawGroup(group: VectorGroup) {
+            for (node in group) {
+                when (node) {
+                    is VectorPath -> {
+                        val path = node.pathData.toPath().asAndroidPath().apply {
+                            fillType = if (node.pathFillType == PathFillType.EvenOdd) {
+                                Path.FillType.EVEN_ODD
+                            } else {
+                                Path.FillType.WINDING
+                            }
+                            transform(matrix)
+                        }
+                        paint.color = color
+                        paint.alpha = (node.fillAlpha * 255f).toInt().coerceIn(0, 255)
+                        canvas.drawPath(path, paint)
+                    }
+                    is VectorGroup -> drawGroup(node)
+                }
+            }
+        }
+        drawGroup(vector.root)
     }
 
     private const val ICON_PX = 192

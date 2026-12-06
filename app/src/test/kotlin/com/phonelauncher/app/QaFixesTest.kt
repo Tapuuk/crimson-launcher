@@ -302,6 +302,94 @@ class QaFixesTest {
     }
 
     @Test
+    fun fastCreateAfterSetIconImageAwaitsTheSavedIcon() = runTest(dispatcher) {
+        val w = world()
+        w.accounts.seed(signedIn = true, offlineUnlocked = true)
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        val png = java.io.ByteArrayOutputStream().also {
+            android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+        val gateSave = java.util.concurrent.CountDownLatch(1)
+        val icons = com.phonelauncher.app.ui.icons.InstanceIconChanger(w.instances, w.iconStore, kotlinx.coroutines.Dispatchers.IO) {
+            gateSave.await(5, java.util.concurrent.TimeUnit.SECONDS)
+            png.inputStream()
+        }
+        val vm = CreateInstanceViewModel(w.versions, w.instances, InstallWork(context, w.paths, w.gate, dispatcher, { w.edits }), w.gate, SavedStateHandle(), ModSources(listOf(w.modRepo)), icons)
+        val before = w.instances.instances().first().map { it.id }.toSet()
+        val made = mutableListOf<com.phonelauncher.core.model.Instance>()
+        backgroundScope.launch { w.instances.instances().collect { list -> made += list.filter { it.id !in before } } }
+        advanceUntilIdle()
+
+        vm.setName("FastPhoto")
+        vm.setIconImage(android.net.Uri.parse("content://photos/fast"))
+        runCurrent()
+        vm.create()
+        runCurrent()
+        assertTrue("$made", made.none { it.name == "FastPhoto" })
+        gateSave.countDown()
+        val deadline = System.currentTimeMillis() + 5_000L
+        while (made.none { it.name == "FastPhoto" && InstanceIcon.isFile(it.icon) } && System.currentTimeMillis() < deadline) {
+            Thread.sleep(10)
+            advanceUntilIdle()
+        }
+
+        val created = made.filter { it.name == "FastPhoto" }
+        assertTrue("$made", created.isNotEmpty())
+        assertTrue("$created", created.any { InstanceIcon.isFile(it.icon) })
+    }
+
+    @Test
+    fun aFramePickedBeforeTheLoaderChangesIsKept() = runTest(dispatcher) {
+        val w = world()
+        w.accounts.seed(signedIn = true, offlineUnlocked = true)
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        val icons = com.phonelauncher.app.ui.icons.InstanceIconChanger(w.instances, w.iconStore, dispatcher) { null }
+        fun vm() = CreateInstanceViewModel(w.versions, w.instances, InstallWork(context, w.paths, w.gate, dispatcher, { w.edits }), w.gate, SavedStateHandle(), ModSources(listOf(w.modRepo)), icons)
+        val before = w.instances.instances().first().map { it.id }.toSet()
+        val made = mutableListOf<com.phonelauncher.core.model.Instance>()
+        backgroundScope.launch { w.instances.instances().collect { list -> made += list.filter { it.id !in before } } }
+
+        val clover = vm()
+        advanceUntilIdle()
+        clover.setIconFrame(com.phonelauncher.core.model.IconFrame.CLOVER_4)
+        clover.pickLoader(Loader.FABRIC)
+        advanceUntilIdle()
+        assertEquals(com.phonelauncher.core.model.IconFrame.CLOVER_4, clover.state.value.iconFrame)
+        clover.setName("Clover")
+        clover.create()
+        advanceUntilIdle()
+
+        val cookie = vm()
+        advanceUntilIdle()
+        cookie.setIconFrame(com.phonelauncher.core.model.IconFrame.COOKIE_9)
+        cookie.pickLoader(Loader.FABRIC)
+        advanceUntilIdle()
+        cookie.setName("Cookie")
+        cookie.create()
+        advanceUntilIdle()
+
+        assertTrue("$made", made.any { it.name == "Clover" && it.loader == Loader.FABRIC && it.iconFrame == com.phonelauncher.core.model.IconFrame.CLOVER_4 })
+        assertTrue("the loader's own frame stays unset: $made", made.filter { it.name == "Cookie" }.let { c -> c.isNotEmpty() && c.all { it.iconFrame == null } })
+    }
+
+    @Test
+    fun failedSetIconImageEmitsIconFailedAndKeepsCurrentIcon() = runTest(dispatcher) {
+        val w = world()
+        val icons = com.phonelauncher.app.ui.icons.InstanceIconChanger(w.instances, w.iconStore, dispatcher) { null }
+        val vm = CreateInstanceViewModel(w.versions, w.instances, InstallWork(context, w.paths, w.gate, dispatcher, { w.edits }), w.gate, SavedStateHandle(), ModSources(listOf(w.modRepo)), icons)
+        var failures = 0
+        backgroundScope.launch(kotlinx.coroutines.test.UnconfinedTestDispatcher(testScheduler)) { vm.iconFailed.collect { failures++ } }
+        advanceUntilIdle()
+
+        vm.setIcon("tnt")
+        vm.setIconImage(android.net.Uri.parse("content://photos/broken"))
+        advanceUntilIdle()
+
+        assertEquals(1, failures)
+        assertEquals("tnt", vm.state.value.icon)
+    }
+
+    @Test
     fun anImagePickedForANewInstanceJoinsTheSharedLibraryAtOnce() = runTest(dispatcher) {
         val w = world()
         WorkManagerTestInitHelper.initializeTestWorkManager(context)

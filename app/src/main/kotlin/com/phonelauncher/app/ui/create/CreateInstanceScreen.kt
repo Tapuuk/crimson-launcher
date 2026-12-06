@@ -29,6 +29,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -97,6 +99,9 @@ fun CreateInstanceRoute(
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val savedIcons by vm.savedIcons.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val iconFailed = stringResource(R.string.icon_image_failed)
+    LaunchedEffect(vm) { vm.iconFailed.collect { snackbar.showSnackbar(iconFailed) } }
     LaunchedEffect(state.finishedId) { state.finishedId?.let(onCreated) }
     CreateInstanceScreen(
         state = state,
@@ -114,6 +119,7 @@ fun CreateInstanceRoute(
             onDeleteSaved = vm::deleteSavedIcon,
             onRefreshSaved = vm::refreshSavedIcons,
             savedIcons = savedIcons,
+            keepPickedFrame = true,
         ),
         onCreate = vm::create,
         onCancel = vm::cancel,
@@ -123,6 +129,7 @@ fun CreateInstanceRoute(
         modpackSources = vm.modpackSources,
         onModpacks = onModpacks,
         onImport = onImport,
+        snackbar = snackbar,
     )
 }
 
@@ -146,8 +153,13 @@ fun CreateInstanceScreen(
     onImport: (() -> Unit)? = null,
     onGroup: (String?) -> Unit = {},
     onIcon: IconHooks = IconHooks({ _, _ -> }, { _, _ -> }),
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    PageScaffold(title = stringResource(R.string.create_title), onBack = onBack) { padding ->
+    PageScaffold(
+        title = stringResource(R.string.create_title),
+        onBack = onBack,
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalLaunchCardHeight.current)) },
+    ) { padding ->
         val phase = when {
             state.needsSignIn && !state.installing -> CreatePhase.SignIn
             state.loadingVersions && state.versions.isEmpty() -> CreatePhase.Loading

@@ -31,12 +31,30 @@ class TaskProgressSheetTest {
 
     private var cancels = 0
 
-    private fun show(onCancel: (() -> Unit)? = { cancels++ }) {
+    private var backs = 0
+
+    private fun show(onCancel: (() -> Unit)? = { cancels++ }, onBack: (() -> Unit)? = null) {
         compose.setContent {
             LauncherTheme(themeMode = ThemeMode.LIGHT, dynamicColor = false, reduceMotion = true) {
-                TaskProgressSheet(title = "Downloading Fabric", step = "libraries 12 of 40", progress = 0.4f, onCancel = onCancel)
+                TaskProgressSheet(title = "Downloading Fabric", step = "libraries 12 of 40", progress = 0.4f, onCancel = onCancel, onBack = onBack)
             }
         }
+    }
+
+    @Test
+    fun backLeavesWhenTheWorkGoesOnInTheBackground() {
+        show(onBack = { backs++ })
+        compose.onNodeWithText("Downloading Fabric").assertIsDisplayed()
+
+        compose.onNode(isRoot() and hasAnyDescendant(hasText("Downloading Fabric")))
+            .performTouchInput { click(Offset(centerX, 4f)) }
+        compose.waitForIdle()
+        assertEquals("outside taps still do nothing", 0, backs)
+
+        compose.runOnIdle { ShadowDialog.getLatestDialog()!!.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(1, backs)
+        assertEquals("Back doesn't cancel the work", 0, cancels)
     }
 
     @Test

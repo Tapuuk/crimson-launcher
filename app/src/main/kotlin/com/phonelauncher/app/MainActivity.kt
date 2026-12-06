@@ -3,6 +3,7 @@ package com.phonelauncher.app
 import android.annotation.SuppressLint
 import android.app.UiModeManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.content.pm.ApplicationInfo
 import android.content.res.Resources
@@ -17,10 +18,14 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
@@ -35,6 +40,7 @@ import com.phonelauncher.app.ui.components.SkinTextures
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.phonelauncher.app.startup.FollowSystemFlag
 import com.phonelauncher.app.ui.nav.AppNavHost
 import com.phonelauncher.app.ui.nav.AppViewModel
 import com.phonelauncher.app.ui.theme.LauncherSurfaces
@@ -55,8 +61,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var skinTextures: SkinTextures
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The window background comes from the theme, and the settings are not loaded yet, so the last choice is mirrored in a plain file.
-        val followAtStart = followFlag().getBoolean(FOLLOW_KEY, false)
+        val followAtStart = FollowSystemFlag.read(this)
         if (followAtStart) {
             setTheme(R.style.Theme_PhoneLauncher_Follow)
             enableEdgeToEdge()
@@ -86,17 +91,17 @@ class MainActivity : ComponentActivity() {
             val follow = s?.followSystem ?: followAtStart
             LaunchedEffect(s?.followSystem) { s?.let { applyFollowSystem(it.followSystem) } }
             LauncherTheme(crimson = !follow, animate = s != null) {
-                val density = LocalDensity.current
-                CompositionLocalProvider(
-                    LocalDensity provides Density(density.density, density.fontScale * app.demoFontScale),
-                    LocalInstanceIconFile provides { id, key -> iconStore.file(id, key) },
-                    LocalIconLoader provides imageLoader,
-                    LocalSkinTextures provides skinTextures,
-                    LocalGameTimeInHours provides (s?.gameTimeInHours ?: false),
-                ) {
-                    FocusRingHost(Modifier.fillMaxSize().background(LauncherSurfaces.page)) {
-                        Box(Modifier.fillMaxSize()) {
-                            if (ready && s != null) AppNavHost(app, s.firstRunDone, demo)
+                ProvideDemoFontScale(app.demoFontScale) {
+                    CompositionLocalProvider(
+                        LocalInstanceIconFile provides { id, key -> iconStore.file(id, key) },
+                        LocalIconLoader provides imageLoader,
+                        LocalSkinTextures provides skinTextures,
+                        LocalGameTimeInHours provides (s?.gameTimeInHours ?: false),
+                    ) {
+                        FocusRingHost(Modifier.fillMaxSize().background(LauncherSurfaces.page)) {
+                            Box(Modifier.fillMaxSize()) {
+                                if (ready && s != null) AppNavHost(app, s.firstRunDone, demo)
+                            }
                         }
                     }
                 }
@@ -120,25 +125,18 @@ class MainActivity : ComponentActivity() {
         super.onWindowFocusChanged(hasFocus)
     }
 
-    private fun followFlag() = getSharedPreferences(FOLLOW_FILE, MODE_PRIVATE)
-
     /**
      * Tells the system the app's own light or dark choice, and keeps what the next cold start draws in step with it:
      * the theme of this activity, and on Android 13 and later the splash window the system draws before any of our code runs.
      */
     private fun applyFollowSystem(followSystem: Boolean) {
-        followFlag().edit().putBoolean(FOLLOW_KEY, followSystem).apply()
+        FollowSystemFlag.write(this, followSystem)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             splashScreen.setSplashScreenTheme(if (followSystem) R.style.Theme_PhoneLauncher_Follow else Resources.ID_NULL)
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val night = if (followSystem) UiModeManager.MODE_NIGHT_AUTO else UiModeManager.MODE_NIGHT_YES
         getSystemService(UiModeManager::class.java)?.setApplicationNightMode(night)
-    }
-
-    private companion object {
-        const val FOLLOW_FILE = "launcher_theme"
-        const val FOLLOW_KEY = "follow_system"
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -159,4 +157,19 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         }
     }
+}
+
+@Composable
+internal fun ProvideDemoFontScale(fontScaleMultiplier: Float, content: @Composable () -> Unit) {
+    if (fontScaleMultiplier == 1f) {
+        content()
+        return
+    }
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val scaled = remember(configuration, fontScaleMultiplier) {
+        val config = Configuration(configuration).apply { fontScale *= fontScaleMultiplier }
+        Density(context.createConfigurationContext(config))
+    }
+    CompositionLocalProvider(LocalDensity provides scaled, content = content)
 }

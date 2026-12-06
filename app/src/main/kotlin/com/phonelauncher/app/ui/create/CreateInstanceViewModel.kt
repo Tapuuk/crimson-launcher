@@ -20,7 +20,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +35,7 @@ import com.phonelauncher.core.model.ModSource
 import com.phonelauncher.core.model.SavedIcon
 import com.phonelauncher.app.ui.home.groupName
 import com.phonelauncher.app.ui.icons.InstanceIconChanger
+import com.phonelauncher.app.ui.icons.storedFrame
 import com.phonelauncher.core.model.InstanceIcon
 import java.text.Collator
 import javax.inject.Inject
@@ -56,7 +59,7 @@ data class CreateUiState(
     val groups: List<String> = emptyList(),
     /** A built-in icon key; [InstanceIcon.DEFAULT] keeps the loader's art. */
     val icon: String = InstanceIcon.DEFAULT,
-    /** Material 3 Expressive frame shape for the icon; null uses the loader default. */
+    /** The frame picked for the icon, kept as picked while the loader can change; null uses the loader default. */
     val iconFrame: com.phonelauncher.core.model.IconFrame? = null,
     val progress: InstallProgress? = null,
     val installing: Boolean = false,
@@ -95,6 +98,11 @@ class CreateInstanceViewModel @Inject constructor(
     private var versionsJob: Job? = null
     private var loaderJob: Job? = null
     private var createJob: Job? = null
+    private var iconJob: Job? = null
+
+    private val _iconFailed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    /** Fires when a picked image couldn't be used as an icon. */
+    val iconFailed: SharedFlow<Unit> = _iconFailed
 
     init {
         viewModelScope.launch { gate.allowed.collect { ok -> _state.update { it.copy(needsSignIn = !ok) } } }
@@ -163,12 +171,20 @@ class CreateInstanceViewModel @Inject constructor(
     /** A typed name that matches an existing group, ignoring case, joins that group. */
     fun setGroup(name: String?) = _state.update { it.copy(group = groupName(name, it.groups)) }
 
-    fun setIcon(key: String) = _state.update { it.copy(icon = key) }
+    fun setIcon(key: String) {
+        iconJob?.cancel()
+        _state.update { it.copy(icon = key) }
+    }
 
     /** Saves the image into the shared icon library at once, so every instance can pick it, then selects it. */
     fun setIconImage(uri: Uri) {
-        viewModelScope.launch {
-            val key = icons.saveToLibrary(uri) ?: return@launch
+        iconJob?.cancel()
+        iconJob = viewModelScope.launch {
+            val key = icons.saveToLibrary(uri)
+            if (key == null) {
+                _iconFailed.tryEmit(Unit)
+                return@launch
+            }
             _state.update { it.copy(icon = key) }
         }
     }
@@ -230,12 +246,15 @@ class CreateInstanceViewModel @Inject constructor(
         createJob = viewModelScope.launch {
             var id: String? = null
             try {
+                // An image picked just before Create may still be saving; wait so the instance gets it.
+                iconJob?.join()
+                val icon = _state.value.icon
                 if (!gate.check()) throw SignInNeededException()
                 val instance = instances.create(s.name.trim(), s.version!!, s.loader, s.loaderVersion ?: s.autoLoaderVersion)
                 id = instance.id
                 s.group?.let { group -> instances.edit(instance.id) { it.copy(settings = it.settings.copy(group = group)) } }
-                if (s.icon != InstanceIcon.DEFAULT) icons.set(instance.id, s.icon)
-                s.iconFrame?.let { icons.setFrame(instance.id, it) }
+                if (icon != InstanceIcon.DEFAULT) icons.set(instance.id, icon)
+                s.iconFrame?.let { storedFrame(s.loader, it) }?.let { icons.setFrame(instance.id, it) }
                 defaultsApplier?.apply(instance)
                 work.installInstance(instance.id, deleteOnFailure = true)
                 saved[KEY_INSTALLING] = instance.id
