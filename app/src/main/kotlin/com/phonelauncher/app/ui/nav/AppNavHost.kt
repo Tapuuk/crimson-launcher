@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -218,19 +217,19 @@ fun AppNavHost(app: AppViewModel, firstRunDone: Boolean, demoStack: List<Any>?) 
                 },
                 popEnterTransition = {
                     if (reduce) EnterTransition.None
-                    else slideInHorizontally(NavPopMoveSpec) { -it / 4 }
+                    else slideInHorizontally(NavMoveSpec) { -it / 4 }
                 },
                 popExitTransition = {
                     if (reduce) ExitTransition.None
-                    else slideOutHorizontally(NavPopMoveSpec) { it }
+                    else slideOutHorizontally(NavMoveSpec) { it }
                 },
                 predictivePopEnterTransition = { _ ->
                     if (reduce) EnterTransition.None
-                    else slideInHorizontally(NavPredictiveMoveSpec) { -it / 4 }
+                    else slideInHorizontally(NavMoveSpec) { -it / 4 }
                 },
                 predictivePopExitTransition = { _ ->
                     if (reduce) ExitTransition.None
-                    else slideOutHorizontally(NavPredictiveMoveSpec) { it }
+                    else slideOutHorizontally(NavMoveSpec) { it }
                 },
             ) {
                 graph(nav)
@@ -267,10 +266,6 @@ fun AppNavHost(app: AppViewModel, firstRunDone: Boolean, demoStack: List<Any>?) 
 
 private val NavEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val NavMoveSpec = tween<IntOffset>(durationMillis = 300, easing = NavEasing)
-private val NavPopMoveSpec = tween<IntOffset>(durationMillis = 300, easing = NavEasing)
-
-// Linear so the seekable predictive-back transition follows the finger without easing on top of the gesture curve.
-private val NavPredictiveMoveSpec = tween<IntOffset>(durationMillis = 300, easing = LinearEasing)
 
 /**
  * Gives each screen the nav animation scope and makes exiting screens pass touches straight through to the

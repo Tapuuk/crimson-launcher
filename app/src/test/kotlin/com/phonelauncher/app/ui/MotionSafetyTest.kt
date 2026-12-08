@@ -1,5 +1,6 @@
 package com.phonelauncher.app.ui
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -41,8 +42,17 @@ class MotionSafetyTest {
         )) {
             assertTrue("NavHost must set $param explicitly", Regex("""\b$param\s*=""").containsMatchIn(navHost))
         }
-        for (banned in listOf("scaleIn", "scaleOut", "fadeIn", "fadeOut")) {
+        for (banned in listOf("scaleIn", "scaleOut", "fadeIn", "fadeOut", "LinearEasing")) {
             assertTrue("NavHost transitions must not use $banned", !Regex("""\b$banned\b""").containsMatchIn(navHost))
         }
+        assertTrue(
+            "AppNavHost must not use LinearEasing for predictive back",
+            !Regex("""\bLinearEasing\b""").containsMatchIn(text),
+        )
+        assertEquals(
+            "All six NavHost transitions must share NavMoveSpec",
+            6,
+            Regex("""\bNavMoveSpec\b""").findAll(navHost).count(),
+        )
     }
 }
