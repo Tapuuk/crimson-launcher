@@ -10,10 +10,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -183,6 +186,44 @@ class FileSessionStoreTest {
         val afterEnd = next()
         assertEquals(ExitReason.NORMAL, afterEnd[0].exit!!.reason)
         assertEquals(100L, afterEnd[0].stats!!.frameCount)
+
+        job.cancel()
+        job.join()
+        assertTrue("watchers must be released", host.watchers.isEmpty())
+    }
+
+    @Test
+    fun sessionsReconcilesWhenLiveProcessDiesAbruptlyWithoutFileEvents() = runTest {
+        val paths = FakePaths(tmp.root)
+        val host = FakeStoreEnvironment(mutableSetOf(otherProcessPid))
+        val store = FileSessionStore(paths, SessionRegistry(), host, UnconfinedTestDispatcher(testScheduler), livePollMs = 500L)
+        val running = writeSession(paths, "a", 1_700_000_000_000L, frameCount = 100, ended = false, markerPid = otherProcessPid)
+
+        val emissions = Channel<List<SessionSummary>>(Channel.UNLIMITED)
+        val job = launch(UnconfinedTestDispatcher(testScheduler)) { store.sessions("a").collect { emissions.send(it) } }
+        suspend fun next() = withTimeout(5_000) { emissions.receive() }
+
+        val initial = next()
+        assertEquals(1, initial.size)
+        assertNull(initial[0].exit)
+        assertNull(initial[0].endedAtEpochMs)
+
+        advanceTimeBy(500L)
+        runCurrent()
+        assertTrue(emissions.tryReceive().isFailure)
+
+        host.livePids.remove(otherProcessPid)
+        advanceTimeBy(500L)
+        runCurrent()
+
+        val reconciled = next()
+        assertEquals(1, reconciled.size)
+        val summary = reconciled[0]
+        assertNotNull(summary.exit)
+        assertEquals(ExitReason.KILLED_BY_SYSTEM, summary.exit!!.reason)
+        assertNotNull(summary.endedAtEpochMs)
+        assertTrue(summary.stats!!.frameCount > 0L)
+        assertTrue(DiagnosticsJson.readRecord(running)!!.endInferred)
 
         job.cancel()
         job.join()

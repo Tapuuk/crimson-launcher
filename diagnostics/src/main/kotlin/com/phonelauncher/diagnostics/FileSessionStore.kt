@@ -12,7 +12,9 @@ import com.phonelauncher.core.model.SessionSummary
 import com.phonelauncher.core.model.ShareRedaction
 import com.phonelauncher.engine.exit.SessionScrubber
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.filter
@@ -33,12 +35,21 @@ import javax.inject.Singleton
  * frame or perf row and written back to session.json.
  */
 @Singleton
-class FileSessionStore @Inject constructor(
+class FileSessionStore internal constructor(
     private val paths: LauncherPaths,
     private val registry: SessionRegistry,
     private val host: StoreEnvironment,
-    @IoDispatcher private val io: CoroutineDispatcher,
+    private val io: CoroutineDispatcher,
+    private val livePollMs: Long = LIVE_POLL_MS,
 ) : SessionStore {
+
+    @Inject
+    constructor(
+        paths: LauncherPaths,
+        registry: SessionRegistry,
+        host: StoreEnvironment,
+        @IoDispatcher io: CoroutineDispatcher,
+    ) : this(paths, registry, host, io, LIVE_POLL_MS)
 
     override fun sessions(instanceId: String): Flow<List<SessionSummary>> = channelFlow {
         paths.ensureCreated()
@@ -48,8 +59,11 @@ class FileSessionStore @Inject constructor(
         launch { registry.changes.filter { it == instanceId }.collect { refresh.trySend(Unit) } }
         val dirWatch = host.watch(listOf(instanceDir)) { _, _ -> refresh.trySend(Unit) }
         var liveWatch: AutoCloseable? = null
+        var livePoll: Job? = null
         try {
             for (unused in refresh) {
+                livePoll?.cancel()
+                livePoll = null
                 val list = listSessions(instanceId)
                 send(list)
                 liveWatch?.close()
@@ -57,9 +71,22 @@ class FileSessionStore @Inject constructor(
                 liveWatch = host.watch(live) { _, name ->
                     if (name == SessionFiles.RECORDING_MARKER || name == SessionFiles.SESSION_JSON) refresh.trySend(Unit)
                 }
-                if (live.any { !File(it, SessionFiles.RECORDING_MARKER).exists() }) refresh.trySend(Unit)
+                if (live.any { !isLive(it) }) {
+                    refresh.trySend(Unit)
+                } else if (live.isNotEmpty()) {
+                    livePoll = launch {
+                        while (true) {
+                            delay(livePollMs)
+                            if (live.any { !isLive(it) }) {
+                                refresh.trySend(Unit)
+                                return@launch
+                            }
+                        }
+                    }
+                }
             }
         } finally {
+            livePoll?.cancel()
             liveWatch?.close()
             dirWatch.close()
         }
@@ -232,5 +259,6 @@ class FileSessionStore @Inject constructor(
         const val STATS_VERSION = 2
         const val SHARE_DIR = "share"
         const val SHARE_MAX_AGE_MS = 24L * 60 * 60 * 1000
+        const val LIVE_POLL_MS = 2_000L
     }
 }
